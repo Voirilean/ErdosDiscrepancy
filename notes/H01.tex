@@ -1,0 +1,106 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Re}{\operatorname{Re}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\title{H01: Hal\'asz auxiliary definitions}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Scope.}
+This card implements the shared definitions and elementary properties of the Hal\'asz
+mean-value theorem in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/HalaszAux/Definitions.lean}.
+The reference is A.~Granville and K.~Soundararajan, \emph{Decay of mean-values of
+multiplicative functions}, arXiv:math/9911246, \S1 and \S4; the application to
+Proposition~2.1(iii) of Tao, arXiv:1509.05422v4, is recorded in the project roadmap.
+
+\paragraph{Definitions.}
+For $x\in\R$ write $\mathcal P(x)=\{p\in\N: p\le x,\ p\ \text{prime}\}$.
+For a function $f:\N\to\C$ and $s\in\C$:
+\begin{align*}
+  n^{-s} &:=\texttt{halaszNPow}(n,s) \quad(n=0\text{ maps to }0),\\
+  L_{f,p}(s) &:=\texttt{halaszLocalFactor}(f,p,s)
+     =1+\sum_{k\ge1} f(p^k)p^{-ks},\\
+  F_{f,x}(s) &:=\texttt{halaszEulerProduct}(f,x,s)
+     =\prod_{p\in\mathcal P(x)} L_{f,p}(s),\\
+  \widetilde f_x(n) &:=\texttt{halaszTruncatedFunction}(f,x,n)
+     =\begin{cases}
+        \prod_{p^k\parallel n,\ p\le x} f(p^k), & \text{if every prime factor of }n\text{ is }\le x,\\
+        0,&\text{otherwise},
+       \end{cases}
+\end{align*}
+with $\widetilde f_x(0)=0$ and $\widetilde f_x(1)=1$. Auxiliary definitions include
+\[
+ \texttt{halaszGenDS}(a,s)=\sum_{n\ge1}a(n)n^{-s},\qquad
+ \texttt{halaszDirichletSeries}(f,x,s)=\texttt{halaszGenDS}(\widetilde f_x,s),
+\]
+\[
+ \texttt{halaszPartialSum}(f,y)=\sum_{1\le n\le y} f(n),\qquad
+ \texttt{halaszSupNorm}(a,\sigma,T)=\sup_{|t|\le T}\left|\sum_{n\ge1}a(n)n^{-(\sigma+it)}\right|,
+\]
+and the Mertens-type quantities
+\[
+ \texttt{halaszPrimeProduct}(x)=\prod_{p\le x}(1-p^{-1})^{-1},\qquad
+ \texttt{halaszPrimeSquareSum}(x)=\sum_{p\le x}p^{-2},
+\]
+together with the helper \texttt{halaszSupNormFun} for an arbitrary complex function on
+the vertical segment.
+
+\paragraph{Main results.}
+The bundled statement \texttt{HalaszDefinitionsStatement} collects the following
+properties, all proved in the file.
+\begin{enumerate}
+\item \emph{Local-factor expansion:} for $2\le p$, $\Re s>0$ and bounded $f$,
+  \[
+    \texttt{halaszLocalFactor}(f,p,s)=1+\sum_{k\ge1}f(p^k)p^{-ks},
+  \]
+  equivalently $1+\sum_{k\ge0}f(p^{k+1})p^{-(k+1)s}$ (the shifted indexing used in
+  the Lean statement).
+\item \emph{Absolute convergence of the truncated Dirichlet series:} if $\norm{f(n)}\le1$
+  for $n\ge1$ and $\Re s>0$, then
+  $\sum_{n\ge1}\norm{\widetilde f_x(n)n^{-s}}<\infty$.
+\item \emph{Euler product = Dirichlet series:}
+  \[
+    F_{f,x}(s)=\sum_{n\ge1}\widetilde f_x(n)n^{-s}
+      =\texttt{halaszDirichletSeries}(f,x,s)
+    \qquad(\Re s>0).
+  \]
+  The proof is by induction on the finite set of primes $\mathcal P(x)$.  Adding a prime
+  $q\notin P$ uses the unique decomposition $n=(n/q^{v_q(n)})\,q^{v_q(n)}$ with
+  $q\nmid n/q^{v_q(n)}$, the product formula
+  $\widetilde f_{P\cup\{q\}}(mq^a)=\widetilde f_P(m)\,f(q^a)$ (for $q\nmid m$), and
+  reindexing of absolutely summable series.
+\item \emph{Differentiability:} if $\norm{f(n)}\le1$ for $n\ge1$, both
+  $s\mapsto F_{f,x}(s)$ and $s\mapsto\texttt{halaszDirichletSeries}(f,x,s)$ are
+  complex differentiable on $\{\Re s>0\}$.  For each prime $p$ the local factor is a
+  uniformly convergent sum of exponentials on every half-plane
+  $\{\Re s\ge\delta>0\}$; its derivative is bounded by
+  $k(\log p)(p^{-\delta})^k$, which is summable.  We use
+  \texttt{hasDerivAt\_tsum\_of\_isPreconnected}.
+\item \emph{Multiplicativity, norm bound, and agreement below the cutoff:}
+  $\widetilde f_x$ is multiplicative, $\norm{\widetilde f_x(n)}\le1$ for $n\ge1$
+  whenever $\norm{f(n)}\le1$, and if $f$ is multiplicative and $n\le x$ then
+  $\widetilde f_x(n)=f(n)$.  This last identity uses the factorization formula
+  \texttt{multiplicative\_prod\_primeFactors} from
+  \texttt{UnitReductionAux.Preliminaries}.
+\end{enumerate}
+
+\paragraph{Files and hygiene.}
+The module imports only \texttt{Mathlib},
+\texttt{ErdosDiscrepancy.Specs.Statements} and
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Preliminaries};
+it does not import \texttt{Targets.*}.  No \texttt{sorry}, \texttt{admit},
+\texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, \texttt{unsafe}
+or \texttt{sorryAx} appears in the file.  The target
+\texttt{src/Targets/H01.lean} checks as
+\begin{verbatim}
+theorem verify_h01 :
+    ...HalaszAux.HalaszDefinitionsStatement :=
+  ...HalaszAux.halaszDefinitions
+\end{verbatim}
+and the central axiom audit passes.
+\end{document}

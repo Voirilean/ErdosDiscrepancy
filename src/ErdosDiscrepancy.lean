@@ -12,6 +12,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.EulerBound
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.Factorization
 import ErdosDiscrepancy.Impl.LogAveragedElliott.Normalization
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.G2Reduction
+import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.Definitions
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Preliminaries
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.RandomRounding
 import ErdosDiscrepancy.Impl.VanDerCorput.Basic

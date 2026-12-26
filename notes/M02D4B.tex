@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amsthm,amssymb}
+\usepackage[margin=1in]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\title{M02D4B: the smoothing function of Matom\"aki--Radziwi\l{}\l{}, Lemma 14}
+\date{}
+\begin{document}
+\maketitle
+
+Reference: K.~Matom\"aki and M.~Radziwi\l{}\l{}, \emph{Multiplicative functions in short
+intervals}, arXiv:1501.04585v4, proof of Lemma 14, p.~23.
+
+\begin{theorem}
+There is a $C^2$ function $g\colon\mathbb R\to[0,1]$ with $g=1$ on $[1,2]$ and $g=0$ outside
+$[1/2,4]$, and a constant $C>0$, such that for all real $\tau$
+\[
+  \Bigl|\int_{v>0} g(v)\,v^{4+i\tau}\,dv\Bigr|\le \frac{C}{1+\tau^2}.
+\]
+\end{theorem}
+
+\begin{lemma}
+Let $H\colon\mathbb R\to\mathbb C$ be $C^2$ and vanish near $a\le b$. Then
+$\int_a^b H(w)e^{i\tau w}\,dw=O_H\bigl((1+\tau^2)^{-1}\bigr)$.
+\end{lemma}
+\begin{proof}
+Put $E(w)=e^{i\tau w}$ and $I=\int_a^b HE$. For $F\in C^1$ with $F(a)=F(b)=0$,
+integrating $(FE)'=F'E+i\tau FE$ gives $\int_a^b F'E=-i\tau\int_a^b FE$. Apply this to
+$F=H'$ and then to $F=H$ (both $H$ and $H'$ vanish at the endpoints, since $H$ vanishes on
+neighbourhoods of them): $\int_a^b H''E=-\tau^2 I$. As $|E|=1$, we get
+$|I|\le\int_a^b|H|$ and $\tau^2|I|\le\int_a^b|H''|$, hence
+$(1+\tau^2)|I|\le\int_a^b\bigl(|H|+|H''|\bigr)$.
+\end{proof}
+
+\begin{proof}[Proof of the theorem]
+Take for $g$ a smooth bump centred at $3/2$ with inner radius $1/2$ and outer radius $1$
+(\texttt{ContDiffBump}); it equals $1$ on $[1,2]$ and vanishes for $v\le 1/2$ and for
+$v\ge 5/2$. Substituting $v=e^w$ on $[a,b]=[\log(1/2)-1,\log 4+1]$, which covers the support,
+\[
+  \int_{v>0} g(v)v^{4+i\tau}\,dv=\int_a^b g(e^w)e^{5w}\,e^{i\tau w}\,dw .
+\]
+The function $H(w)=g(e^w)e^{5w}$ is $C^2$ and vanishes near $a$ and $b$, so the lemma
+applies.
+\end{proof}
+
+The statement is used with the substitution $x=Xv$, which gives
+$\int g(x/X)x^{4+i\tau}\,dx=X^{5+i\tau}\int g(v)v^{4+i\tau}\,dv$.
+
+Lean: \texttt{SmoothBumpStatement}, \texttt{fourier\_decay\_of\_contDiff\_two},
+\texttt{smoothBump\_exists} in
+\texttt{ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/ParsevalAux/Smoothing.lean}.
+\end{document}

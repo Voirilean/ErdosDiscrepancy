@@ -1,0 +1,23 @@
+\section*{M02B7: Proposition 2.2, step 7}
+
+Source: arXiv:1509.05422v4, Proposition 2.2 (the reduction in $g_1$).
+
+\paragraph{Statement proved.}
+\texttt{complete\_mult\_reduction\_mixed : MixedStatement $\to$ ElliottUnitStatement}, in
+\texttt{CMReduction/Main.lean}: Theorem 1.3 for a completely multiplicative $g_1$ and a
+multiplicative $g_2$ (both unimodular) implies Theorem 1.3 for two unimodular multiplicative
+functions.
+
+\paragraph{Proof.}
+Write $g_1 = \widetilde g_1 * h$ with $\widetilde g_1$ completely multiplicative
+(\texttt{evalPos\_expand}), so the correlation equals $\sum_d h(d) T_d$, where $T_d$ collects the
+$n$ with $d \mid a_1 n + b_1$. Split at a threshold $A_0$ depending only on $a_1$, $\varepsilon$ and
+the Euler product constant.
+For $d \le A_0$ apply \texttt{small\_divisor\_bound} of M02B6 with the two linear forms exchanged:
+in each admissible class $n = dm + r$ the remaining sum is the correlation of
+$(\widetilde g_1, g_2)$ along $(a_1 m + (a_1 r + b_1)/d,\; a_2 d m + a_2 r + b_2)$, whose cross
+determinant is again $a_1 b_2 - a_2 b_1 \ne 0$. The mixed statement applies because
+$\widetilde g_1$ and $g_1$ have the same pretentious distance, which changes by at most
+$2(\log d + 1)$ when the scale $x$ is replaced by $x/d$.
+For $d > A_0$ use the logarithmic mass of arithmetic progressions and
+$\sum_d |h(d)|/d^{2/3} \ll 1$.

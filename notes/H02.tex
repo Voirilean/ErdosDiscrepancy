@@ -1,0 +1,111 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\title{H02: Mertens product bounds and nonnegative Euler-product deficit estimate}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Scope.}
+This card implements the Mertens-product and deficit-comparison inputs for the
+Hal\'asz mean-value theorem in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/HalaszAux/MertensProduct.lean}.
+The reference is A.~Granville and K.~Soundararajan, \emph{Decay of mean-values of
+multiplicative functions}, arXiv:math/9911246, \S\S1 and 4 (the comparison of $F(1)$
+with Mertens' product and $e^{-M}$), together with Tao, arXiv:1509.05422v4,
+Proposition 2.1(iii); the card depends on \texttt{HalaszAux.Definitions} (H01) and
+reuses the upstream logarithmic Mertens theorem
+\texttt{Selberg.SieveDensity.mertens\_third\_log\_bound}.
+
+\paragraph{Notation.}
+For $x\in\R$ let $\mathcal P(x)=\{p\in\N: p\le x,\ p\ \text{prime}\}$ and
+\[
+  P(x)=\prod_{p\in\mathcal P(x)}(1-p^{-1})^{-1}
+      =\texttt{halaszPrimeProduct}(x),\qquad
+  Q(x)=\sum_{p\in\mathcal P(x)}p^{-2}
+      =\texttt{halaszPrimeSquareSum}(x).
+\]
+For a real function $f:\N\to\R$, the prime-reciprocal deficit is
+\[
+  S_f(x)=\sum_{p\le x}\frac{1-f(p)}{p}
+        =\texttt{primeRecipDeficit}(f,x),
+\]
+and $F_f(1)$ denotes the finite Euler product of H01:
+\[
+  F_f(1)=\texttt{halaszEulerProduct}(\lambda n.(f(n):\C),\,x,\,1)
+        =\prod_{p\le x}\Bigl(1+\sum_{k\ge1}f(p^k)p^{-k}\Bigr).
+\]
+
+\paragraph{Statement proved.}
+The bundled proposition \texttt{HalaszMertensProductStatement} consists of three parts.
+
+\begin{enumerate}
+\item \emph{Mertens product.} There is $C>0$ such that for every real $x\ge3$,
+  \[
+    \bigl|P(x)-e^\gamma\log x\bigr|\le C.
+  \]
+  In the file this is \texttt{exists\_halaszPrimeProduct\_mertens\_bound}.
+  \emph{Proof.} Exponentiate the upstream estimate
+  \[
+    \Bigl|\sum_{p\le z}-\log(1-1/p)-\log\log z-\gamma\Bigr|
+      \le C_0/\log z\qquad(z\ge3),
+  \]
+  taken at $z=\lfloor x\rfloor_+$. Writing
+  $D=\sum_{p\le z}-\log(1-1/p)-\log\log z-\gamma$, we have $|D|\le C_0/\log z$,
+  \[
+    P(x)=e^\gamma\log z\cdot e^D,
+  \]
+  and $|e^D-1|\le |D|e^{|D|}$, so $\log z\,|e^D-1|\le C_0 e^{C_0/\log3}$.
+  Moreover $|\log x-\log z|\le\log(x/z)\le x/z-1<1/z\le1/3$. This yields an
+  explicit constant $C$ depending only on $C_0$ (and $e^\gamma$).
+\item \emph{Euler-product deficit estimate.} For every real multiplicative function
+  $f$ with $0\le f(n)\le1$ for $n\ge1$, and every $x\ge2$,
+  \[
+    \norm{F_f(1)}\le P(x)\,\exp(Q(x))\,\exp(-S_f(x)).
+  \]
+  In the file this is \texttt{norm\_halaszEulerProduct\_le\_deficit}. The proof has two
+  layers. First, for a prime $p\ge2$,
+  \[
+    \norm{1+\sum_{k\ge1}f(p^k)p^{-k}}
+      \le 1+\frac{f(p)}{p}+\sum_{k\ge2}p^{-k}
+      =1+\frac{f(p)}{p}+\frac{1}{p(p-1)},
+  \]
+  using $\sum_{k\ge2}p^{-k}=1/(p(p-1))$. With $A_p=(1-1/p)^{-1}$ and
+  $\delta_p=1-f(p)\in[0,1]$, this right side equals $A_p-\delta_p/p$. Since
+  $1-u\le e^{-u}$ and $\delta_p/p^2\le1/p^2$,
+  \[
+    A_p-\delta_p/p
+      =A_p\Bigl(1-\delta_p(1-1/p)/p\Bigr)
+      \le A_p\exp\bigl(-\delta_p(1-1/p)/p\bigr)
+      \le A_p\exp(p^{-2})\exp(-\delta_p/p).
+  \]
+  Multiplying over $p\in\mathcal P(x)$ gives the claim. (This is the
+  nonnegative simplification of Granville--Soundararajan \S4, where the general
+  completely multiplicative case carries the full
+  $M=\sum_{p,k}(1-\operatorname{Re}f(p^k)p^{-iky})/(kp^k)\ge S_f(x)$.)
+\item \emph{Prime square reciprocal sum.} For every real $x$,
+  \[
+    0\le Q(x)\le2.
+  \]
+  The lower bound is termwise positivity. For the upper bound, with
+  $N=\lfloor x\rfloor_+$, compare primes with all integers and telescope:
+  \[
+    Q(x)\le\sum_{2\le n\le N}\frac{1}{n(n-1)}
+      =1-\frac1N\le1\le2
+  \]
+  (the middle identity is proved by induction on $N\ge2$).
+\end{enumerate}
+
+\paragraph{Files and hygiene.}
+The module imports \texttt{Mathlib}, the upstream
+\texttt{SelbergSieve.Impl.GreenTao.ChenCount.SiftedLower.SieveDensity.MertensThird},
+\texttt{ErdosDiscrepancy.Specs.Statements},
+\texttt{UnitReductionAux.Preliminaries} and
+\texttt{HalaszAux.Definitions}; it does not import \texttt{Targets.*}.  No
+\texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide},
+\texttt{implemented\_by}, \texttt{unsafe} or \texttt{sorryAx} appears.  The target
+\texttt{src/Targets/H02.lean} checks and the central axiom audit passes.
+\end{document}

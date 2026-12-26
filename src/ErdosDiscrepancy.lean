@@ -17,6 +17,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.Normalization
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.G2Reduction
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.Definitions
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.MaximumPrinciple
+import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.MertensProduct
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.PNTError
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Preliminaries
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.RandomRounding

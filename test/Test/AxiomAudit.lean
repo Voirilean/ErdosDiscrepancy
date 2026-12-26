@@ -26,6 +26,7 @@ private def voirileanAuditMain : IO Unit := do
   let imports : Array Import := #[
     { module := voirileanMkName ["ErdosDiscrepancy"] },
     { module := voirileanMkName ["Targets", "H01"] },
+    { module := voirileanMkName ["Targets", "H02"] },
     { module := voirileanMkName ["Targets", "H03"] },
     { module := voirileanMkName ["Targets", "H05"] },
     { module := voirileanMkName ["Targets", "M01A"] },

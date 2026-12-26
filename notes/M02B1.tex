@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Card M02B1: the completely multiplicative extension \texttt{cmExt}}
+\begin{document}
+\maketitle
+
+\paragraph{Reference.}
+Terence Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for
+two-point correlations}, arXiv:1509.05422v4, Proposition 2.2 (pp.~10--11).
+In the proof of Proposition 2.2 one replaces a multiplicative function $g_1$ by the
+completely multiplicative function $\widetilde g_1$ defined by
+$\widetilde g_1(p) = g_1(p)$ for every prime $p$.
+
+\paragraph{Formal target.}
+The target \texttt{src/Targets/M02B1.lean}, theorem \texttt{verify\_m02b1\_cm\_ext},
+collects the declarations implemented in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/CMReduction/CMExt.lean}:
+\begin{itemize}
+  \item \texttt{cmExt : (}$\mathbb N \to \mathbb C$\texttt{) $\to$ }$\mathbb N \to \mathbb C$;
+  \item \texttt{cmExt\_apply\_one}, \texttt{cmExt\_mul}, \texttt{cmExt\_prime};
+  \item \texttt{cmExt\_isCompletelyMultiplicative}, \texttt{cmExt\_norm},
+        \texttt{cmExt\_pretentiousDist}.
+\end{itemize}
+
+\paragraph{Definition.}
+For $g:\mathbb N\to\mathbb C$ and $n\in\mathbb N$ we set
+\[
+  \mathrm{cmExt}(g)(n)
+  := \prod_{p} g(p)^{n_p},
+  \qquad n = \prod_{p} p^{n_p} \quad (n_p = n.\mathrm{factorization}(p)),
+\]
+implemented as \texttt{n.factorization.prod (fun p e => g p \^{} e)}.
+With the convention $0.\mathrm{factorization}=0$, one has $\mathrm{cmExt}(g)(0)=1$
+and $\mathrm{cmExt}(g)(1)=1$.
+
+\paragraph{Proof outline.}
+\begin{itemize}
+  \item \texttt{cmExt\_apply\_one}: $1$ has empty prime-factorization support, so the
+  \texttt{Finsupp.prod} is $1$.
+  \item \texttt{cmExt\_prime}: for a prime $p$, \texttt{Nat.Prime.factorization}
+  gives $p.\mathrm{factorization} = \mathrm{single}\ p\ 1$, hence
+  $\mathrm{cmExt}(g)(p) = g(p)^1 = g(p)$.
+  \item \texttt{cmExt\_mul}: for $m,n\ge 1$,
+  \texttt{Nat.factorization\_mul} gives
+  $(mn).\mathrm{factorization} = m.\mathrm{factorization} +
+  n.\mathrm{factorization}$, and \texttt{Finsupp.prod\_add\_index} splits the
+  product over the sum using \texttt{pow\_zero} and \texttt{pow\_add}.
+  Combined with \texttt{cmExt\_apply\_one}, this yields
+  \texttt{cmExt\_isCompletelyMultiplicative}.
+  \item \texttt{cmExt\_norm}: if $\|g(p)\|=1$ for all $p\ge 1$, then
+  \texttt{Finsupp.prod} and \texttt{norm\_prod} reduce
+  $\|\mathrm{cmExt}(g)(n)\|$ to a product over the support of $n.\mathrm{factorization}$;
+  every prime $p$ in the support satisfies $\|g(p)\|=1$ and therefore
+  $\|g(p)^{n_p}\|=1$. (Only $n\ge 1$ is assumed; at $n=0$ the list is empty.)
+  \item \texttt{cmExt\_pretentiousDist}: the pretentious distance sums only over
+  primes $p\in(\mathrm{Icc}\ 2\ \lfloor X\rfloor_\mathbb N)\cap\mathbb P$, so
+  \texttt{cmExt\_prime} allows replacing $g$ by $\mathrm{cmExt}(g)$ termwise
+  via \texttt{Finset.sum\_congr}.
+\end{itemize}
+
+These properties are precisely those used later in the decomposition
+$g = \mathrm{cmExt}(g) * h$ (cards M02B2--M02B7) and in transporting the
+non-pretentiousness hypothesis from $g$ to $\mathrm{cmExt}(g)$.
+
+\end{document}

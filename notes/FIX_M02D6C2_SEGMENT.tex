@@ -1,0 +1,131 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Maintenance note: repairing the statements of \texttt{M02D6C2} and \texttt{M02D6C3}\\ to the MRT (A.5) truncated prime segment}
+\author{Voirilean maintenance session \texttt{FIX\_M02D6C2\_SEGMENT}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{References}
+\begin{itemize}
+  \item K.~Matom\"aki, M.~Radziwi\l\l, T.~Tao, \emph{An averaged form of Chowla's conjecture},
+    arXiv:1503.05121v3, Appendix~A, equations (A.4)--(A.5) (p.~23);
+    \texttt{docs/shared/papers/MatomakiRadziwillTao2015-AveragedChowla.pdf}.
+  \item K.~Matom\"aki, M.~Radziwi\l\l, \emph{A note on the Liouville function in short intervals},
+    arXiv:1502.02374v1, Lemma~2, p.~3;
+    \texttt{docs/shared/papers/MatomakiRadziwill2015-LiouvilleShortIntervals.pdf}.
+  \item T.~Tao, \emph{The Erd\H{o}s discrepancy problem}, arXiv:1509.05363v6, proof of Lemma~4.1;
+    \texttt{docs/shared/papers/Tao2015-ErdosDiscrepancy.pdf}.
+  \item Shared analysis note \texttt{docs/shared/notes/M02D6C2-segment-statement-fix.md}.
+\end{itemize}
+
+\section*{The defect in the previous stub statements}
+The split of \texttt{M02D6C} fixed the contract of \texttt{M02D6C2} as
+\[
+  \forall A,\eta>0,\ \exists X_0>1,\ \forall X\ge X_0,\ \forall \tau\in\mathbb{R},\quad
+  (\log X)^{20}\le |\tau|\le AX
+  \ \Longrightarrow\
+  \Big\|\sum_{2\le p\le X} p^{-1+i\tau}\Big\|
+  \le \eta\sum_{2\le p\le X}\frac1p,
+\]
+i.e.\ the twisted prime sum over \emph{all} primes up to $X$. The stub
+\texttt{LargeShiftStatement} of \texttt{M02D6C3} similarly demanded the weighted
+cosine lower bound summed over all primes $2\le p\le X$.
+Both are strictly stronger than the cited literature: in MRT Appendix~A,
+equations (A.4)--(A.5), the prime sum ranges over the truncated segment
+$Y<p\le X$ with
+\[
+  Y=\exp\bigl((\log X)^{2/3+\varepsilon}\bigr),
+\]
+and its main term is
+\[
+  \Bigl(1-\frac2\pi\Bigr)\log\frac{\log X}{\log Y}+O(1)
+  = \Bigl(1-\frac2\pi\Bigr)\Bigl(\frac13-\varepsilon\Bigr)\log\log X+O(1).
+\]
+The same truncated range $P<p\le Q$, $\exp((\log X)^\theta)\le P\le Q\le X$ with
+$\theta>2/3$, is used in MR Lemma~2 and in the proof of Tao's Lemma~4.1.
+
+The all-primes form is not obtainable from the Vinogradov--Korobov zero-free
+region: the Perron/contour shift for the prime zeta function produces a vertical
+integral at $\operatorname{Re}s=-\delta$ of size $P^{-\delta}$ with
+$\delta\approx c/(\log|\tau|)^{2/3}$, which decays only when
+$\log P\gg(\log|\tau|)^{2/3}$. For $P=2$ there is no decay, and the residue at
+the origin is $\log\zeta(1+i\tau)-Q(1+i\tau)$ ($Q$ the prime-power series), for
+which only the bound $O(\log\log|\tau|)$ is available uniformly in $\tau$ from
+the zero-free region. Since the primes below $\exp((\log X)^{2/3})$ have total
+reciprocal mass $\frac23\log\log X$, they cannot be discarded by a trivial
+estimate. In the downstream application only the Fourier modes over the
+truncated set $S=\{p\ \text{prime}: Y<p\le X\}$ of MRT (A.4) are needed, with
+weight $W=\sum_{p\in S}1/p=(\frac13-\varepsilon)\log\log X+O(1)$ by Mertens.
+
+\section*{The repaired statements}
+The two modules keep their names, namespaces and (for the future proof cards)
+the names \texttt{prime\_exp\_sum\_bound} and \texttt{large\_shift\_equidistribution};
+only the statements are corrected. Both files are definition-only mainline
+files (no \texttt{sorry}, no theorems, no axioms).
+
+\paragraph{\texttt{PrimeExpSum.lean}.}
+In namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}:
+\begin{verbatim}
+def PrimeExpSumStatement : Prop :=
+  ∀ θ A η : ℝ, (2 / 3 : ℝ) < θ → θ < 1 → 0 < A → 0 < η →
+    ∃ X₀ : ℝ, 1 < X₀ ∧
+      ∀ X τ : ℝ, X₀ ≤ X →
+        (Real.log X) ^ (20 : ℝ) ≤ |τ| → |τ| ≤ A * X →
+        ‖∑ p ∈ (Finset.Ioc ⌊Real.exp ((Real.log X) ^ θ)⌋₊ ⌊X⌋₊).filter Nat.Prime,
+            (p : ℂ) ^ (-(1 : ℂ) + (τ : ℂ) * Complex.I)‖
+          ≤ η * ∑ p ∈ (Finset.Icc 2 ⌊X⌋₊).filter Nat.Prime, (1 : ℝ) / (p : ℝ)
+\end{verbatim}
+This is MRT (A.5)'s prime exponential-sum input on
+$Y=\exp((\log X)^\theta)<p\le X$ with any fixed $2/3<\theta<1$ (the paper's
+choice is $\theta=2/3+\varepsilon$), normalized by
+$\sum_{2\le p\le X}1/p$.
+
+\paragraph{\texttt{Equidistribution.lean}.}
+\begin{verbatim}
+def LargeShiftStatement : Prop :=
+  ∀ ε : ℝ, 0 < ε → ε < 1 / 4 →
+    ∃ C X_min : ℝ, 0 < C ∧ 1 < X_min ∧
+      ∀ X α : ℝ, X_min ≤ X →
+        (Real.log X) ^ (20 : ℝ) < |α| → |α| ≤ 2 * X →
+        (1 - 2 / Real.pi) *
+            Real.log (Real.log X / (Real.log X) ^ ((2 / 3 : ℝ) + ε)) - C ≤
+          ∑ p ∈ (Finset.Ioc ⌊Real.exp ((Real.log X) ^ ((2 / 3 : ℝ) + ε))⌋₊ ⌊X⌋₊).filter Nat.Prime,
+            (1 - |Real.cos (α * Real.log (p : ℝ) / 2)|) / (p : ℝ)
+\end{verbatim}
+The right-hand side is exactly MRT (A.5) on the segment
+$\exp((\log X)^{2/3+\varepsilon})<p\le X$, with the paper's constant
+$(1-2/\pi)$ multiplying $\log(\log X/\log Y)\sim(\frac13-\varepsilon)\log\log X$.
+
+\section*{Downstream plan (unchanged, now realizable)}
+\begin{itemize}
+  \item \texttt{M02D6C2} proves \texttt{prime\_exp\_sum\_bound : PrimeExpSumStatement}
+    via the Vinogradov--Korobov zero-free region and the log-derivative bound for
+    $\zeta(s)$, the Perron/contour shift of MR Lemma~2 (for
+    $\exp((\log X)^\theta)\le P\le Q\le X$), and Mertens; it may be split into a
+    Vinogradov--Korobov child and a Perron/shift child.
+  \item \texttt{M02D6C3} proves
+    \texttt{large\_shift\_equidistribution : LargeShiftStatement} by applying
+    \texttt{weighted\_cosine\_equidist} (\texttt{M02D6C1}) to
+    $S=(\lfloor\exp((\log X)^{2/3+\varepsilon})\rfloor,\lfloor X\rfloor]\cap
+    \mathbb{P}$ with weights $w(p)=1/p$ and phases $x(p)=\alpha\log p/2$; the
+    corrected \texttt{PrimeExpSumStatement} (with $\theta=2/3+\varepsilon$,
+    $A=2H$, small $\eta$) supplies \texttt{PhaseExpSumSmall}, while Mertens
+    supplies $W=(\frac13-\varepsilon)\log\log X+O(1)$. This yields the
+    constant $(1-2/\pi)(\frac13-\varepsilon')$, which dominates
+    $\frac13-\frac{2}{3\pi}-\frac{\varepsilon}{2}$ for small $\varepsilon'$,
+    as required by \texttt{M02D6D}.
+\end{itemize}
+
+\section*{Files touched}
+Only the three files in \texttt{ownedPaths} of \texttt{FIX\_M02D6C2\_SEGMENT}:
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/PrimeExpSum.lean},
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/Equidistribution.lean},
+and this note. No \texttt{Targets/} or \texttt{Specs/} file is modified; in
+particular \texttt{src/Targets/M02D6C2.lean} and \texttt{src/Targets/M02D6C3.lean}
+resolve \texttt{PrimeExpSumStatement} and \texttt{LargeShiftStatement} from the
+same namespace, and \texttt{ErdosTuran.lean} / \texttt{CosineSegment.lean} are
+untouched.
+\end{document}

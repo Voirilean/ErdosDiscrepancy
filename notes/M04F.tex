@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M04F: from (4.4) to (4.6)}
+Lean: \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.contra\_bound}
+(\texttt{Impl/BorweinChoiCoons/Contra.lean}); source: \S 4 of T.~Tao,
+\emph{The Erd\H{o}s discrepancy problem}, arXiv:1509.05363.
+
+Put $r=q^k$, $\mathfrak S=\texttt{classSum}\,h\,X\,1\,1$ and let $G$ be the set of good
+classes $a\in[1,r]$, so $|G|\le r$. Fix $a\in G$ and $H'\in[H+1,2H]$. The equidistribution
+hypothesis with modulus $r$ gives
+$\texttt{classSum}\,h\,X\,r\,(a+m)=\mathfrak S/r+e_m$ with $|e_m|\le E$, and
+$|\tilde\chi(a+m)|=1$. Writing $\Sigma=\sum_{m\le H'}\tilde\chi(a+m)\,
+\texttt{classSum}\,h\,X\,r\,(a+m)$ we get
+\[
+\frac{|\mathfrak S|}{r}\Bigl|\sum_{m\le H'}\tilde\chi(a+m)\Bigr|\le|\Sigma|+H'E,
+\]
+hence
+\[
+\frac{|\mathfrak S|^2}{r^2}\Bigl|\sum_{m\le H'}\tilde\chi(a+m)\Bigr|^2
+\le 2|\Sigma|^2+2(H'E)^2\le 2|\Sigma|^2+8H^2E^2
+\]
+(lemma \texttt{norm\_sq\_mul\_le\_of\_weighted}). Since $|\mathfrak S|\ge K_1\log X$,
+averaging over $H'\in(H,2H]$, summing over $G$, using (4.4) and dividing by $r$,
+\[
+\frac1r\sum_{a\in G}\frac1H\sum_{H'}\Bigl|\sum_{m\le H'}\tilde\chi(a+m)\Bigr|^2
+\le\frac{8K+8}{K_1^2}+\frac{8H^2E^2r^2}{K_1^2\log^2X}.
+\]
+The size condition $H^2E^2r^3\le\log^2X$ and $r\ge1$ bound the last term by $8/K_1^2$, so
+the left side is at most $(8K+16)/K_1^2\le(8K+24)/K_1^2$.
+
+Unused hypotheses of the locked statement: multiplicativity of $g$, $k\ge1$, $A\ge1$,
+$K\ge0$ and the pretentious-distance bound; they are kept as stated.
+\end{document}

@@ -1,0 +1,17 @@
+\section*{M01H: the Fourier reduction}
+
+Reference: T.~Tao, \emph{The Erd\H{o}s discrepancy problem}, Discrete Analysis 2016:1,
+arXiv:1509.05363, \S2. The module \texttt{Impl/FourierReduction/Main.lean} assembles:
+
+\begin{itemize}
+\item \texttt{hilbert\_of\_measure} (M01G): Theorem 1.8 implies Theorem 1.1. One restricts to
+finitely many primes, applies Fourier analysis on a finite cyclic group to build a random
+completely multiplicative function with values on the unit circle, and passes to the limit by
+compactness.
+\item \texttt{measure\_of\_hilbert} (M01A): Theorem 1.1 implies Theorem 1.8, by taking the
+Hilbert space $L^2(\Omega,\mu)$.
+\item \texttt{original\_of\_hilbert} (M01B): Theorem 1.1 implies Corollary 1.2, the original
+$\pm1$ discrepancy statement, by taking the one-dimensional Hilbert space.
+\end{itemize}
+
+No new mathematical argument is introduced in this card.

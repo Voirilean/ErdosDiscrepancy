@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\title{Notes for card M02A4: the $g_2$-reduction to $S^1$-valued functions}
+\author{Voirilean formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source and target}
+
+This card is an auxiliary card for the proof of Proposition~2.1 of
+Terence Tao, \emph{The logarithmically averaged Chowla and Elliott
+conjectures for two-point correlations}, \texttt{arXiv:1509.05422v4}.
+The relevant passage is the paragraph immediately after the proof of
+Proposition~2.1 (pp.~10--11 of \texttt{arXiv:1509.05422v4}):
+\begin{quote}
+``A similar argument allows one to also reduce to the case where
+$|g_2(n)|=1$ for all $n$ (indeed, the argument is slightly simpler as
+(1.6) is unaffected by changes in $g_2$).''
+\end{quote}
+
+The locked target in \texttt{src/Targets/M02A4.lean} is
+\[
+  \texttt{verify\_m02a4\_g2\_reduction} \colon
+  \texttt{ElliottUnitStatement} \longrightarrow
+  \texttt{ElliottUnitFirstStatement},
+\]
+proved by \texttt{unitReductionG2} in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/G2Reduction.lean}.
+
+The statement \texttt{ElliottUnitStatement} (in
+\texttt{src/ErdosDiscrepancy/Specs/LogAveragedElliott.lean}) is the
+logarithmically averaged Elliott estimate in which both $g_1$ and $g_2$
+are multiplicative and take values in the unit circle $S^1$.  The
+statement \texttt{ElliottUnitFirstStatement} (in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/Preliminaries.lean},
+card M02A1) keeps $\|g_1(n)\|=1$ for all $n\ge 1$ but relaxes the
+hypothesis on $g_2$ to mere multiplicativity together with
+$\|g_2(n)\|\le 1$ for all $n\ge 1$.  The card proves the implication
+\[
+  \texttt{ElliottUnitStatement} \Longrightarrow
+  \texttt{ElliottUnitFirstStatement}.
+\]
+
+\section*{Proof strategy}
+
+The proof is the exact analogue for $g_2$ of the random-rounding argument
+used for $g_1$ in Proposition~2.1, but with one important simplification:
+the non-pretentiousness hypothesis (1.6),
+\[
+  \sum_{p\le x}\frac{1-\operatorname{Re}\bigl(g_1(p)\overline{\chi(p)}p^{-it}\bigr)}{p}\ge A,
+\]
+involves only $g_1$.  Since $g_1$ is left untouched by the reduction for
+$g_2$, this hypothesis needs no conditioning when the second function is
+randomly rounded.  This is Tao's parenthetical remark that the argument
+``is slightly simpler as (1.6) is unaffected by changes in $g_2$''.
+
+Fix the parameters $a_1,a_2\ge1$, $b_1,b_2\in\Z$ with
+$a_1b_2-a_2b_1\ne0$, and $\varepsilon>0$.  Let $A>1$ be the value supplied
+by \texttt{ElliottUnitStatement}.  Fix $x\ge\omega\ge A$ and functions
+$g_1,g_2$ satisfying the hypotheses of \texttt{ElliottUnitFirstStatement}:
+$g_1,g_2$ are multiplicative, $\|g_1(n)\|=1$ and $\|g_2(n)\|\le1$ for
+all $n\ge1$, and $g_1$ satisfies the non-pretentiousness condition at
+scale $A$.
+
+\paragraph{Factorization of $g_2$.}
+By \texttt{factorization} (card M02A1, \texttt{FactorizationStatement}),
+there exist a real multiplicative function $f_2\colon\N\to\R$ with
+$0\le f_2(n)\le1$ for $n\ge1$, and an $S^1$-valued multiplicative function
+$u_2\colon\N\to\C$ with $\|u_2(n)\|=1$ for $n\ge1$, such that
+\[
+  g_2(n) = (f_2(n):\C)\,u_2(n) \qquad (n\ge1).
+\]
+
+\paragraph{Random rounding.}
+Let $X:=\lfloor x\rfloor_+\in\N$ and choose the truncation
+\[
+  N := a_2 X + |b_2|_{\N} + 1.
+\]
+For every $1\le n\le X$, if $m:=a_2n+b_2>0$ then
+$m\le a_2X+|b_2|\le N$.  Apply \texttt{randomRounding} (card M02A2) to
+$f_2$ at level $N$.  This yields a probability model
+(\texttt{RandomRoundingModel} $N$ $f_2$) on the finite cube
+$\omega\colon\mathrm{Fin}\,N\to\mathsf{Bool}$, with nonnegative weights
+$W(\omega)$ satisfying $\sum_\omega W(\omega)=1$, and a random
+multiplicative sign function $h_\omega\colon\N\to\{-1,1\}$ such that
+\[
+  \sum_\omega W(\omega)\,h_\omega(k)=f_2(k)
+  \qquad (1\le k\le N).
+\]
+Each $h_\omega$ is multiplicative and takes values in $\{-1,1\}$.
+
+For every $\omega$, define
+\[
+  g_{2,\omega}(n):=(h_\omega(n):\C)\,u_2(n).
+\]
+Then $g_{2,\omega}$ is multiplicative and $\|g_{2,\omega}(n)\|=1$ for
+all $n\ge1$.  Since the non-pretentiousness hypothesis depends only on
+$g_1$, the hypothesis \texttt{ElliottUnitStatement} applies to the pair
+$(g_1,g_{2,\omega})$ for \emph{every} $\omega$ with the same constant
+$A$, giving
+\begin{equation*}
+  \left\|
+  \sum_{x/\omega<n\le x}
+    \frac{\operatorname{evalPos} g_1(a_1n+b_1)\,
+          \operatorname{evalPos} g_{2,\omega}(a_2n+b_2)}{n}
+  \right\| \le \varepsilon\log\omega .
+  \tag{$\ast_\omega$}
+\end{equation*}
+
+\paragraph{Linearity and averaging.}
+We claim that for every $1\le n\le X$ (in particular for every $n$ in
+the support $x/\omega<n\le x$),
+\[
+  \operatorname{evalPos} g_2(a_2n+b_2)
+    = \sum_\omega W(\omega)\,
+        \operatorname{evalPos} g_{2,\omega}(a_2n+b_2).
+  \tag{$\dagger$}
+\]
+Indeed, write $m=a_2n+b_2$.  If $m\le0$, both sides vanish because
+$\operatorname{evalPos}$ is zero on nonpositive integers.  If $m>0$, then
+$m\le N$ by the choice of $N$, and multiplicativity of $f_2,u_2$ together
+with the mean property of the rounding gives
+\[
+  \operatorname{evalPos} g_2(m)
+    = g_2(m) = (f_2(m):\C)\,u_2(m)
+    = \Bigl(\sum_\omega W(\omega)\,h_\omega(m)\Bigr)\,u_2(m)
+    = \sum_\omega W(\omega)\,(h_\omega(m):\C)\,u_2(m),
+\]
+which is $(\dagger)$.
+
+Using $(\dagger)$ and exchanging the finite sums
+(\texttt{Finset.sum\_comm}), the target logarithmic sum equals the
+weighted average of the sums in $(\ast_\omega)$:
+\[
+  \sum_{x/\omega<n\le x}
+    \frac{\operatorname{evalPos} g_1(a_1n+b_1)\,
+          \operatorname{evalPos} g_2(a_2n+b_2)}{n}
+  =
+  \sum_\omega W(\omega)
+  \sum_{x/\omega<n\le x}
+    \frac{\operatorname{evalPos} g_1(a_1n+b_1)\,
+          \operatorname{evalPos} g_{2,\omega}(a_2n+b_2)}{n}.
+\]
+Taking norms, using the triangle inequality, $(\ast_\omega)$, and
+$\sum_\omega W(\omega)=1$ yields
+\[
+  \left\|
+  \sum_{x/\omega<n\le x}
+    \frac{\operatorname{evalPos} g_1(a_1n+b_1)\,
+          \operatorname{evalPos} g_2(a_2n+b_2)}{n}
+  \right\|
+  \le \sum_\omega W(\omega)\,\varepsilon\log\omega
+  = \varepsilon\log\omega.
+\]
+This proves \texttt{ElliottUnitFirstStatement}.
+
+\section*{Formalization details}
+
+\begin{itemize}
+\item All probabilistic objects are finite sums over
+  $\mathrm{Fin}\,N\to\mathsf{Bool}$; no measure-theoretic integration is
+  required.
+\item The truncation bound $N=a_2\lfloor x\rfloor_+ + |b_2|_{\N}+1$
+  ensures that $a_2n+b_2\le N$ for every $n$ in the support with
+  $a_2n+b_2>0$, so that the mean property of \texttt{RandomRoundingModel}
+  can be invoked at $k=a_2n+b_2$.
+\item The weight nonnegativity $W(\omega)\ge0$ and total mass
+  $\sum_\omega W(\omega)=1$ are fields of
+  \texttt{RandomRoundingModel}; they are used in the final triangle
+  inequality.
+\item The file imports only the two prerequisite auxiliary files
+  \texttt{Preliminaries} and \texttt{RandomRounding}; it does not import
+  or reference \texttt{Targets.*}.
+\end{itemize}
+
+\end{document}

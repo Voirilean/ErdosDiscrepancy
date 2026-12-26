@@ -3,6 +3,9 @@ import ErdosDiscrepancy.Impl.BorweinChoiCoons.Basic
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.Basic.Inequality
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.Contra
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.Contra.Weighted
+import ErdosDiscrepancy.Impl.BorweinChoiCoons.Diagonal
+import ErdosDiscrepancy.Impl.BorweinChoiCoons.Diagonal.Cancellation
+import ErdosDiscrepancy.Impl.BorweinChoiCoons.Diagonal.Reduction
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.Equidistribution
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.Equidistribution.Lemmas
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.GoodClasses

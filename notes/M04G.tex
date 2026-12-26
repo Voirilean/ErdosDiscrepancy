@@ -1,0 +1,92 @@
+\section*{Card \texttt{M04G}: Granville's Perfect Cancellation, Diagonal Lower Bound, and Contradiction from (4.6) (\S4)}
+
+\subsection*{Reference and Declarations}
+This note documents the formalization of the final deterministic stage of \S4 of Terence Tao,
+\emph{The Erd\H{o}s discrepancy problem}, Discrete Analysis 2016:1 (\texttt{arXiv:1509.05363v6}),
+between \eqref{contra} (eq.\ (4.6)) and the end of \S4.
+
+\begin{itemize}
+  \item \texttt{Targets.M04G.verify\_m04g\_contra\_q\_one}
+        $\longleftrightarrow$ \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.contra\_q\_one}
+  \item \texttt{Targets.M04G.verify\_m04g\_contra\_false}
+        $\longleftrightarrow$ \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.contra\_false}
+  \item Uniform version for downstream assembly \texttt{M04H}:
+        \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.contra\_false\_uniform : ContraFalseUniform}
+\end{itemize}
+
+\subsection*{Proof Outline}
+
+\paragraph{1. Degenerate case $q = 1$ (\texttt{contra\_q\_one}).}
+Since $1$ has no prime factors, \texttt{GoodClass 1 k H a} holds for every $a$, so the residue
+class sum reduces to $a = 1$. With $f \equiv 1$,
+\[
+  \frac{1}{H}\sum_{H < H' \le 2H} \left\|\sum_{m=1}^{H'} f(1+m)\right\|^2
+  = \frac{1}{H}\sum_{H < H' \le 2H} (H')^2 \ge H^2.
+\]
+
+\paragraph{2. Truncation and Granville's perfect cancellation (\texttt{Diagonal/Cancellation.lean}).}
+For any modulus $M \mid q^k$ divisible by $q$, define
+\[
+  \operatorname{chiPart}(q,\chi,d,n) := \mathbf{1}_{d \mid n}\,\chi(n/d),
+  \qquad
+  F_M(n) := \sum_{d \mid M/q} \tilde\chi(d)\,\operatorname{chiPart}(q,\chi,d,n).
+\]
+Then $F_M$ is $M$-periodic, satisfies $\|F_M(n)\| \le 1$ (for each $n \ge 1$ at most one $d \mid M/q$
+has $(n/d,q) = 1$), and agrees with $\tilde\chi(n)$ whenever $v_p(n) \le v_p(M/q)$ for all $p \mid q$.
+
+For primitive $\chi$ modulo $q$, using the Gauss-sum identity
+$\chi(r)\tau(\chi^{-1}) = \sum_{u \in (\mathbb{Z}/q\mathbb{Z})^\times} \chi^{-1}(u)\,e(ru/q)$
+and $|\tau(\chi^{-1})|^2 = q$ from \texttt{Selberg.LargeSieve}, together with the additive character
+expansion of $\mathbf{1}_{d \mid n}$, we obtain
+\[
+  \operatorname{chiPart}(q,\chi,d,n)\,\tau(\chi^{-1})\,d
+  = \sum_{u \in (\mathbb{Z}/q\mathbb{Z})^\times} \chi^{-1}(u)
+    \sum_{j \in \mathbb{Z}/d\mathbb{Z}} e\!\left(\frac{(u + qj)n}{dq}\right),
+\]
+where $\xi = u + qj$ is coprime to $dq$ because every prime factor of $d$ divides $q$.
+For distinct $d_1 \ne d_2$ dividing $M/q$, the frequency difference
+$\xi_1/(d_1 q) - \xi_2/(d_2 q)$ is never an integer (otherwise $d_1 \mid d_2$ and $d_2 \mid d_1$),
+so averaging over $a \in [1, M]$ gives exact cancellation (\texttt{granville\_cancellation}, eq.\ (4.9)):
+\[
+  \sum_{a=1}^{M} \operatorname{chiPart}(q,\chi,d_1,a+m_1)\,\overline{\operatorname{chiPart}(q,\chi,d_2,a+m_2)} = 0.
+\]
+Hence all off-diagonal terms vanish and $\|\tilde\chi(d)\|^2 = 1$ on the diagonal
+(\texttt{sum\_norm\_sq\_FMod\_eq\_diag}, eq.\ (4.10)):
+\[
+  \sum_{a=1}^{M} \left\|\sum_{m=1}^{L} F_M(a+m)\right\|^2
+  = \sum_{d \mid M/q} \sum_{a=1}^{M} \left\|\sum_{m=1}^{L} \operatorname{chiPart}(q,\chi,d,a+m)\right\|^2.
+\]
+
+\paragraph{3. Reduction to full $M$-average at scale $H_1 = \lfloor H^{1/8} \rfloor$ (\texttt{Diagonal/Reduction.lean}).}
+From $4H \le q^k$ and primitivity of $\chi$ we deduce $q \ge 3$ (no primitive character mod $2$).
+Under the minimal hypothesis $2Hq \le 2^k$, passing to the shorter scale
+$H_1 = \lfloor H^{1/8} \rfloor$ via right-anchored differencing
+$\sum_{m=1}^{L} \tilde\chi(b+m) = \sum_{m=1}^{L+H'} \tilde\chi(b+m) - \sum_{m=1}^{H'} \tilde\chi(b+L+m)$
+averaged over $H' \in [H+1, 2H - 2H_1]$ yields a modulus $M$ ($M = q^k$ if $2 \nmid q$;
+$M = 2^{k-2} q_{\mathrm{odd}}^k$ if $2 \mid q$, via the quarter-interval
+$S_1 = \{b \in [1,q^k] : 1 \le b \bmod 2^k \le 2^{k-2}\}$ which avoids $2$-bad classes and is
+exact-uniform modulo $M$ by CRT) such that:
+\begin{itemize}
+  \item $q^{i+1} \mid M$ for all $i$ with $q^{i+1} \le H_1 q$, and
+  \item the reinstated bad-class error is controlled using $(2^k)^3 \le (3^k)^2$ for odd primes
+        ($48 q H H_1^2 \le 3^k$) and $2^{k-1-v_2(q)} \ge H$ for $p=2$ ($8 H_1^3 \le H$), giving
+        \[
+          \frac{1}{M}\sum_{a=1}^{M}\frac{1}{H_1}\sum_{L=H_1+1}^{2H_1}
+            \left\|\sum_{m=1}^{L} F_M(a+m)\right\|^2 \le 32 K' + 2.
+        \]
+\end{itemize}
+
+\paragraph{4. Diagonal lower bound and contradiction (\texttt{contra\_false\_uniform\_impl}).}
+Applying \texttt{sum\_norm\_sq\_FMod\_eq\_diag}, retaining the terms $d = q^i$ for $0 \le i < N$
+(where $N = \lceil 12 q (32K'+2) \rceil + 1$ and $H_1 \ge 4 q^N$), and differencing $L \mapsto L + q^i$
+over $L \in [H_1 + 1, H_1 + \lfloor H_1/2 \rfloor]$ gives
+\[
+  \sum_{i=0}^{N-1} \sum_{L = H_1 + 1}^{H_1 + \lfloor H_1/2 \rfloor}
+    \sum_{a=1}^{M} \left\|\sum_{m = L + 1}^{L + q^i} \operatorname{chiPart}(q,\chi,q^i,a+m)\right\|^2
+  \le 4(32K'+2) H_1 M.
+\]
+For each $i, L, a$, the inner sum has a unique nonzero term $\chi(\lfloor(a+L)/q^i\rfloor + 1)$,
+which is periodic modulo $q^{i+1} \mid M$; summing over $a \in [1, M]$ evaluates identically to
+$(M/q)\,\varphi(q) \ge M/q$ (\texttt{sum\_diag\_block\_eq}). Thus
+$N \cdot (H_1/3) \cdot (M/q) \le 4(32K'+2) H_1 M$, forcing $N \le 12 q (32K'+2)$, contradicting
+the choice of $N$.

@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\section*{M02D5D2D: greedy prefix decomposition (Shiu (5.2))}
+
+\begin{lemma}
+Let $z\ge 1$ and $n\ge 1$. There are $b,d$ with $n=bd$, $1\le b\le z$, every prime factor of $b$
+smaller than every prime factor of $d$, and either $d=1$ or, with $q$ the least prime factor of $d$
+and $k=v_q(n)$, $bq^{k}>z$.
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal B$ be the set of divisors $b\le z$ of $n$ whose prime factors are all smaller than the
+prime factors of $n/b$. It contains $1$, so it has a largest element $b$; put $d=n/b$. Suppose
+$d\ne1$ and let $q$ be the least prime factor of $d$. Since $q\mid d$, $q\nmid b$, hence
+$k=v_q(n)=v_q(d)\ge1$ and $q^k\mid d$. Assume $bq^k\le z$. The primes of $bq^k$ are those of $b$
+together with $q$; the primes $r$ of $n/(bq^k)=d/q^k$ divide $d$, so $r\ge q$, and $r\ne q$ because
+$q^{k+1}\nmid d$. Hence every prime of $bq^k$ is smaller than every prime of $n/(bq^k)$, so
+$bq^k\in\mathcal B$. But $q^k>1$, contradicting the maximality of $b$. Thus $bq^k>z$.
+\end{proof}
+
+Lean: \texttt{ShiuAux.shiuPrefix\_spec} in
+\texttt{HalaszProp/Shiu/Prefix.lean}; auxiliary definition \texttt{ShiuAux.shiuPrefixSet}.
+The statement is the target contract without any change.
+\end{document}

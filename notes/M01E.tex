@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\inner}[2]{\langle #1, #2 \rangle}
+\title{Card M01E: Complexification of a Hilbert space}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Target declaration.}
+The card M01E requests the Lean declaration
+\[
+\texttt{ErdosDiscrepancy.Impl.FourierReduction.exists\_complexification}.
+\]
+Its target signature, verified by \texttt{src/Targets/M01E.lean}, is the following:
+for every field type $\Bbbk$ with \texttt{[RCLike $\Bbbk$]} (so $\Bbbk$ is either $\R$ or a copy of $\C$),
+for every type $H$ in a universe $u$ carrying a complete inner product space structure over $\Bbbk$,
+there exist a type $H_c$ in the same universe $u$, a complete complex Hilbert space structure on $H_c$,
+and an additive isometry $\iota : H \to H_c$:
+\[
+\exists\, (H_c:\mathrm{Type}\ u)\ \big(\textsc{NormedAddCommGroup}\ H_c\big)\
+\big(\textsc{InnerProductSpace}\ \C\ H_c\big)\ \big(\textsc{CompleteSpace}\ H_c\big)\
+(\iota:H\to H_c),\quad
+\big(\forall x,y,\ \iota(x+y)=\iota x+\iota y\big)\ \land\ \big(\forall x,\ \|\iota x\|=\|x\|\big).
+\]
+
+\paragraph{Paper source.}
+Tao, \emph{The Erd\H{o}s discrepancy problem}, Discrete Analysis 2016:1, 27 pp.,
+arXiv:1509.05363v6, Section 2 (\texttt{\textbackslash ref\{fourier-sec\}}), around the sentence
+``By complexifying $H$ if necessary, we may take $H$ to be a complex Hilbert space.''
+The sentence occurs in the passage reducing Theorem~1.1 (the Hilbert-space formulation) to the
+measure-theoretic formulation with a complex Hilbert space.
+
+\paragraph{Construction.}
+Given a complete inner product space $H$ over a \texttt{RCLike} field $\Bbbk$, first restrict the
+scalars to $\R$ using \texttt{InnerProductSpace.rclikeToReal}. This gives the same underlying
+normed additive group $H$ the structure of a real inner product space, with the same norm
+$\|x\|$ and real inner product $\inner{x}{y}_\R = \operatorname{Re}\inner{x}{y}_{\Bbbk}$.
+
+Set
+\[
+  H_c := \texttt{WithLp 2 (H} \times \texttt{H)},
+\]
+the $\ell^2$-product of two copies of $H$, whose underlying type lives in the same universe $u$.
+Its norm is the Euclidean product norm
+$\|(x,y)\|^2 = \|x\|^2+\|y\|^2$ (Mathlib's \texttt{WithLp.prod\_norm\_eq\_of\_L2} and
+\texttt{WithLp.prod\_norm\_sq\_eq\_of\_L2}), and it is already a complete real normed space because
+$H$ is complete.
+
+Define the real-linear complex structure by multiplication by $i$:
+\[
+  J(x,y) := (-y,x) \qquad \text{on } H\times H,
+\]
+so $J^2 = -\mathrm{id}$. Define complex scalar multiplication by
+\[
+  (a+bi)\bullet (x,y) := a(x,y) + b J(x,y)
+    = (a x - b y,\ b x + a y), \qquad a,b\in\R,
+\]
+using the real scalar action on $H$. One checks the module axioms directly on coordinates
+(associativity follows from $J^2=-\mathrm{id}$ and $\R$-linearity of $J$).
+
+On $H_c$ define the complex inner product
+\[
+  \inner{z}{w}_{\C} := \inner{z}{w}_{\R} + i\,\inner{J z}{w}_{\R}.
+\]
+In coordinates $z=(x,y)$, $w=(u,v)$ this is
+\[
+  \inner{(x,y)}{(u,v)}_{\C}
+    = \big(\inner{x}{u}_\R+\inner{y}{v}_\R\big)
+      + i\big(\inner{x}{v}_\R-\inner{y}{u}_\R\big).
+\]
+Using real symmetry of $\inner{\cdot}{\cdot}_\R$ and $J^2=-\mathrm{id}$:
+\begin{itemize}
+  \item $\inner{z}{z}_{\C}=\|z\|^2$, since $\inner{Jz}{z}_{\R}=0$ (the $\ell^2$ coordinates are orthogonal under $J$);
+  \item $\overline{\inner{w}{z}_{\C}}=\inner{z}{w}_{\C}$, because $\inner{Jw}{z}_\R=-\inner{Jz}{w}_\R$;
+  \item the inner product is additive in the first variable;
+  \item $\inner{r\bullet z}{w}_{\C} = \overline{r}\,\inner{z}{w}_{\C}$ for $r\in\C$
+  (write $r=a+bi$; the real and imaginary parts become $aA-bB$ and $aB-bA$, matching multiplication by $\overline r=a-bi$).
+\end{itemize}
+Hence Mathlib's \texttt{InnerProductSpace.mk} yields
+\texttt{InnerProductSpace $\C$ Hc}. The normed-space compatibility
+$\|r\bullet z\|=\|r\|\|z\|$ follows by squaring and expanding the Euclidean norm:
+$\|r\bullet z\|^2=(a^2+b^2)\|z\|^2=\|r\|^2\|z\|^2$.
+
+\paragraph{The additive isometry.}
+Define
+\[
+  \iota(x) := (x,0) \quad\text{viewed in } H_c = \texttt{WithLp 2 (H} \times \texttt{H)}.
+\]
+Additivity is coordinatewise: $\iota(x+y)=(x+y,0)=(x,0)+(y,0)=\iota x+\iota y$.
+The isometry property is immediate from the $\ell^2$ norm formula:
+\[
+  \|\iota(x)\| = \|(x,0)\| = \sqrt{\|x\|^2+0^2} = \|x\|,
+\]
+formalized in Mathlib as \texttt{WithLp.norm\_equiv\_symm\_fst}.
+
+\paragraph{Implementation notes.}
+The Lean file \texttt{src/ErdosDiscrepancy/Impl/FourierReduction/Complexification.lean}
+contains the auxiliary definitions \texttt{complexJ}, \texttt{complexSMul}, \texttt{complexInner},
+the corresponding \texttt{Module}, \texttt{NormedSpace}, \texttt{InnerProductSpace} instances on
+\texttt{WithLp 2 (H $\times$ H)} for a real inner product space $H$, and the final theorem
+\texttt{exists\_complexification}. The theorem passes the project's full check and axiom audit;
+no additional assumptions, stubs, or forbidden axioms are used.
+
+\end{document}

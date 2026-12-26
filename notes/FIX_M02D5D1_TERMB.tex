@@ -1,0 +1,19 @@
+\section*{FIX\_M02D5D1\_TERMB: sign of the exponent in \texttt{ghsTermB}}
+
+In \texttt{HalaszProp/Defs.lean} the factor of $k$ in \texttt{ghsTermB} was
+$\bigl(k^{-\alpha}\bigr)^{-1}=k^{+\alpha}$; GHS (2.4) (and the docstring) have $k^{-\alpha}$.
+The fix deletes that inverse and changes nothing else.
+
+\paragraph{Derivation.} With $\eta=1/\log y$, the integrand of (2.3) is
+$S(s)\,\frac{L'}{L}(s+\alpha)\,L'(s+\alpha+\beta)$. Integrating over $\beta\in[0,2\eta]$ and then
+$\alpha\in[0,\eta]$ gives
+\[
+S(s)L(s)-S(s)L(s+\eta)+\int_0^\eta S(s)\,\tfrac{L'}{L}(s+\alpha)\,L(s+\alpha+2\eta)\,d\alpha .
+\]
+Since $\frac{L'}{L}(s+\alpha)=-\sum_k\Lambda_\ell(k)k^{-s-\alpha}$, the last term has coefficients
+$-s(m)\Lambda_\ell(k)k^{-\alpha}\,\ell(n)n^{-2\eta-\alpha}$, matching the corrected definition.
+
+\paragraph{Check.} With the old definition \texttt{GHSLemma22TruncStatement} is false at
+$y=10$, $x=23/2$, $f\equiv1$ (Lean check job \texttt{0ec9dcf6}). With the new definition the
+right-hand side $\sum_{n\le x}f(n)-\mathrm{termA}-\mathrm{termB}$ is $0$ on the same data
+(Lean check job \texttt{5d9ca466}), matching the left-hand side.

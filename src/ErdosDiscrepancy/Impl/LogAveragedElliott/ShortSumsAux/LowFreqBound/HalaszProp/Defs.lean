@@ -72,7 +72,7 @@ def ghsTermB (y x : ℝ) (f : ℕ → ℂ) : ℂ :=
         ∑ k ∈ (N / m).divisors,
           ghsSmall y f m * lambdaEll y f k *
             (ghsLarge y f (N / m / k) *
-              (((k : ℂ) ^ (-(α : ℂ)))⁻¹ *
+              (((k : ℂ) ^ (-(α : ℂ))) *
                 (((N / m / k : ℕ) : ℂ) ^ (-((2 / Real.log y : ℝ) + α : ℂ)))))
 
 /-- Integrand of GHS (2.3) with full `L'/L` series. -/

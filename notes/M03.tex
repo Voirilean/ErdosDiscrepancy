@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\E}{\mathbb{E}}
+
+\title{Notes for card M03: Section 3 of Tao's \emph{The Erd\H{o}s discrepancy problem}}
+\author{Voirilean formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Targets and literature alignment}
+
+This card implements Section~3 (\texttt{\textbackslash ref\{elliott-sec\}}) of
+Terence Tao, \emph{The Erd\H{o}s discrepancy problem}, Discrete Analysis 2016:1
+(\texttt{arXiv:1509.05363v6}).  The locked targets in
+\texttt{src/Targets/M03.lean} are
+\begin{align*}
+  \texttt{verify\_m03\_van\_der\_corput} &: \texttt{LogAveragedElliottStatement}
+      \to \texttt{VanDerCorputPretentiousStatement.\{u\}},\\
+  \texttt{verify\_m03\_mult\_van\_der\_corput} &: \texttt{LogAveragedElliottStatement}
+      \to \texttt{MultiplicativeVanDerCorputStatement}.
+\end{align*}
+They correspond respectively to Proposition~1.10 (\texttt{\textbackslash ref\{star\}},
+the van der Corput argument) and Remark~3.1 (\texttt{\textbackslash ref\{gil\}},
+the deterministic unit-modulus multiplicative variant used in Section~5 for
+Theorem~5.1).  The hypothesis \texttt{LogAveragedElliottStatement} is
+Theorem~1.9 (\texttt{\textbackslash ref\{elliott\}}), i.e.\ Theorem~1.3 of
+\texttt{arXiv:1509.05422}.
+
+\section*{Implementation map}
+
+The proof lives in \texttt{src/ErdosDiscrepancy/Impl/VanDerCorput/}:
+\begin{itemize}
+  \item \texttt{Harmonic.lean}: elementary estimates
+    $\sum_{n=M+1}^N 1/n \ge \log((N+1)/(M+1))$ and
+    $\sum_{n\le N} 1/n \le 1+\log N$, whence for $X\ge e^4$
+    \[
+      \frac14\log X \le \sum_{\sqrt X < n \le X}\frac1n
+        \le 2\log X .
+    \]
+  \item \texttt{Basic.lean}: conjugation preserves (complete) multiplicativity,
+    the identity
+    $\|\sum_h z_h\|^2=\sum_{h_1,h_2} z_{h_1}\overline{z_{h_2}}$,
+    and the finite pigeonhole lemma: a sum of at most $H^2$ nonnegative norms
+    bounded below by $B$ contains a term $\ge B/H^2$.
+  \item \texttt{Extraction.lean}: \texttt{exists\_pair\_correlation\_ge}.
+    If $I\subseteq\{n\ge1\}$, $|z(n,h)|=1$ for $h\in[1,H]$,
+    $T=\sum_{n\in I}1/n\ge \frac14 L$, and
+    $S=\sum_{n\in I}\frac1n\|\sum_{h=1}^H z(n,h)\|^2\le K L$ with $16K\le H$,
+    then there exist $1\le h_1\ne h_2\le H$ with
+    \[
+      \left|\sum_{n\in I} \frac{z(n,h_1)\overline{z(n,h_2)}}{n}\right|
+        \ge \frac{L}{8H}.
+    \]
+    This is the expansion into diagonal terms ($\ge H L/4$) and off-diagonal
+    terms in the paper's display after \eqref{nxx}, followed by the pigeonhole
+    principle.
+  \item \texttt{MeasureHelpers.lean}: integrability of squared partial sums
+    and shifted block sums (bounded measurable functions on a probability space)
+    and the pointwise quadratic bound
+    $\|a-b\|^2\le 2\|a\|^2+2\|b\|^2$.
+  \item \texttt{Stochastic.lean}: \texttt{van\_der\_corput\_of\_elliott}.
+    Given $C,\eps>0$, set $K=16C^2/\eps$ and pick $H$ with
+    $H>16K$ and $H\ge2$.  For a pair $1\le h_1<h_2\le H$ let $A(h_1,h_2)$
+    be the Elliott constant for $a_1=a_2=1$, $b_1=h_1$, $b_2=h_2$ and
+    $\eps'=1/(32H)$; let $A$ be the maximum over the finitely many pairs.
+    This makes $A$ independent of $\omega$.  For $X\ge X_0$ (with $X_0\ge e^4$
+    and $X_0\ge A^2$), define
+    \[
+      I=(\lfloor\sqrt X\rfloor,\lfloor X\rfloor],\qquad
+      \Delta_n(\omega)=\sum_{h=1}^H g(\omega)(n+h).
+    \]
+    The $L^2$ hypothesis and $\|B-A\|^2\le2\|A\|^2+2\|B\|^2$ give
+    $\E\int|\Delta_n|^2\le4C^2$ for every $n\in I$, hence
+    \[
+      \int_\Omega \sum_{n\in I}\frac1n|\Delta_n(\omega)|^2\,d\mu(\omega)
+        \le 4C^2\sum_{n\in I}\frac1n \le 8C^2\log X.
+    \]
+    Markov's inequality with threshold $K\log X$ produces a measurable set
+    $E_{\mathrm{raw}}$ with $\mu(E_{\mathrm{raw}}^c)\le\eps/2$.  Removing a
+    measurable null set containing $\{\omega:\neg\text{IsCompletelyMultiplicative}(g(\omega))\}$
+    gives a measurable event $E$ with $\mu(E^c)\le\eps$.  On $E$, the
+    extraction lemma supplies $h_1\ne h_2\in[1,H]$ with correlation
+    $\ge\log X/(8H)$.  Taking $a_1=a_2=1$, $b_1=h_1$, $b_2=h_2$,
+    $g_1=g(\omega)$, $g_2=\overline{g(\omega)}$, the contrapositive of
+    Theorem~1.9 gives $q\le A$, $\chi$ modulo $q$ and $|t|\le AX$ with
+    $\operatorname{pretentiousDist}(g(\omega),\chi,t,X)\le A$.  This is
+    precisely the conclusion of \texttt{VanDerCorputPretentiousStatement}.
+  \item \texttt{Deterministic.lean}: \texttt{mult\_van\_der\_corput\_of\_elliott}.
+    Same extraction with $z(n,h)=g(n+h)$.  Boundedness of all partial sums
+    gives $\|\sum_{j=1}^{n+H}g(j)\|\le C$ and $\|\sum_{j=1}^n g(j)\|\le C$,
+    hence $\|\sum_{h=1}^H g(n+h)\|\le 2C$.  The average is bounded by
+    $8C^2\log X$; the diagonal contributes at least $H\log X/4$; pigeonhole
+    and the contrapositive of Theorem~1.9 conclude the proof of Remark~3.1.
+    Only multiplicativity (not complete multiplicativity) of $g$ is used,
+    as stated in Remark~3.1.
+  \item \texttt{Main.lean}: re-exports both results under the namespace
+    \texttt{ErdosDiscrepancy.Impl.VanDerCorput}.
+\end{itemize}
+
+All files are free of \texttt{sorry}, \texttt{admit}, \texttt{axiom},
+\texttt{native\_decide}, \texttt{implemented\_by}, \texttt{unsafe}, and do not
+import \texttt{Targets.*}.
+
+\end{document}

@@ -24,7 +24,8 @@ private def voirileanIsProjectModule (modName : Name) : Bool :=
 private def voirileanAuditMain : IO Unit := do
   initSearchPath (← findSysroot)
   let imports : Array Import := #[
-    { module := voirileanMkName ["ErdosDiscrepancy"] }
+    { module := voirileanMkName ["ErdosDiscrepancy"] },
+    { module := voirileanMkName ["Targets", "M03"] }
   ]
   let env ← importModules imports {} (trustLevel := 0)
   let allowed : Array Name := #[

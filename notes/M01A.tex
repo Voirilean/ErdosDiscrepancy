@@ -1,0 +1,169 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Lp}{L^{2}}
+
+\title{Notes for card M01A: Theorem 1.8 from Theorem 1.1}
+\author{Voirilean formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source and target}
+
+This card implements the ``straightforward'' deduction of Theorem~1.8
+(\texttt{\textbackslash ref\{mes\}}, the measure-theoretic formulation of the
+Erd\H{o}s discrepancy problem) from Theorem~1.1
+(\texttt{\textbackslash ref\{hilbert\}}, the vector-valued Erd\H{o}s
+discrepancy problem), given in the first paragraph of Section~2
+(\texttt{\textbackslash ref\{fourier-sec\}}) of Terence Tao, \emph{The
+Erd\H{o}s discrepancy problem}, Discrete Analysis 2016:1
+(\texttt{arXiv:1509.05363v6}).  The argument is attributed in the paper to the
+Polymath5 project.  The locked target in \texttt{src/Targets/M01A.lean} is
+\[
+  \texttt{verify\_m01a\_measure\_of\_hilbert}\colon
+  \texttt{HilbertDiscrepancyStatement.\{u\}} \to
+  \texttt{MeasureTheoreticDiscrepancyStatement.\{u\}},
+\]
+implemented by the universe-polymorphic theorem
+\texttt{ErdosDiscrepancy.Impl.FourierReduction.measure\_of\_hilbert} in
+\texttt{src/ErdosDiscrepancy/Impl/FourierReduction/MeasureOfHilbert.lean}.
+No other card, target or specification file is used or modified, and
+\texttt{Targets.*} is never imported.
+
+\section*{Statements}
+
+For a normed additive group $H$, write
+\[
+  \mathrm{UnboundedDiscrepancy}(f)
+  \;:\Longleftrightarrow\;
+  \forall C\in\R\ \exists n,d\in\N\colon\ 1\le n,\ 1\le d,\ 
+  C<\Big\|\sum_{j=1}^{n} f(jd)\Big\|_{H}.
+\]
+Theorem~1.1 is the assertion
+\[
+  \texttt{HilbertDiscrepancyStatement}.\{u\}
+  \colon\ \forall (\Bbbk,H)\ \forall f\colon\N\to H,\ 
+  \big(\forall n\ge 1,\ \|f(n)\|_{H}=1\big)\ \Longrightarrow\ 
+  \mathrm{UnboundedDiscrepancy}(f),
+\]
+where $H$ ranges over the complete inner product spaces over a real closed
+field $\Bbbk$ (in the application below, $\Bbbk=\C$).  Theorem~1.8 is
+\[
+  \texttt{MeasureTheoreticDiscrepancyStatement}.\{u\}
+  \colon\ \forall(\Omega,\mu)\ \forall g\colon\Omega\to\N\to\C,\ 
+  \left(\begin{array}{l}
+    \forall n\ge 1,\ \omega\mapsto g(\omega)(n)\ \text{measurable},\\
+    \forall \omega,\ \forall n\ge 1,\ \|g(\omega)(n)\|=1,\\
+    g(\omega)\ \text{completely multiplicative for }\mu\text{-a.e. }\omega
+  \end{array}\right)
+  \Longrightarrow
+  \forall C\in\R\ \exists n\ge 1\colon
+  C<\int_{\Omega}\Big|\sum_{j=1}^{n} g(\omega)(j)\Big|^{2}\,d\mu(\omega).
+\]
+As in the paper, sequences are indexed on $\N=\{1,2,\dots\}$; in Lean the value
+$g(\omega)(0)$ is never read, and the restriction $n\ge1$ is expressed by
+\texttt{Finset.Icc 1 n}.
+
+\section*{Proof}
+
+Fix a probability space $(\Omega,\mu)$ and $g$ as above, and fix $C\in\R$.
+Suppose for contradiction that the conclusion fails, i.e.
+\begin{equation}\label{eq:bound}
+  \forall n\ge 1\colon\qquad
+  \int_{\Omega}\Big|\sum_{j=1}^{n} g(\omega)(j)\Big|^{2}\,d\mu(\omega)\ \le\ C .
+\end{equation}
+
+\subsection*{Step 1: the Hilbert space $H=\Lp(\Omega,\mu)$}
+
+Take $H$ to be the complex Hilbert space $\Lp(\Omega,\mu)$, i.e.
+\texttt{MeasureTheory.Lp \textbackslash{}C 2 \textbackslash{}mu}.  It is a
+complete inner product space over $\C$ by \texttt{MeasureTheory.L2.innerProductSpace}
+and \texttt{MeasureTheory.Lp.instCompleteSpace}.  Since the inner product is
+$\langle u,v\rangle=\int_\Omega \langle u(\omega),v(\omega)\rangle\,d\mu(\omega)$
+(\texttt{MeasureTheory.L2.inner\_def}), the field
+\texttt{InnerProductSpace.norm\_sq\_eq\_inner} together with
+\texttt{MeasureTheory.integral\_re} and \texttt{inner\_self\_eq\_norm\_sq\_to\_K}
+gives the identity used throughout:
+\begin{equation}\label{eq:normsq}
+  \|T\|_{H}^{2}=\int_{\Omega}\|T(\omega)\|^{2}\,d\mu(\omega),
+  \qquad T\in H.
+\end{equation}
+
+\subsection*{Step 2: the unit vectors $f(n)$}
+
+For $n\ge1$ the function $\omega\mapsto g(\omega)(n)$ is measurable and bounded
+(namely of modulus $1$), hence belongs to $\mathcal{L}^{2}(\mu)$ by
+\texttt{Mem\textbackslash Lp.of\_bound}; let $F(n)$ be its class in $H$, and put
+$F(0):=0$ (the value at $0$ is irrelevant).  Because
+$\|g(\omega)(n)\|=1$ for every $\omega$, the $\Lp$-norm of $F(n)$ equals that
+of the constant function $1$, so
+\[
+  \|F(n)\|_{H} = \big(\mu(\Omega)\big)^{1/2}\cdot 1 = 1,
+  \qquad n\ge 1,
+\]
+using \texttt{eLpNorm\_congr\_norm\_ae}, \texttt{eLpNorm\_const'} and
+$\mu(\Omega)=1$.
+
+\subsection*{Step 3: the identity for homogeneous progressions}
+
+Let $n,d\ge1$.  For $\mu$-almost every $\omega$ the function $g(\omega)$ is
+completely multiplicative, so for $1\le j\le n$
+\[
+  g(\omega)(jd)=g(\omega)(j)\,g(\omega)(d),
+\]
+and since $\|g(\omega)(d)\|=1$, summing over $j$ gives
+$\sum_{j=1}^{n}g(\omega)(jd)=\big(\sum_{j=1}^{n}g(\omega)(j)\big)g(\omega)(d)$
+and therefore
+\begin{equation}\label{eq:sums}
+  \Big|\sum_{j=1}^{n}g(\omega)(jd)\Big|
+  =\Big|\sum_{j=1}^{n}g(\omega)(j)\Big|
+  \qquad\text{for }\mu\text{-a.e. }\omega.
+\end{equation}
+In Lean, \eqref{eq:sums} is obtained from the almost-everywhere hypothesis by
+\texttt{Finset.sum\_congr}, \texttt{Finset.sum\_mul} and \texttt{norm\_mul},
+and then integrated using \texttt{MeasureTheory.integral\_congr\_ae}.
+
+The coercion of a finite sum of classes is the class of the pointwise sum
+(proved by induction on the finite set via \texttt{MeasureTheory.Lp.coeFn\_add}
+and \texttt{MeasureTheory.Lp.coeFn\_zero}), so by \eqref{eq:normsq}
+and \eqref{eq:sums}
+\begin{equation}\label{eq:key}
+  \Big\|\sum_{j=1}^{n}F(jd)\Big\|_{H}^{2}
+  =\int_{\Omega}\Big|\sum_{j=1}^{n}g(\omega)(jd)\Big|^{2}\,d\mu
+  =\int_{\Omega}\Big|\sum_{j=1}^{n}g(\omega)(j)\Big|^{2}\,d\mu
+  \ \overset{\eqref{eq:bound}}{\le}\ C .
+\end{equation}
+
+\subsection*{Step 4: conclusion}
+
+Theorem~1.1, applied to the complete complex Hilbert space $H=\Lp(\Omega,\mu)$
+and the sequence $F$ with threshold $C+1$, yields $n,d\ge1$ with
+\[
+  C+1<\Big\|\sum_{j=1}^{n}F(jd)\Big\|_{H}.
+\]
+Combining with \eqref{eq:key} and $\|{\cdot}\|_{H}^{2}\ge 0$ forces
+$0\le C$ and $\|\sum_{j=1}^{n}F(jd)\|_{H}<1$, hence $C+1<1$, i.e. $C<0$, a
+contradiction.  Therefore Theorem~1.8 holds.
+
+This is exactly the ``straightforward'' deduction of the paper: taking
+suprema in $n$ and $d$ in \eqref{eq:key} shows that Theorem~1.8 follows from
+Theorem~1.1.
+
+\section*{Remarks}
+
+The converse implication (Theorem~1.8 $\Rightarrow$ Theorem~1.1), which is the
+substance of the Polymath5 Fourier-analytic reduction and occupies the rest of
+Section~2 of the paper, is a separate card (M01) and is not needed here.
+The present implication is the one used in the paper's logical chain
+\[
+  \text{Thm 1.1}\ \Longrightarrow\ \text{Thm 1.8}=\text{Thm 1.7}
+  \ \Longrightarrow\ \text{Cor 1.2}.
+\]
+
+\end{document}

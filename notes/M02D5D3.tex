@@ -1,0 +1,18 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D5D3: quantitative truncated Perron formula}
+Lean: \texttt{ghsDirSeries}, \texttt{GHSQuantitativePerronStatement}, \texttt{ghsQuantitativePerron} in
+\texttt{Impl/LogAveragedElliott/ShortSumsAux/LowFreqBound/HalaszProp/Perron.lean}.
+
+\paragraph{Statement.} There is an absolute $C>0$ such that for $a:\mathbb N\to\mathbb C$, $c>0$, a non-integer
+$x>1$ with $\sum\|a_n\|n^{-c}<\infty$, and every $T>0$,
+\[\Bigl\|\frac1{2\pi i}\int_{c-iT}^{c+iT}\Bigl(\sum_n a_nn^{-s}\Bigr)\frac{x^s}{s}\,ds-\sum_{1\le n\le x}a_n\Bigr\|
+\le C\sum_n\|a_n\|\Bigl(\frac xn\Bigr)^c\min\Bigl(1,\frac1{T|\log(x/n)|}\Bigr),\]
+and the truncated integral tends to $\sum_{1\le n\le x}a_n$ as $T\to\infty$.
+
+\paragraph{Proof.} On $\operatorname{Re}s=c$ the series is dominated by $\sum\|a_n\|n^{-c}$, so sum and integral may be
+interchanged, and the $n$-th term is $a_n$ times the Perron kernel at $y=x/n\ne1$. The kernel estimate is
+\texttt{Selberg.perron\_kernel\_bound} from the selberg-sieve dependency. The limit follows because the
+error sum tends to $0$ by dominated convergence, each $\log(x/n)$ being nonzero.
+\end{document}

@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{H05: Montgomery's maximum principle}
+
+Source: A.~Granville and K.~Soundararajan, \emph{Decay of mean values of multiplicative
+functions}, arXiv:math/9911246, Lemma 2.2.
+
+Lean file: \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/HalaszAux/MaximumPrinciple.lean}.
+
+\begin{theorem}
+Let $\sum|a_n|/n<\infty$, $A(s)=\sum a_nn^{-s}$, $T\ge1$, $0\le\alpha\le1$. Then
+\[
+ \sup_{|y|\le T}|A(1+\alpha+iy)|\le\sup_{|y|\le 2T}|A(1+iy)|+\frac{\alpha}{T}\sum_n\frac{|a_n|}{n}.
+\]
+\end{theorem}
+(\texttt{HalaszMaximumPrincipleStatement} with $C=1$, \texttt{halaszMaximumPrinciple}.)
+
+\begin{proof}
+The case $\alpha=0$ is immediate. Let $\alpha>0$ and $K(t)=\alpha/(\alpha^2+t^2)$. The Fourier
+transform of $e^{-\alpha|x|}$ is $2K(2\pi\xi)$, so Fourier inversion gives
+\[
+  e^{-\alpha|u|}=\frac1\pi\int_{\mathbb R}K(t)e^{itu}\,dt ,
+\]
+and in particular $\int K=\pi$. Apply this with $u=-\log n$, multiply by $a_nn^{-1-iy}$ and sum;
+the interchange is justified by $\int K\sum|a_n|/n<\infty$. Hence
+\[
+  A(1+\alpha+iy)=\frac1\pi\int_{\mathbb R}K(t)\,A(1+i(y+t))\,dt .
+\]
+For $|y|\le T$ and $|t|\le T$ one has $|y+t|\le2T$. For $|t|>T$ use the trivial bound
+$|A|\le\sum|a_n|/n$ together with $\int_{|t|>T}K\le 2\alpha/T$. Finally $2/\pi\le1$.
+\end{proof}
+\end{document}

@@ -1,0 +1,182 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\title{Notes on card M01C: the compact space $\mathcal{M}$ of completely multiplicative
+unit-circle functions}
+\author{Erd\H{o}s discrepancy formalization project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Paper source}
+
+The material formalized by this card is from Terence Tao,
+\emph{The Erd\H{o}s discrepancy problem}, Discrete Analysis 2016:1
+(arXiv:1509.05363), Section~2 (``Fourier analytic reduction'',
+\verb|\label{fourier-sec}|).
+
+In the compactness argument of Section~2, Tao writes:
+\begin{quote}
+Let $\mathcal{M}$ be the space of completely multiplicative functions
+$g\colon \mathbb{N}\to S^1$ from $\mathbb{N}$ to $S^1$; one can view this space as
+isomorphic to an infinite product of $S^1$'s, since completely multiplicative
+functions are determined by their values at the primes. In particular,
+$\mathcal{M}$ is a compact metrisable space; it can be viewed as a compact subspace
+of the space $(S^1)^{\mathbb{N}}$ of arbitrary functions (not necessarily
+multiplicative) from $\mathbb{N}$ to $S^1$.
+\end{quote}
+Here $\mathbb{N}=\{1,2,3,\dots\}$ in Tao's convention and
+$S^1=\{z\in\mathbb{C}:|z|=1\}$. The continuous functions
+$g\mapsto \left|\sum_{j=1}^n g(j)\right|^2$ on $\mathcal{M}$ are used to pass
+bounds on random completely multiplicative functions through Prokhorov's theorem.
+
+\section{Lean formalization}
+
+The implementation lives in
+\texttt{src/ErdosDiscrepancy/Impl/FourierReduction/CMFSpace.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.FourierReduction}) and is verified by
+\texttt{src/Targets/M01C.lean} (\texttt{verify\_m01c\_cmf\_space}).
+
+\subsection{The space \texorpdfstring{\texttt{CMF}}{CMF}}
+
+The type is defined exactly as required by the card:
+\begin{verbatim}
+abbrev CMF : Type :=
+  { g : ℕ → ℂ // g 0 = 0 ∧ IsCompletelyMultiplicative g ∧
+      ∀ n, 1 ≤ n → ‖g n‖ = 1 }
+\end{verbatim}
+where \texttt{IsCompletelyMultiplicative} is the project convention from
+\texttt{ErdosDiscrepancy.Specs.Statements}:
+$g(1)=1$ and $g(mn)=g(m)g(n)$ whenever $1\le m,n$. Since Lean's $\mathbb{N}$
+contains $0$ while Tao's does not, the unused value at $0$ is normalized to $0$;
+this does not affect any of the positive-integer values used in the paper.
+
+\subsection{Compactness, Hausdorffness, second countability, and Borel structure}
+
+Let $B = \overline{B}(0,1)\subset\mathbb{C}$ be the closed unit disc and
+\[
+  K := \mathbb{N} \to B
+\]
+be the product of countably many copies of $B$
+(\texttt{CMFAmbient}). Since $\mathbb{C}$ is a proper metric space,
+$B$ is compact (\texttt{ProperSpace.isCompact\_closedBall}); by Tychonoff's
+theorem \texttt{Pi.compactSpace}, $K$ is compact. The ambient
+\texttt{CompactSpace} instance is registered in \texttt{CMFSpaceAux}.
+
+Define the predicate \texttt{CMFSpaceAux.good} on $x\colon\mathbb{N}\to B$ by
+\[
+  (x(0):\mathbb{C})=0,\qquad
+  g_x\text{ is completely multiplicative},\qquad
+  \|x(n)\|=1\quad(n\ge 1),
+\]
+where $g_x(n)$ denotes the underlying complex number $(x(n):\mathbb{C})$.
+Unfolding \texttt{IsCompletelyMultiplicative}, the set of such $x$ is the
+intersection of:
+\begin{itemize}
+  \item the preimage of $\{0\}$ under the continuous evaluation $x\mapsto x(0)$;
+  \item the preimage of $\{1\}$ under $x\mapsto x(1)$;
+  \item for every $m,n\ge 1$, the preimage of the diagonal under
+        $x\mapsto (x(mn), x(m)x(n))$, a closed condition because evaluation and
+        multiplication in $\mathbb{C}$ are continuous;
+  \item for every $n\ge 1$, the preimage of $\{1\}$ under the continuous norm
+        $x\mapsto \|x(n)\|$.
+\end{itemize}
+Hence \texttt{good} is closed in $K$ (\texttt{isClosed\_good}), and since $K$ is
+compact, the subtype $\{x : K \mid \texttt{good } x\}$ is compact
+(\texttt{isCompact\_good}).
+
+The map \texttt{CMFSpaceAux.toAmbient} extends a \texttt{CMF} to an element of
+$K$ using $\|g(n)\|\le 1$ for all $n$ (which follows from $g(0)=0$ and
+$\|g(n)\|=1$ for $n\ge 1$). It is injective, and together with its inverse
+\[
+  x \longmapsto \bigl(n\mapsto (x(n):\mathbb{C})\bigr)
+\]
+it gives a homeomorphism
+\texttt{CMFSpaceAux.homeo : CMF \(\simeq_{\mathcal{t}}\) \{x : K // good x\}}
+between \texttt{CMF} with its subtype topology inside $\mathbb{N}\to\mathbb{C}$
+and the closed subtype of $K$. Continuity of both directions is checked
+coordinatewise with \texttt{continuous\_pi} and \texttt{continuous\_apply}.
+Transporting compactness along this homeomorphism yields the instance
+\texttt{CompactSpace CMF}.
+
+Furthermore:
+\begin{itemize}
+  \item \texttt{T2Space CMF} is inherited from the Hausdorff product
+        $\mathbb{N}\to\mathbb{C}$ via the subtype instance.
+  \item \texttt{SecondCountableTopology CMF} follows from the fact that the
+        subtype inclusion \texttt{CMF → (ℕ → ℂ)} is inducing
+        (\texttt{Topology.IsInducing.subtypeVal}) and $\mathbb{N}\to\mathbb{C}$
+        is second countable.
+  \item The measurable structure on \texttt{CMF} is defined by
+        \texttt{MeasurableSpace CMF := borel CMF}, with the instance
+        \texttt{BorelSpace CMF}. Thus every continuous map out of \texttt{CMF}
+        is measurable.
+\end{itemize}
+
+\subsection{Evaluation, partial sums and their regularity}
+
+The following definitions are in the namespace
+\texttt{ErdosDiscrepancy.Impl.FourierReduction}:
+\begin{verbatim}
+def cmfEval (n : ℕ) (g : CMF) : ℂ := g.1 n
+def cmfSum (n : ℕ) (g : CMF) : ℂ := ∑ j ∈ Finset.Icc 1 n, g.1 j
+def cmfSumSq (n : ℕ) (g : CMF) : ℝ := ‖cmfSum n g‖ ^ 2
+\end{verbatim}
+Regularity lemmas:
+\begin{itemize}
+  \item \texttt{continuous\_cmfEval} and \texttt{measurable\_cmfEval}:
+        $g\mapsto g(n)$ is the composition of the continuous subtype valuation
+        \texttt{CMF → (ℕ → ℂ)} with coordinate evaluation
+        \texttt{continuous\_apply n}; measurability follows from continuity for
+        the Borel $\sigma$-algebras.
+  \item \texttt{continuous\_cmfSum} and \texttt{measurable\_cmfSum}: finite sums
+        of continuous functions (\texttt{continuous\_finset\_sum}).
+  \item \texttt{continuous\_cmfSumSq} and \texttt{measurable\_cmfSumSq}:
+        composition of \texttt{continuous\_cmfSum} with the continuous norm
+        and squaring map.
+  \item \texttt{cmfSumSq\_nonneg}: $0\le \|{\cdot}\|^2$ by
+        \texttt{pow\_nonneg}.
+\end{itemize}
+
+\subsection{Bundling multiplicative functions with \texorpdfstring{$\texttt{cmfMk}$}{cmfMk}}
+
+\texttt{cmfMk} takes any $g\colon\mathbb{N}\to\mathbb{C}$ satisfying
+\texttt{IsCompletelyMultiplicative g} and $\|g(n)\|=1$ for $n\ge 1$, and
+produces the \texttt{CMF}
+\[
+  n \longmapsto \begin{cases}
+    0 & n=0,\\
+    g(n) & n\neq 0.
+  \end{cases}
+\]
+The normalization at $0$ is transparent on positive integers, which is recorded by
+\texttt{cmfMk\_apply}:
+\[
+  \forall n\ge 1,\qquad (\texttt{cmfMk } g\, h_g\, h_{\mathrm{unit}}).1\, n = g\,n.
+\]
+Because $m,n\ge 1$ imply $mn\ne 0$, multiplicativity of $g$ transfers directly
+to the bundled function; the value at $1$ is $g(1)=1$ and the unit-norm
+condition is immediate on positive integers.
+
+\section{Verification target}
+
+The locked target in \texttt{src/Targets/M01C.lean} asks for
+\[
+  \texttt{CompactSpace CMF} \wedge \texttt{T2Space CMF} \wedge
+  \texttt{SecondCountableTopology CMF} \wedge \dots
+\]
+together with continuity, measurability, nonnegativity of
+\texttt{cmfEval}, \texttt{cmfSumSq}, and the \texttt{cmfMk\_apply} identity. All
+components are provided by the declarations above. In particular the space
+$\mathcal{M}$ of Tao's Section~2 is represented by \texttt{CMF} with its compact
+topology, and the continuous functions
+\[
+  g\longmapsto \left|\sum_{j=1}^n g(j)\right|^2
+\]
+appearing in the Prokhorov compactness argument are represented by
+\texttt{cmfSumSq n} (with the modulus squared written as the square of the norm).
+
+\end{document}

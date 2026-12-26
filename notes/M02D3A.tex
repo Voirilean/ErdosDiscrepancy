@@ -1,0 +1,23 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D3A: minor-arc definitions, Ramar\'e identity, dyadic cover}
+Lean file: \texttt{Impl/LogAveragedElliott/ShortSumsAux/MinorArc/Defs.lean}.
+The definitions and intermediate statements are copied verbatim from
+\texttt{docs/shared/notes/statement-pins/M02D3.md}. Source: Matom\"aki--Radziwi\l\l--Tao,
+arXiv:1503.05121v3, \S3, p.~12.
+
+\paragraph{Ramar\'e identity (3.2).} Put $P_1=W^{200}$, $Q_1=H/W^3$, $\mathcal P$ the primes in $[P_1,Q_1]$.
+For $1\le n\le X$,
+\[1_{S}(n)=1_{S'}(n)\sum_{p\in\mathcal P,\;p\mid n}\frac{1}{1_{p\nmid m}+\#\{q\in\mathcal P: q\mid m\}},\qquad m=n/p.\]
+For $p\mid n$, $p\in\mathcal P$, the denominator equals $\#\{q\in\mathcal P:q\mid n\}$, so the sum is $1$ if $n$ has
+a prime factor in $\mathcal P$ and $0$ otherwise. It remains to see $S=S'\cap\{n: n \text{ has a factor in }\mathcal P\}$,
+which needs the cutoff index $J\ge1$. This follows from the scale hypotheses: $(\log H)^5\le W$ and
+$W\le(\log X)^{1/125}$ give $(\log H)^{625}\le\log X$, hence $2(\log H)^2\le\log X$ and
+$Q_1\le\exp\sqrt{\log\sqrt X}$.
+
+\paragraph{Dyadic bookkeeping.} Every $p\in\mathcal P$ lies in the block $[2^j,2^{j+1}]$ with
+$j=\lfloor\log_2 p\rfloor$, and that block is active. The active indices lie in
+$[1,\lfloor\log_2 Q_1\rfloor+1]$ and $\lfloor\log_2 Q_1\rfloor+1\le 3\log H$, so
+$\sum 1/\log 2^j\le(1+\log(3\log H))/\log 2\le (4/\log 2)\log\log H$, using $\log H\ge 27$.
+\end{document}

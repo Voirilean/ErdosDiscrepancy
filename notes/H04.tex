@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{H04: Montgomery--Vaughan mean-square inequality for Dirichlet series}
+\author{Voirilean agent}
+\begin{document}
+\maketitle
+
+\paragraph{Target declarations.}
+The file \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/HalaszAux/MontgomeryVaughan.lean}
+defines
+\[
+\texttt{HalaszMontgomeryVaughanStatement}
+\]
+and proves
+\[
+\texttt{halaszMontgomeryVaughan} : \texttt{HalaszMontgomeryVaughanStatement}.
+\]
+Concretely, the formal statement is: there exists an absolute constant $C>0$
+(in the proof we take $C=20$) such that for every $a:\mathbb N\to\mathbb C$,
+every integer $N\ge 1$ and every real $T\ge 1$,
+\[
+\int_{-T}^{T}\left|\sum_{n\le N} a_n n^{it}\right|^2 dt
+\le C\,(T+N)\sum_{n\le N}|a_n|^2,
+\]
+where in Lean $n^{it}$ is written as
+\[
+\exp\bigl((t:\mathbb C)\,(\log (n:\mathbb R):\mathbb C)\,i\bigr)
+=\texttt{Complex.exp}\,((t:\mathbb C)*(\texttt{Real.log }(n:\mathbb R):\mathbb C)*\texttt{Complex.I}).
+\]
+The sum and the constant $N$ in the estimate are taken over
+\texttt{Finset.Icc 1 N}.
+
+\paragraph{Literature reference.}
+This is Corollary~3 of H.~L. Montgomery and R.~C. Vaughan,
+\emph{Hilbert's inequality}, J. London Math. Soc. (2) \textbf{8} (1974), 73--82.
+The inequality is cited in Lemma~3.2 of A. Granville and K. Soundararajan,
+\emph{Decay of mean-values of multiplicative functions},
+arXiv:math/9911246 (published Canad. J. Math. \textbf{55} (2003), 1191--1230),
+which is archived in \texttt{docs/shared/papers/GranvilleSoundararajan1999-DecayMeanValues.pdf}.
+Granville--Soundararajan apply the corollary to a Dirichlet polynomial
+$\sum_n \tilde f(n)\log^2 n\,n^{-1-\alpha-iy}$ and use the stronger
+diagonal form with a factor $(T+n)$ on the right; since $n\le N$,
+$T+n\le T+N$, the cruder form proved here is exactly what the card requires.
+
+\paragraph{Proof route (Fourier--Plancherel + Gallagher sampling).}
+Nothing from \texttt{src/Targets} is imported.  Let
+\[
+f(t)=\sum_{n\le N} a_n e^{it\log n},\qquad
+A=\sum_{n\le N}|a_n|^2,\qquad
+I=\int_{-T}^{T}|f(t)|^2\,dt.
+\]
+Fix $\varepsilon=(4N)^{-1}$, $R=T+\varepsilon$, and choose a smooth bump
+function $\chi:\mathbb R\to[0,1]$ (Mathlib \texttt{ContDiffBump}) with
+$\chi=1$ on $[-T,T]$ and support in $(-R,R)$.  Put
+\[
+w(t)=\chi(t)\overline{f(t)},\qquad
+h(x)=\int_{\mathbb R} w(t)e^{ixt}\,dt,\qquad
+g(t)=it\,w(t).
+\]
+Using the upstream real Fourier transform
+(\texttt{Selberg.HeightPlancherel.FT}, \texttt{FT\_parseval},
+\texttt{FT\_integrable}) and differentiation under the integral sign we get
+\[
+\int_{\mathbb R}|h(x)|^2dx=2\pi\int_{\mathbb R}|w(t)|^2dt,\qquad
+h'(x)=\int_{\mathbb R} g(t)e^{ixt}\,dt,\qquad
+h'(x)=i\,\widehat{g}(x),
+\]
+and hence
+\[
+\int_{\mathbb R}|h'(x)|^2dx\le 2\pi R^2\int_{\mathbb R}|w(t)|^2dt.
+\]
+The numbers $\log n$ ($1\le n\le N$) are separated by at least $1/N$:
+$\log(n+1)-\log n\ge 1/(n+1)\ge 1/N$ for $n<N$ (proved from
+$\log(1+u)\ge u/(1+u)$).  Applying Gallagher's Sobolev sampling inequality
+(\texttt{Selberg.LargeSieve.gallagher\_sobolev}) around each $\log n$ with
+width $\delta=1/N$ and parameter $\lambda=R$, and using that the intervals
+are disjoint, gives
+\[
+\sum_{n\le N}|h(\log n)|^2
+\le (N+R)\int_{\mathbb R}|h|^2+\frac1R\int_{\mathbb R}|h'|^2
+\le 2\pi(N+2R)\int_{\mathbb R}|w|^2.
+\]
+Since $w$ is supported in $(-R,R)$ and $0\le\chi\le1$,
+\[
+\int_{\mathbb R}|w|^2\le\int_{-R}^{R}|f|^2
+\le I+2\varepsilon N A=I+\tfrac12 A
+\]
+(using the pointwise Cauchy--Schwarz bound
+$|f(t)|^2\le N A$, so the two outer shells
+$[-R,-T]$ and $[T,R]$ of length $\varepsilon$ contribute at most
+$\varepsilon NA$ each).  Also $R=T+\varepsilon\le T+1$ and
+$N+2R\le 2(T+N)$.  Therefore
+\[
+\sum_{n\le N}|h(\log n)|^2\le 4\pi (T+N)(I+\tfrac12 A).
+\]
+
+Now expand the scalar product
+\[
+J:=\int_{-T}^{T}|f|^2\,dt \;\le\; \int_{\mathbb R}\chi|f|^2\,dt
+=\sum_{n\le N}a_n h(\log n).
+\]
+Cauchy--Schwarz on the finite sum yields
+\[
+J^2\le A\sum_{n\le N}|h(\log n)|^2
+\le 4\pi(T+N)A(I+\tfrac12 A).
+\]
+Because $I\le J$, this gives
+\[
+I^2\le 4\pi M A\, I+2\pi M A^2,\qquad M:=T+N.
+\]
+If $A=0$ then $f\equiv0$ and there is nothing to prove.  If $A>0$ and
+$I>20MA$, the last inequality contradicts $\pi<4$:
+$I^2>20MAI$ while the right-hand side is $<16MAI+MAI=17MAI$.
+Hence $I\le 20MA$, which is the required statement with $C=20$.
+
+\paragraph{Key formal ingredients.}
+\begin{itemize}
+\item Logarithmic separation of $\log n$ and the ordered disjoint-interval
+summation lemma \texttt{sum\_intervalIntegral\_le\_of\_ordered}.
+\item Real Fourier Plancherel for compactly supported smooth functions:
+\texttt{plancherel\_norm\_sq}, \texttt{integrable\_FT\_of\_contDiff\_two\_of\_supp}.
+\item Differentiation under the integral and the derivative identity
+for $h=\widehat w$: \texttt{hasDerivAt\_FT\_of\_supp}.
+\item Gallagher's Sobolev inequality from the pinned upstream dependency
+\texttt{selberg-sieve}: \texttt{Selberg.LargeSieve.gallagher\_sobolev}.
+\item The pointwise bound \texttt{norm\_mvf\_sq\_le} and the final
+Cauchy--Schwarz/algebraic estimate.
+\end{itemize}
+\end{document}

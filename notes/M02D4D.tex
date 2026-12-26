@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{M02D4D: mean square of the truncated Perron integral}
+Let $A(1+it)$ be the Dirichlet polynomial of \texttt{Core.lean}, $w(t)=\min(h/X,1/(1+|t|))$
+and $P(x)=\frac1{2\pi}\int_{-T}^{T}A(1+it)\frac{(x+h)^{s}-x^{s}}{hs}\,dt$, $s=1+it$.
+\begin{theorem}
+There is an absolute $C>0$ such that for $X\ge10$, $1\le h\le X$, $T\ge0$ and any
+coefficients $a_n$,
+\[
+\frac1X\int_X^{2X}|P(x)|^2\,dx\le C\,\frac{X^2}{h^2}\int_{-T}^{T}|A(1+it)|^2w(t)^2\,dt.
+\]
+\end{theorem}
+Lean: \texttt{ParsevalAux.perron\_mean\_square\_bound : PerronMeanSquareStatement}
+(the statement is introduced in the same file). This is the core computation of
+Matom\"aki--Radziwi\l\l, Lemma 14, without splitting off low frequencies
+(MRT Appendix A).
+
+\subsection*{Proof}
+Put $F(u,t)=((1+u)^{s}-1)/s$. Averaging $\int_h^{3h}$ of $((x+w)^s-x^s)/s$ and of
+$((x+w)^s-(x+h)^s)/s$ gives
+\[
+\frac{(x+h)^s-x^s}{hs}=\frac1{2h^2}\Bigl(x^{s+1}\int_{h/x}^{3h/x}F\,du
+-(x+h)^{s+1}\int_0^{2h/(x+h)}F\,du\Bigr).
+\]
+For $0\le u\le 3h/X$ one has $|F(u,t)|\le\min(u,10/(1+|t|))\le30\,w(t)$.
+With $G(u,y)=\int_{-T}^{T}A(1+it)F(u,t)y^{it}\,dt$, Cauchy--Schwarz in $u$ bounds
+$|P(x)|^2$ by $\frac{1}{4\pi^2h^3X}\int_0^{3h/X}\bigl(Q(u,x)+Q(u,x+h)\bigr)du$,
+$Q(u,y)=y^4|G(u,y)|^2$. To bound $\int_X^{3X}Q(u,y)\,dy$ insert the smooth weight $g(y/Y)$
+($g=1$ on $[1,2]$) for $Y=X$ and $Y=3X/2$, expand the square, and use
+$|\int g(y/Y)y^{4+i\tau}dy|\le C_gY^5/(1+\tau^2)$. Then
+$2|B_1B_2|\le|B_1|^2+|B_2|^2$ and $\int dt/(1+(t-c)^2)\le\pi$ give
+$\int g(y/Y)Q\,dy\le 900\pi C_gY^5\int|A|^2w^2$. Integrating in $x$ finishes the proof,
+with $C=5000\,C_g$.
+\end{document}

@@ -1,0 +1,19 @@
+% Notes for card M04A
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M04A: pretentious toolkit for \S4}
+Lean module \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.Basic}, following \S4 of Tao,
+\emph{The Erd\H{o}s discrepancy problem} (arXiv:1509.05363).
+
+\texttt{pret1}$(f,Y)=\sum_{p\le Y}(1-\mathrm{Re}\,f(p))/p$; \texttt{ofPrimes}$(v)$ is the
+completely multiplicative function with prime values $v$; $\tilde\chi$ and $h$ are the factors
+of (4.2), with $g(n)=\tilde\chi(n)\,n^{it}h(n)$ for completely multiplicative unimodular $g$
+(checked at primes $p\mid q$ and $p\nmid q$).
+
+The Granville--Soundararajan triangle inequality uses, for $|a|,|b|\le1$,
+$1-\mathrm{Re}(a\bar b)\le 2(1-\mathrm{Re}\,a)+2(1-\mathrm{Re}\,b)$, which follows from
+$6-4a_1-4b_1+2a_1b_1+2a_2b_2=(a_1+b_1-2)^2+(a_2+b_2)^2+(1-|a|^2)+(1-|b|^2)\ge0$.
+
+The formulas for $\tilde\chi(p)$ and $h(p)$ at $p\nmid q$ require $p$ prime.
+\end{document}

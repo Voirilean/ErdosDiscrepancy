@@ -1,0 +1,99 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\title{Notes on M01F: finite Fourier reduction}
+\author{Voirilean formalization notes}
+\begin{document}
+\maketitle
+
+\section{Source and target}
+
+This note documents the formalization of the finite Fourier-analytic construction in
+Section~2 (\texttt{\textbackslash ref\{fourier-sec\}}) of Terence Tao,
+\emph{The Erd\H{o}s discrepancy problem}, Discrete Analysis 2016:1,
+arXiv:1509.05363.
+
+The target declaration is
+\begin{quote}
+\texttt{ErdosDiscrepancy.Impl.FourierReduction.finite\_fourier\_reduction}
+\end{quote}
+in \texttt{src/ErdosDiscrepancy/Impl/FourierReduction/FiniteFourier.lean}, verified by
+\texttt{verify\_m01f\_finite\_fourier} in \texttt{src/Targets/M01F.lean}:
+\begin{theorem}
+Let $C\ge 0$, let $H$ be a complex Hilbert space, and let $f:\N\to H$ satisfy
+$\|f(n)\|=1$ for all $n\ge 1$ and
+\[
+  \Big\|\sum_{j=1}^n f(jd)\Big\|\le C
+  \qquad(n,d\ge 1).
+\]
+For every $X\ge 1$, there exists a probability measure $\nu$ on the compact metrizable space
+$\mathrm{CMF}$ of completely multiplicative unit-circle functions such that for all
+$1\le n\le X$,
+\[
+  \int_{\mathrm{CMF}} \Big|\sum_{j=1}^n g(j)\Big|^2\,d\nu(g) \le (C+1)^2.
+\]
+\end{theorem}
+
+\section{Proof outline following Tao, Section 2}
+
+Let $p_1<\dots<p_r$ be the primes not exceeding $X$, and let $r$ be their number.
+Choose $M>X$ so large that
+\[
+  \frac{r X^3}{M}\le 2C+1.
+\]
+Work on the finite abelian group $G=(\Z/M\Z)^r$ (implemented as functions
+$\mathrm{primesT}(X)\to\Z/M\Z$). Put
+\[
+  F(x_1,\dots,x_r)=f\!\left(\prod_{i=1}^r p_i^{x_i}\right)\in H,
+  \qquad \pi(j)=\bigl(p_1\text{-adic valuation of }j,\dots\bigr)\in G.
+\]
+Define the additive characters $\chi_\xi(x)=\prod_i e^{2\pi i x_i\xi_i/M}$ of $G$, and
+the finite Fourier transform
+\[
+  \widehat F(\xi)=\frac{1}{M^r}\sum_{x\in G}\chi_\xi(-x)\,F(x).
+\]
+The formalization proves the finite Plancherel identity
+\[
+  \sum_{\xi\in G}\|\widehat F(\xi)\|^2
+    =\frac{1}{|G|}\sum_{x\in G}\|F(x)\|^2=1
+\]
+and the Fourier shift identity
+\[
+  \frac{1}{|G|}\sum_{x\in G}\Big\|\sum_{j=1}^n F(x+\pi(j))\Big\|^2
+    =\sum_{\xi\in G}\|\widehat F(\xi)\|^2
+      \Big|\sum_{j=1}^n \chi_\xi(\pi(j))\Big|^2.
+\]
+The arithmetic estimate splits the points $x\in G$ into \emph{good} points, where
+$x_p+\operatorname{val}_p(j)<M$ for all $p\le X$ and all $j\le n$, and exceptional points.
+On good points $F(x+\pi(j))=f(d_x j)$ with $d_x=\prod p_i^{x_i}$, so the sum is bounded by
+$C$ due to the hypothesis on homogeneous arithmetic progressions. On exceptional points,
+the triangle inequality gives the trivial bound $n\le X$, and the exceptional set has
+cardinality at most $r X M^{r-1}$. Consequently, the averaged squared sum is at most
+\[
+  C^2+\frac{r X^3}{M}\le C^2+(2C+1)=(C+1)^2.
+\]
+
+Finally, define for each $\xi\in G$ the completely multiplicative unit-modulus function
+$g_\xi$ by $g_\xi(p_i)=\chi_\xi(e_i)$ for $i\le r$ and $g_\xi(p)=1$ for all other primes.
+Then $g_\xi(j)=\chi_\xi(\pi(j))$ for $j\le X$, and $\xi\mapsto g_\xi$ pushes the
+probability distribution $p(\xi)=\|\widehat F(\xi)\|^2$ forward to the required probability
+measure $\nu$ on $\mathrm{CMF}$.
+
+\section{Formal structure}
+
+The module \texttt{FiniteFourier.lean} contains three blocks:
+\begin{itemize}
+\item finite character orthogonality, the vector-valued Plancherel theorem and the shifted
+  Fourier identity on $(\Z/M\Z)^r$;
+\item the arithmetic bounds on good/exceptional shifts together with the cardinality bound
+  for the exceptional set and the average estimate;
+\item the construction of $\mathrm{CMF}$-valued random multiplicative functions $g_\xi$,
+  the finite weighted sum of Dirac measures $\nu$, evaluation of its integral, and the
+  final assembly \texttt{finite\_fourier\_reduction}.
+\end{itemize}
+
+\end{document}

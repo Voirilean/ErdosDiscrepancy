@@ -1,0 +1,23 @@
+\section*{M02D5D4: GHS Lemma 2.2, identity (2.3) = (2.4)}
+
+\texttt{HalaszProp/Lemma22.lean} proves \texttt{ghsLemma22 : GHSLemma22Statement} and
+\texttt{ghsLemma22\_trunc : GHSLemma22TruncStatement}, after the sign correction of
+\texttt{ghsTermB} (card \texttt{FIX\_M02D5D1\_TERMB}).
+
+\paragraph{Generic step.} For weights $P,Q$ bounded by $\Lambda$ put
+$P_\gamma(n)=P(n)n^{-\gamma}$ and
+$e_{\alpha,\beta}=s*P_\alpha*Q_{\alpha+\beta}*\ell_{\alpha+\beta}$ (Dirichlet convolution).
+Its Dirichlet series is $S(w)D_P(w+\alpha)D_Q(w+\alpha+\beta)L(w+\alpha+\beta)$, and
+$|e_{\alpha,\beta}|$ is bounded by $|s|*\Lambda*\Lambda*1$, summable against $n^{-c}$ for $c>1$.
+Hence $h(n)=\int_0^{\eta}\int_0^{2\eta}e_{\alpha,\beta}(n)$ has Dirichlet series equal to the
+$(\alpha,\beta)$-integral. Swapping with the $t$-integral and applying the quantitative Perron
+formula gives the limit $\sum_{n\le x}h(n)$.
+
+\paragraph{Value for $\Lambda_\ell$.} Since $\Lambda_\ell*\ell=\ell\log$, integrating over $\beta$
+and then $\alpha$ gives, for $n\ge1$,
+$h(n)=f(n)-(s*\ell_\eta)(n)-\int_0^\eta (s*(\Lambda_\ell)_\alpha*\ell_{\alpha+2\eta})(n)\,d\alpha$,
+whose partial sum is $\sum_{n\le x}f(n)-\mathrm{termA}-\mathrm{termB}$.
+
+\paragraph{Truncated sums.} For $n\le x$, a nonzero term of $e_{\alpha,\beta}(n)$ uses
+$a,b$ with $\Lambda_\ell(a)\Lambda_\ell(b)\ne0$, so $a,b>y$ and $ab\le x$, hence $a,b<x/y$.
+Thus the truncated and full coefficients agree up to $x$.

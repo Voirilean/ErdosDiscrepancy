@@ -160,9 +160,8 @@ Use exactly the declarations of `docs/shared/notes/M02D5D/Defs-draft.lean`:
 `yRough`, `ghsSmall`, `ghsLarge`, `lambdaEll`, `ghsS`, `ghsL`, `ghsLambdaSum`,
 `ghsIntegrand`, `ghsTripleIntegral`, `ghsTermA`, `ghsTermB`, `ghsIntegrand23`,
 `ghsInt23`, `ghsIntegrand23Trunc`, `ghsInt23Trunc`, `ghsIntegrand25`, `ghsTail25`,
-`ghsDirSeries`, and the Props `GHSProp21Statement`, `GHSLemma22Statement`,
-`GHSLemma22TruncStatement`, `GHSShiuStatement`, `GHSLemma24Statement`,
-`GHSLemma25Statement`, `GHSEq26Statement`, `GHSQuantitativePerronStatement`,
+and the Props `GHSProp21Statement`, `GHSLemma22Statement`, `GHSLemma22TruncStatement`,
+`GHSShiuStatement`, `GHSLemma24Statement`, `GHSLemma25Statement`, `GHSEq26Statement`,
 `GHSDefsStatement`.
 
 Prove `ghsDefs : GHSDefsStatement`, i.e. the six elementary groups of facts:
@@ -194,8 +193,11 @@ Target: `verify_m02d5d2 : GHSShiuStatement := ghsShiu`.
 
 ### M02D5D3 (`HalaszProp/Perron.lean`)
 
-Implement `ghsQuantitativePerron : GHSQuantitativePerronStatement` (definition in
-`Defs.lean`): for `a : ℕ → ℂ`, `0 < c`, `x > 1` non-integer, `T > 0`, and
+This card is self-contained (no dependency on `Defs.lean`): define, in the namespace
+`...LowFreqBound`, `ghsDirSeries (a : ℕ → ℂ) (s : ℂ) : ℂ := ∑' n, a n * (n : ℂ) ^ (-s)`
+and `GHSQuantitativePerronStatement : Prop`, and prove
+`ghsQuantitativePerron : GHSQuantitativePerronStatement`.
+The statement: for `a : ℕ → ℂ`, `0 < c`, `x > 1` non-integer, `T > 0`, and
 `Summable (fun n => ‖a n‖ * n^{-c})`, one has
 ```
 ‖ (1/(2π i)) ∫_{c-iT}^{c+iT} (∑ a_n n^{-s}) x^s/s ds - ∑_{n ≤ x} a_n ‖

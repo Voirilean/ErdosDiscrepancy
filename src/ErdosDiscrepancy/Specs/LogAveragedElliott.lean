@@ -129,13 +129,15 @@ def logSupport (x ω : ℝ) : Finset ℕ := Finset.Ioc ⌊x / ω⌋₊ ⌊x⌋�
 def logWeight (n : ℕ) : ℝ := (1 : ℝ) / (n : ℝ)
 
 /-- Proposition 2.4 of `arXiv:1509.05422` (control of short sums of the modulated
-multiplicative function `g₁`), in the form (2.6) used in the sequel: for all
-`H_- ≤ H ≤ H_+` and every `δ > 0`, once `A` is large enough relative to the data,
-`sup_α ∑_{x/ω<n≤x} (1/(Hn)) |∑_{j=1}^H g₁(n+j) e(jα)| ≤ δ log ω`. -/
+multiplicative function `g₁`), in the `o_{H_- → ∞}` form (2.6) used in the sequel: for every
+`δ > 0`, once `H_-` is large enough, and then `A` large enough in terms of `H_+`,
+`sup_α ∑_{x/ω<n≤x} (1/(Hn)) |∑_{j=1}^H g₁(n+j) e(jα)| ≤ δ log ω` for all `H ∈ [H_-, H_+]`. -/
 def Prop24Statement : Prop :=
-  ∀ (a : ℕ) (b h : ℤ) (ε Hm Hp : ℝ),
-    1 ≤ a → h ≠ 0 → 0 < ε → 1 ≤ Hm → Hm ≤ Hp →
+  ∀ (a : ℕ) (b h : ℤ) (ε : ℝ), 1 ≤ a → h ≠ 0 → 0 < ε →
     ∀ δ : ℝ, 0 < δ →
+    ∃ H₀ : ℝ, 1 ≤ H₀ ∧
+    ∀ Hm : ℝ, H₀ ≤ Hm →
+    ∀ Hp : ℝ, Hm ≤ Hp →
       ∃ A₀ : ℝ, 1 < A₀ ∧
         ∀ A : ℝ, A₀ ≤ A →
         ∀ (x ω : ℝ) (g₁ : ℕ → ℂ),
@@ -182,13 +184,13 @@ theorem PHprod_pos (ε : ℝ) (H : ℕ) : 0 < PHprod ε H :=
 instance (ε : ℝ) (H : ℕ) : NeZero (PHprod ε H) := ⟨ne_of_gt (PHprod_pos ε H)⟩
 
 /-- The random variable inside the expectation in (2.11) of `arXiv:1509.05422`:
-`∑_{p ∈ P_H} c_p ∑_{j: j, j+ph ∈ [1,H]} 1_{a n + j ≡ b (a p)} g₁(a n + j) g₂(a n + j + ph)`,
-where `c_p = g₁(p) g₂(p)`. -/
+`∑_{p ∈ P_H} c_p ∑_{j: j, j+ph ∈ [1,H]} 1_{a n + j ≡ p b (a p)} g₁(a n + j) g₂(a n + j + ph)`,
+where `c_p = conj (g₁(p) g₂(p))`. -/
 def prop26Sum (a : ℕ) (b h : ℤ) (ε : ℝ) (H : ℕ) (g₁ g₂ : ℕ → ℂ) (n : ℕ) : ℂ :=
-  ∑ p ∈ primesPH ε H, (g₁ p * g₂ p) *
+  ∑ p ∈ primesPH ε H, starRingEnd ℂ (g₁ p * g₂ p) *
     ∑ j ∈ Finset.Icc 1 H,
       if (1 ≤ (j : ℤ) + (p : ℤ) * h ∧ (j : ℤ) + (p : ℤ) * h ≤ (H : ℤ)) ∧
-          Int.ModEq ((a : ℤ) * (p : ℤ)) ((a : ℤ) * (n : ℤ) + (j : ℤ)) b
+          Int.ModEq ((a : ℤ) * (p : ℤ)) ((a : ℤ) * (n : ℤ) + (j : ℤ)) ((p : ℤ) * b)
       then evalPos g₁ ((a : ℤ) * (n : ℤ) + (j : ℤ)) *
            evalPos g₂ ((a : ℤ) * (n : ℤ) + (j : ℤ) + (p : ℤ) * h)
       else 0
@@ -205,23 +207,29 @@ def gRounded (ε : ℝ) (g : ℕ → ℂ) (n : ℕ) : ℂ := roundLattice ε (g 
 /-- The discretised random variable of (2.17) in `arXiv:1509.05422`: the same sum as
 `prop26Sum` with `g_i` replaced by `g_{i,ε²}`. -/
 def prop26SumRounded (a : ℕ) (b h : ℤ) (ε : ℝ) (H : ℕ) (g₁ g₂ : ℕ → ℂ) (n : ℕ) : ℂ :=
-  ∑ p ∈ primesPH ε H, (g₁ p * g₂ p) *
+  ∑ p ∈ primesPH ε H, starRingEnd ℂ (g₁ p * g₂ p) *
     ∑ j ∈ Finset.Icc 1 H,
       if (1 ≤ (j : ℤ) + (p : ℤ) * h ∧ (j : ℤ) + (p : ℤ) * h ≤ (H : ℤ)) ∧
-          Int.ModEq ((a : ℤ) * (p : ℤ)) ((a : ℤ) * (n : ℤ) + (j : ℤ)) b
+          Int.ModEq ((a : ℤ) * (p : ℤ)) ((a : ℤ) * (n : ℤ) + (j : ℤ)) ((p : ℤ) * b)
       then gRounded ε g₁ (((a : ℤ) * (n : ℤ) + (j : ℤ)).toNat) *
            gRounded ε g₂ (((a : ℤ) * (n : ℤ) + (j : ℤ) + (p : ℤ) * h).toNat)
       else 0
 
 /-- Proposition 2.6 of `arXiv:1509.05422`: if `|E 1_{n ≡ b (a)} g₁(n) g₂(n+h)| ≥ c₀ ε`
 (cf. (2.10)), then for every `H_- ≤ H ≤ H_+`,
-`|E ∑_{p ∈ P_H} c_p ∑_{j: j, j+ph ∈ [1,H]} 1_{a n + j ≡ b (a p)} g₁(a n + j) g₂(a n + j + ph)|`
-`≳ ε H / log H` (2.11). -/
+`|E ∑_{p ∈ P_H} c_p ∑_{j: j, j+ph ∈ [1,H]} 1_{a n + j ≡ p b (a p)} g₁(a n + j) g₂(a n + j + ph)|`
+`≳ ε H / log H` (2.11).
+The constant `c` depends only on `a, b, h, c₀`; `ε` is small in terms of these, `H_-` large in
+terms of `ε`, and `A` large in terms of `H_+`. -/
 def Prop26Statement : Prop :=
-  ∀ (a : ℕ) (b h : ℤ) (ε Hm Hp : ℝ),
-    1 ≤ a → h ≠ 0 → 0 < ε → 1 ≤ Hm → Hm ≤ Hp →
+  ∀ (a : ℕ) (b h : ℤ), 1 ≤ a → h ≠ 0 →
     ∀ c₀ : ℝ, 0 < c₀ →
-      ∃ c : ℝ, 0 < c ∧
+    ∃ c : ℝ, 0 < c ∧
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧
+    ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+    ∃ H₀ : ℝ, 1 ≤ H₀ ∧
+    ∀ Hm : ℝ, H₀ ≤ Hm →
+    ∀ Hp : ℝ, Hm ≤ Hp →
         ∃ A₀ : ℝ, 1 < A₀ ∧
           ∀ A : ℝ, A₀ ≤ A →
           ∀ (x ω : ℝ) (g₁ g₂ : ℕ → ℂ),
@@ -237,12 +245,18 @@ def Prop26Statement : Prop :=
                 ‖logExpect x ω (prop26Sum a b h ε H g₁ g₂)‖
 
 /-- The discretised form (2.17) of Proposition 2.6 of `arXiv:1509.05422`: replacing `g_i`
-by the rounded `g_{i,ε²}` preserves the lower bound up to constants. -/
+by the rounded `g_{i,ε²}` preserves the lower bound up to constants.
+The constant `c` depends only on `a, b, h, c₀`; `ε` is small in terms of these, `H_-` large in
+terms of `ε`, and `A` large in terms of `H_+`. -/
 def Prop26DiscretizedStatement : Prop :=
-  ∀ (a : ℕ) (b h : ℤ) (ε Hm Hp : ℝ),
-    1 ≤ a → h ≠ 0 → 0 < ε → 1 ≤ Hm → Hm ≤ Hp →
+  ∀ (a : ℕ) (b h : ℤ), 1 ≤ a → h ≠ 0 →
     ∀ c₀ : ℝ, 0 < c₀ →
-      ∃ c : ℝ, 0 < c ∧
+    ∃ c : ℝ, 0 < c ∧
+    ∃ ε₀ : ℝ, 0 < ε₀ ∧
+    ∀ ε : ℝ, 0 < ε → ε ≤ ε₀ →
+    ∃ H₀ : ℝ, 1 ≤ H₀ ∧
+    ∀ Hm : ℝ, H₀ ≤ Hm →
+    ∀ Hp : ℝ, Hm ≤ Hp →
         ∃ A₀ : ℝ, 1 < A₀ ∧
           ∀ A : ℝ, A₀ ≤ A →
           ∀ (x ω : ℝ) (g₁ g₂ : ℕ → ℂ),
@@ -258,9 +272,11 @@ def Prop26DiscretizedStatement : Prop :=
                 ‖logExpect x ω (prop26SumRounded a b h ε H g₁ g₂)‖
 
 /-- The random variable `X_H = (g_{i,ε²}(a n + j))_{i=1,2; 1 ≤ j ≤ H}` of
-`arXiv:1509.05422` (before (2.17)), encoded as a pair of functions `ℕ → ℂ`. -/
+`arXiv:1509.05422` (before (2.17)), encoded as a pair of functions `ℕ → ℂ` which vanish
+outside `[1, H]`, so that `X_H` takes finitely many values. -/
 def XH (a : ℕ) (ε : ℝ) (H : ℕ) (g₁ g₂ : ℕ → ℂ) (n : ℕ) : (ℕ → ℂ) × (ℕ → ℂ) :=
-  (fun j => gRounded ε g₁ (a * n + j), fun j => gRounded ε g₂ (a * n + j))
+  (fun j => if j ∈ Finset.Icc 1 H then gRounded ε g₁ (a * n + j) else 0,
+    fun j => if j ∈ Finset.Icc 1 H then gRounded ε g₂ (a * n + j) else 0)
 
 /-- The random variable `Y_H = n mod P_H` (`arXiv:1509.05422`, before (2.17)). -/
 def YH (ε : ℝ) (H : ℕ) (n : ℕ) : ZMod (PHprod ε H) := (n : ZMod (PHprod ε H))
@@ -301,12 +317,15 @@ def condProb {α : Type*} [DecidableEq α] (s : Finset ℕ) (w : ℕ → ℝ) (f
 
 
 /-- Lemma 3.2 (entropy decrement argument) of `arXiv:1509.05422`, in the `o`-form (3.13)
-used in the sequel: for every `δ > 0`, once `A` is large enough, there exists a multiple
-`H` of `a` with `H_- ≤ H ≤ H_+` and mutual information `I(X_H, Y_H) ≤ δ H / log H`. -/
+used in the sequel: for every `δ > 0` and `H_-`, once `H_+` is large enough (and then `A`),
+there exists a multiple `H` of `a` with `H_- ≤ H ≤ H_+` and mutual information
+`I(X_H, Y_H) ≤ δ H / log H`. -/
 def EntropyDecrementStatement : Prop :=
-  ∀ (a : ℕ) (b h : ℤ) (ε Hm Hp : ℝ),
-    1 ≤ a → h ≠ 0 → 0 < ε → 1 ≤ Hm → Hm ≤ Hp →
+  ∀ (a : ℕ) (b h : ℤ) (ε : ℝ), 1 ≤ a → h ≠ 0 → 0 < ε →
     ∀ δ : ℝ, 0 < δ →
+    ∀ Hm : ℝ, 1 ≤ Hm →
+    ∃ Hp₀ : ℝ, Hm ≤ Hp₀ ∧
+    ∀ Hp : ℝ, Hp₀ ≤ Hp →
       ∃ A₀ : ℝ, 1 < A₀ ∧
         ∀ A : ℝ, A₀ ≤ A →
         ∀ (x ω : ℝ) (g₁ g₂ : ℕ → ℂ),
@@ -321,10 +340,12 @@ def EntropyDecrementStatement : Prop :=
 of `X_H`, i.e. `H(Y_H) - H(Y_H | X_H = x) = o(H / log H)` (3.14), then for every subset
 `E ⊂ Z/P_H Z` with `|E| ≤ exp(-ε⁷ H / log H) P_H` one has `P(Y_H ∈ E | X_H = x) = o(1)`. -/
 def WeakUniformStatement : Prop :=
-  ∀ (a : ℕ) (b h : ℤ) (ε Hm Hp : ℝ),
-    1 ≤ a → h ≠ 0 → 0 < ε → 1 ≤ Hm → Hm ≤ Hp →
+  ∀ (a : ℕ) (b h : ℤ) (ε : ℝ), 1 ≤ a → h ≠ 0 → 0 < ε →
     ∀ δ : ℝ, 0 < δ →
-      ∃ δ₀ : ℝ, 0 < δ₀ ∧
+    ∃ δ₀ : ℝ, 0 < δ₀ ∧
+    ∃ H₀ : ℝ, 1 ≤ H₀ ∧
+    ∀ Hm : ℝ, H₀ ≤ Hm →
+    ∀ Hp : ℝ, Hm ≤ Hp →
         ∃ A₀ : ℝ, 1 < A₀ ∧
           ∀ A : ℝ, A₀ ≤ A →
           ∀ (x ω : ℝ) (g₁ g₂ : ℕ → ℂ),
@@ -344,13 +365,14 @@ def WeakUniformStatement : Prop :=
 
 /-- The bilinear form `F` of (2.18) in `arXiv:1509.05422`: for `x = (x₁, x₂)` (a candidate
 value of `X_H`) and `y ∈ Z/P_H Z`,
-`F(x, y) = ∑_{p ∈ P_H} c_p ∑_{j: j, j+ph ∈ [1,H]} 1_{a y + j ≡ b (a p)} x₁(j) x₂(j + ph)`. -/
+`F(x, y) = ∑_{p ∈ P_H} c_p ∑_{j: j, j+ph ∈ [1,H]} 1_{a y + j ≡ p b (a p)} x₁(j) x₂(j + ph)`,
+where `c_p = conj (g₁(p) g₂(p))`. -/
 def Fval (a : ℕ) (b h : ℤ) (ε : ℝ) (H : ℕ) (g₁ g₂ : ℕ → ℂ)
     (x : (ℕ → ℂ) × (ℕ → ℂ)) (y : ZMod (PHprod ε H)) : ℂ :=
-  ∑ p ∈ primesPH ε H, (g₁ p * g₂ p) *
+  ∑ p ∈ primesPH ε H, starRingEnd ℂ (g₁ p * g₂ p) *
     ∑ j ∈ Finset.Icc 1 H,
       if (1 ≤ (j : ℤ) + (p : ℤ) * h ∧ (j : ℤ) + (p : ℤ) * h ≤ (H : ℤ)) ∧
-          Int.ModEq ((a : ℤ) * (p : ℤ)) ((a : ℤ) * ((y.val : ℕ) : ℤ) + (j : ℤ)) b
+          Int.ModEq ((a : ℤ) * (p : ℤ)) ((a : ℤ) * ((y.val : ℕ) : ℤ) + (j : ℤ)) ((p : ℤ) * b)
       then x.1 j * x.2 (((j : ℤ) + (p : ℤ) * h).toNat)
       else 0
 
@@ -365,11 +387,12 @@ def HoeffdingSet (a : ℕ) (b h : ℤ) (ε : ℝ) (H : ℕ) (g₁ g₂ : ℕ →
   Finset.univ.filter (fun y => ε ^ 2 * (H : ℝ) / Real.log (H : ℝ) ≤
     ‖Fval a b h ε H g₁ g₂ x y - FvalMean a b h ε H g₁ g₂ x‖)
 
-/-- Lemma 3.5 (Hoeffding inequality) of `arXiv:1509.05422`: for every `x` in the range of
-`X_H`, the Hoeffding exceptional set satisfies
+/-- Lemma 3.5 (Hoeffding inequality) of `arXiv:1509.05422`: for `ε` small and `H` large, for
+every `x` in the range of `X_H`, the Hoeffding exceptional set satisfies
 `|E_x| ≤ exp(-ε⁷ H / log H) P_H`. -/
 def HoeffdingStatement : Prop :=
-  ∀ (a : ℕ) (b h : ℤ) (ε : ℝ), 1 ≤ a → h ≠ 0 → 0 < ε →
+  ∃ ε₀ : ℝ, 0 < ε₀ ∧
+  ∀ (a : ℕ) (b h : ℤ) (ε : ℝ), 1 ≤ a → h ≠ 0 → 0 < ε → ε ≤ ε₀ →
     ∃ H₀ : ℝ, 1 ≤ H₀ ∧
       ∀ (H : ℕ), H₀ ≤ (H : ℝ) → a ∣ H →
       ∀ (g₁ g₂ : ℕ → ℂ),
@@ -379,7 +402,10 @@ def HoeffdingStatement : Prop :=
             Real.exp (-(ε ^ 7 * (H : ℝ) / Real.log (H : ℝ))) * (PHprod ε H : ℝ)
 
 /-- The exponential sum `S_H(α) = ∑_{p ∈ P_H} (c_p / p) e(α p)` of (3.18) in
-`arXiv:1509.05422`. -/
+`arXiv:1509.05422`, with `c_p = g₁(p) g₂(p)` here. Since `Fval` and `prop26Sum` use
+`c_p = conj (g₁(p) g₂(p))`, `SH`, `XiH`, `CircleMethodStatement` and
+`RestrictionPrimesStatement` are applied to `conj ∘ g₁`, `conj ∘ g₂` (which are again
+unimodular; they are all quantified over every unimodular pair). -/
 def SH (ε : ℝ) (H : ℕ) (g₁ g₂ : ℕ → ℂ) (α : ℝ) : ℂ :=
   ∑ p ∈ primesPH ε H, ((g₁ p * g₂ p) / (p : ℂ)) * stdExp (α * (p : ℝ))
 
@@ -392,14 +418,16 @@ def XiH (a : ℕ) (b h : ℤ) (ε : ℝ) (H : ℕ) (g₁ g₂ : ℕ → ℂ) : F
         ‖SH ε H g₁ g₂ (-(((b + h : ℤ) : ℝ) * ((η.val : ℕ) : ℝ)) / (a : ℝ) -
             (h : ℝ) * (n : ℝ) / (H : ℝ))‖)).image (fun n : ℕ => (n : ZMod H))
 
-/-- Lemma 3.6 (circle method estimate) of `arXiv:1509.05422`, (3.19): for `H` a multiple
-of `a` and any `x₁, x₂` bounded by one,
-`|∑_{p ∈ P_H} (c_p/p) ∑_{j: j, j+ph ∈ [1,H]} 1_{j ≡ b (a)} x₁(j) x₂(j+ph)|`
-`≪_{a,h} (ε² + H⁻¹ ∑_{ξ ∈ Ξ_H} |∑_{j=1}^H x₁(j) e(-jξ/H)|²) H / log H`. -/
+/-- Lemma 3.6 (circle method estimate) of `arXiv:1509.05422`, (3.19): for `H` a large
+multiple of `a` and any `x₁, x₂` bounded by one,
+`|∑_{p ∈ P_H} (c_p/p) ∑_{j: j, j+ph ∈ [1,H]} 1_{j ≡ p b (a)} x₁(j) x₂(j+ph)|`
+`≪_{a,h} (ε² + H⁻¹ ∑_{ξ ∈ Ξ_H} |∑_{j=1}^H x₁(j) e(-jξ/H)|) H / log H`. -/
 def CircleMethodStatement : Prop :=
-  ∀ (a : ℕ) (b h : ℤ) (ε : ℝ), 1 ≤ a → h ≠ 0 → 0 < ε →
+  ∀ (a : ℕ) (b h : ℤ), 1 ≤ a → h ≠ 0 →
     ∃ C : ℝ, 0 < C ∧
-      ∀ (H : ℕ), 1 ≤ H → a ∣ H →
+    ∀ ε : ℝ, 0 < ε →
+    ∃ H₀ : ℝ, 1 ≤ H₀ ∧
+      ∀ (H : ℕ), H₀ ≤ (H : ℝ) → a ∣ H →
       ∀ (g₁ g₂ : ℕ → ℂ),
         (∀ n : ℕ, 1 ≤ n → ‖g₁ n‖ = 1) → (∀ n : ℕ, 1 ≤ n → ‖g₂ n‖ = 1) →
         ∀ (x₁ x₂ : ℕ → ℂ),
@@ -407,12 +435,12 @@ def CircleMethodStatement : Prop :=
           ‖∑ p ∈ primesPH ε H, ((g₁ p * g₂ p) / (p : ℂ)) *
               ∑ j ∈ Finset.Icc 1 H,
                 if (1 ≤ (j : ℤ) + (p : ℤ) * h ∧ (j : ℤ) + (p : ℤ) * h ≤ (H : ℤ)) ∧
-                    Int.ModEq (a : ℤ) (j : ℤ) b
+                    Int.ModEq (a : ℤ) (j : ℤ) ((p : ℤ) * b)
                 then x₁ j * x₂ (((j : ℤ) + (p : ℤ) * h).toNat)
                 else 0‖ ≤
             C * (ε ^ 2 + (1 / (H : ℝ)) * ∑ ξ ∈ XiH a b h ε H g₁ g₂,
                   ‖∑ j ∈ Finset.Icc 1 H,
-                      x₁ j * stdExp (-(j : ℝ) * (ξ.val : ℝ) / (H : ℝ))‖ ^ 2) *
+                      x₁ j * stdExp (-(j : ℝ) * (ξ.val : ℝ) / (H : ℝ))‖) *
               (H : ℝ) / Real.log (H : ℝ)
 
 /-- Lemma 3.7 (restriction theorem for the primes) of `arXiv:1509.05422`:
@@ -428,3 +456,4 @@ def RestrictionPrimesStatement : Prop :=
 
 
 end ErdosDiscrepancy.Specs.LogAveragedElliott
+

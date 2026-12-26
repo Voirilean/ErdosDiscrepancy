@@ -1,0 +1,478 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\HH}{\mathbb{H}}
+\newcommand{\II}{\mathbb{I}}
+\newcommand{\PH}{\mathcal{P}_H}
+
+\title{FIX\_M02\_LAE\_STATEMENTS：修正 \texttt{Specs/LogAveragedElliott.lean} 的陈述}
+\date{}
+
+\begin{document}
+\maketitle
+
+本笔记对照 T.~Tao, arXiv:1509.05422（下称“论文”），记录 M02 一组中间陈述的错误、
+改法，以及改后各陈述如何接成 M02K（定理 2.3 的装配）。
+\texttt{Theorem23Statement}、\texttt{ElliottUnitStatement}、
+\texttt{ElliottCompletelyMultiplicativeStatement} 等最终陈述不变。
+
+\section{错误与改法}
+
+\begin{enumerate}
+\item \texttt{Prop24Statement}：$H_-,H_+$ 在 $\delta$ 之前给定。取 $H=1$，左边约为
+$\log\omega$，结论为假。论文 (2.6) 是 $o_{H_-\to\infty}$ 形式。改为
+$\forall\delta\,\exists H_0\,\forall H_-\ge H_0\,\forall H_+\ge H_-\,\exists A_0$。
+
+\item \texttt{Prop26Statement}、\texttt{Prop26DiscretizedStatement}：(a) 对一切 $H_-\ge1$ 断言下界，
+$H$ 小时 $\PH$ 为空，左边为 $0$（Lean 反例：$a=1,b=0,h=1,\varepsilon=\tfrac12,H=2$，
+$g_1=g_2=1$）；(b) $c$ 在 $\varepsilon$ 之后选取，M02K 中无法与 $O(\varepsilon^2)$ 误差比较。
+改为 $\forall a\,b\,h\,c_0\,\exists c\,\exists\varepsilon_0\,\forall\varepsilon\le\varepsilon_0\,
+\exists H_0\,\forall H_-\ge H_0\,\forall H_+\ge H_-\,\exists A_0$。
+
+\item \texttt{prop26Sum}、\texttt{prop26SumRounded}、\texttt{Fval}：系数应为
+$c_p=\overline{g_1(p)g_2(p)}$（由完全积性
+$g_1(n)g_2(n+h)=c_p\,g_1(pn)g_2(pn+ph)$），同余应为 $an+j\equiv pb \pmod{ap}$，
+原式缺共轭且写成 $\equiv b$。\texttt{CircleMethodStatement} 中相应地 $j\equiv pb\pmod a$。
+改后 $\Xi_H$ 的频率 $-(b+h)\eta/a-h\xi/H$ 与论文一致，\texttt{SH}、\texttt{XiH} 不需改动：
+两者及 \texttt{CircleMethodStatement}、\texttt{RestrictionPrimesStatement} 对一切单模
+$(g_1,g_2)$ 量化，M02K 代入 $(\overline{g_1},\overline{g_2})$ 即得论文的 $c_p$。
+
+\item \texttt{XH}：原定义记录整条序列 $(g_{i,\varepsilon^2}(an+j))_{j\in\mathbb N}$，
+而论文只取 $1\le j\le H$。取 $g_1=g_2=(-1)^{v_2}$（完全积性、单模），$X_H$ 对 $n$ 单射，
+于是 $\II(X_H,Y_H)=\HH(Y_H)\approx\log P_H\approx\varepsilon^2H/2$，
+即使改对量词，熵减陈述仍为假（Lean：\texttt{XH\_old\_injective}）。
+改法：$j\notin[1,H]$ 处取 $0$。\texttt{Fval} 只读 $j,j+ph\in[1,H]$，不受影响；
+此时 $X_H$ 取有限个值，$\HH(X_H)\ll_\varepsilon H$ 成立。
+
+\item \texttt{EntropyDecrementStatement}：$\delta$ 在 $H_-,H_+$ 之后，区间 $[H_-,H_+]$ 可以不含
+$a$ 的倍数（$a=2$，$H_-=H_+=1$）。改为
+$\forall\delta\,\forall H_-\ge1\,\exists H_+^0\,\forall H_+\ge H_+^0\,\exists A_0$。
+
+\item \texttt{WeakUniformStatement}：$H=1$ 时 $\log1=0$（Lean 中 $x/0=0$），假设退化为
+$0\le0$，$P_H=1$，取 $E$ 为全集，条件概率为 $1$。另外 $\delta_0$ 必须在 $H_-,H_+$ 之前选定，
+否则与熵减引理循环。改为
+$\forall\delta\,\exists\delta_0\,\exists H_0\,\forall H_-\ge H_0\,\forall H_+\ge H_-\,\exists A_0$。
+
+\item \texttt{HoeffdingStatement}：对一切 $\varepsilon>0$ 为假（M02H 会话中的 Lean 反例）。
+论文写明 $\varepsilon$ 充分小；改为 $\exists\varepsilon_0\,\forall\varepsilon\le\varepsilon_0$。
+
+\item \texttt{CircleMethodStatement}：(a) 右端写成
+$H^{-1}\sum_{\xi\in\Xi_H}|\sum_j x_1(j)e(-j\xi/H)|^2$，论文 (3.19) 是一次方。平方版多数情形
+比平凡估计还弱，代入 M02K 得到的是
+$\varepsilon\ll|\Xi_H|\,\delta H$，要求 $\delta\ll\varepsilon/H_+$，而 $\delta$ 必须先于 $H_+$
+选定。(b) $C$ 在 $\varepsilon$ 之后，丢失了 $\varepsilon^2$。改为一次方，
+$\exists C\,\forall\varepsilon\,\exists H_0\,\forall H\ge H_0$（$H_0$ 不能去掉：$\varepsilon^2H$
+有界时 $|S_H|\le 1/\log H$ 型估计不成立）。
+\end{enumerate}
+
+\texttt{ApproxAffineInvarianceStatement} 与 \texttt{RestrictionPrimesStatement} 的文字不变。
+
+\section{M02K：参数选取顺序}
+
+固定 $a\ge1$、$b$、$h\ne0$ 与定理 2.3 的 $\varepsilon_T>0$。只需对更小的
+$\varepsilon\le\varepsilon_T$ 证明 $|\sum g_1(an+b)g_2(an+b+h)/n|\le\varepsilon\log\omega$，
+所以可令 $\varepsilon$ 小于任何只依赖 $a,b,h$ 的常数。反证，设该不等式对所选参数失败。
+下面每一步的量只依赖此前已选定的量。记 $K_1,K_2,\dots$ 为只依赖 $a,b,h$ 的常数。
+
+\paragraph{第 0 步（$a,b,h$）。} $c_0:=1/(4a)$。由 \texttt{Prop26DiscretizedStatement} 得
+$c=c(a,b,h)>0$ 与 $\varepsilon_1$；由 \texttt{CircleMethodStatement} 得 $C=C(a,b,h)$；由
+\texttt{HoeffdingStatement} 得 $\varepsilon_2$。
+
+\paragraph{第 1 步（$\varepsilon$）。} 取 $\varepsilon\le\min(\varepsilon_T,\varepsilon_1,\varepsilon_2,1)$，并使
+$(C+K_1)\,\varepsilon\le c/4$，其中 $K_1$ 是第 5 步中所有 $\varepsilon^2 H/\log H$ 型误差的常数
+之和。这一步要求 $c$、$C$ 都与 $\varepsilon$ 无关。
+
+\paragraph{第 2 步（$|\Xi_H|$）。} \texttt{RestrictionPrimesStatement} 给出
+$C_\Xi=C_\Xi(a,b,h,\varepsilon)$ 与 $H_R$，使 $H\ge H_R$、$a\mid H$ 时
+$|\Xi_H(\overline{g_1},\overline{g_2})|\le C_\Xi$。
+
+\paragraph{第 3 步（各 $\delta$）。}
+\begin{itemize}
+\item 短和：$\delta_1:=c\varepsilon/(8aCC_\Xi)$。\texttt{Prop24Statement} 给出 $H_P=H_P(\delta_1)$。
+\item 弱均匀：对 $\delta=\varepsilon^2$，\texttt{WeakUniformStatement} 给出
+$\delta_0(\varepsilon)$ 与 $H_W$。
+\item 熵：$\delta_2:=\delta_0\varepsilon^2/2$。
+\end{itemize}
+
+\paragraph{第 4 步（$H_-,H_+,A$）。} $H_-$ 取为 Prop~2.6、$H_P$、$H_R$、$H_W$、
+Hoeffding、圆法各自的下界，以及若干初等下界（$H_->2a/\varepsilon^2$ 使 $p\nmid a$；
+素数计数估计成立）的最大值。然后由 \texttt{EntropyDecrementStatement}（$\delta=\delta_2$）取
+$H_+:=H_+^0(H_-)$。最后 $A$ 取为以下各陈述在 $(H_-,H_+)$ 处给出的 $A_0$ 的最大值：
+Prop~2.6、Prop~2.4、弱均匀、熵减，以及 \texttt{ApproxAffineInvarianceStatement} 在
+$q,|r|\le\max(e^{3H_+},a,|b|)$（覆盖 $a$、$b$ 与 $P_H\le4^{\varepsilon^2H}$）处的若干次应用。所有 $A_0$ 对
+$x,\omega,g_1,g_2$ 一致，非做作性假设对更大的 $A$ 原样传给各陈述。
+
+\paragraph{第 5 步（对满足假设的 $x,\omega,g_1,g_2$ 推出矛盾）。}
+
+\emph{(2.10)。} $\sum_{x/\omega<n\le x}1/n=(1+o(1))\log\omega$，故
+$|\E g_1(a\mathbf n+b)g_2(a\mathbf n+b+h)|\ge\varepsilon/2$；由近似仿射不变性
+$|\E 1_{\mathbf n\equiv b\,(a)}g_1(\mathbf n)g_2(\mathbf n+h)|\ge\varepsilon/(4a)=c_0\varepsilon$。
+（$an+b\le0$ 时两边都按 \texttt{evalPos} 取 $0$。）
+
+\emph{选 $H$。} 熵减给出 $H\in[H_-,H_+]$，$a\mid H$，$\II(X_H,Y_H)\le\delta_2H/\log H$。
+
+\emph{(2.17)。} \texttt{Prop26DiscretizedStatement}：
+$|\E F(X_H,Y_H)|\ge c\varepsilon H/\log H$。这里
+$F(X_H(n),Y_H(n))=$ \texttt{prop26SumRounded}$(n)$：$y=n\bmod P_H$ 时
+$ay\equiv an\pmod{ap}$，且 $j,j+ph\in[1,H]$ 处 \texttt{XH} 未被截断。
+
+\emph{好值。} $\HH(Y_H|X_H=x)\le\log P_H$，且 $A$ 大时 $\HH(Y_H)\ge\log P_H-\eta$，
+$\eta=o(1)$。故 $g(x):=\HH(Y_H)-\HH(Y_H|X_H=x)\ge-\eta$，而
+$\sum_x\PP(X_H=x)g(x)=\II(X_H,Y_H)$。由 Markov 不等式，
+$\PP\bigl(g(X_H)>\delta_0H/\log H\bigr)\le 2\delta_2/\delta_0=\varepsilon^2$（对足够大的 $A$）。
+
+\emph{集中。} 对好值 $x$，\texttt{HoeffdingStatement} 给出
+$|E_x|\le e^{-\varepsilon^7H/\log H}P_H$，弱均匀给出
+$\PP(Y_H\in E_x|X_H=x)\le\varepsilon^2$。又 $|F|\le K_2H/\log H$。所以
+\[
+\bigl|\E F(X_H,Y_H)-\E\,\overline F(X_H)\bigr|\le
+\varepsilon^2\frac{H}{\log H}+4\varepsilon^2\cdot K_2\frac{H}{\log H},
+\]
+其中 $\overline F(x)=$ \texttt{FvalMean}。
+
+\emph{(3.17)。} 中国剩余定理（$p\nmid a$）给出
+\[
+\overline F(x)=\sum_{p\in\PH}\frac{c_p}{p}\sum_{j,\,j+ph\in[1,H]}
+1_{j\equiv pb\,(a)}\,x_1(j)\,x_2(j+ph).
+\]
+\textbf{此处 $x_i$ 是取整后的 $g_{i,\varepsilon^2}(an+j)$}，模长可略超过 $1$，不能直接代入圆法
+（圆法要求 $|x_i|\le1$）。按论文次序先换回精确值：
+$|g_{i,\varepsilon^2}-g_i|\le\varepsilon^2$，故 $|x_1x_2-g_1g_2|\le3\varepsilon^2$，把 $x_i(j)$ 换成
+$g_i(a\mathbf n+j)$ 的总误差不超过
+$3\varepsilon^2H\sum_{p\in\PH}1/p\le K_3\varepsilon^2H/\log H$。第 1 步的 $K_1:=1+4K_2+K_3$。
+
+\emph{圆法。} 对 $x_1(j)=g_1(an+j)$、$x_2(j)=g_2(an+j)$（模长为 $1$）以及
+$(\overline{g_1},\overline{g_2})$ 应用 \texttt{CircleMethodStatement}，逐点得到
+\[
+\Bigl|\cdots\Bigr|\le C\Bigl(\varepsilon^2+\sum_{\xi\in\Xi_H}\frac1H
+\Bigl|\sum_{j=1}^Hg_1(an+j)e(-j\xi/H)\Bigr|\Bigr)\frac{H}{\log H}.
+\]
+$\Xi_H$ 只依赖 $H,g_1,g_2$，不依赖 $n$，可以与 $\E$ 交换。
+
+\emph{(2.9)：从 (2.6) 接到 $\frac1H|\sum_j g_1(an+j)e(\alpha j)|$。} 令
+$Z(n):=\frac1H\bigl|\sum_{j=1}^Hg_1(n+j)e(j\alpha)\bigr|\in[0,1]$。\texttt{Prop24Statement}
+（$H\ge H_-\ge H_P$）给出 $\sum_{x/\omega<n\le x}Z(n)/n\le\delta_1\log\omega$，除以调和质量得
+$\E Z(\mathbf n)\le2\delta_1$。把 $n+j$ 换成 $an+j$ 用近似仿射不变性（$q=a$，$r=0$，对任意
+有界 $X$，与 $\alpha$ 一致）：
+\[
+\E Z(a\mathbf n)=a\,\E\bigl[1_{a\mid\mathbf n}Z(\mathbf n)\bigr]+o(1)\le a\,\E Z(\mathbf n)+o(1)
+\le 3a\delta_1 .
+\]
+这一步用的是\textbf{精确的} $g_1$（取整已在上一步换掉）。取 $\alpha=-\xi/H$，
+\[
+\E\sum_{\xi\in\Xi_H}\frac1H\Bigl|\sum_jg_1(a\mathbf n+j)e(-j\xi/H)\Bigr|\le 3a\,C_\Xi\,\delta_1 .
+\]
+
+\emph{结论。} 合并以上各步：
+\[
+c\,\varepsilon\le (C+K_1)\,\varepsilon^2+3a\,C\,C_\Xi\,\delta_1
+\le \frac c4\varepsilon+\frac{3c}{8}\varepsilon<c\,\varepsilon,
+\]
+矛盾。
+
+\section{量词衔接核对表}
+
+\begin{tabular}{lll}
+陈述 & 输出 & 被谁使用 \\ \hline
+Prop 2.6（取整） & $c,\varepsilon_1$（只依赖 $a,b,h$），$H_0(\varepsilon)$，$A_0(H_+)$ & 第 1、4 步 \\
+圆法 & $C$（只依赖 $a,b,h$） & 第 1、5 步 \\
+限制定理 & $C_\Xi(\varepsilon)$，$H_R$ & $\delta_1$ \\
+Prop 2.4 & $H_P(\delta_1)$，$A_0(H_+)$ & $H_-$，$A$ \\
+弱均匀 & $\delta_0(\varepsilon)$，$H_W$，$A_0(H_+)$ & $\delta_2$，$H_-$，$A$ \\
+熵减 & $H_+^0(\delta_2,H_-)$，$A_0(H_+)$ & $H_+$，$A$ \\
+Hoeffding & $\varepsilon_2$，$H_0(\varepsilon)$ & $\varepsilon$，$H_-$ \\
+\end{tabular}
+
+
+\section{Lean 反例与验证状态}
+
+\subsection{验证状态}
+\begin{tabular}{p{0.56\textwidth}p{0.36\textwidth}}
+结论 & 状态 \\ \hline
+旧 \texttt{Prop26Statement} 为假 & Lean 验证（\texttt{not\_prop26\_old}） \\
+旧 \texttt{EntropyDecrementStatement} 为假 & Lean 验证（\texttt{not\_entropyDecrement\_old}） \\
+旧 \texttt{WeakUniformStatement} 为假 & Lean 验证（\texttt{not\_weakUniform\_old}） \\
+旧 \texttt{XH} 对 $g_1=g_2=(-1)^{v_2}$ 单射 & Lean 验证（\texttt{XH\_old\_injective}） \\
+由单射推出“改对量词后熵减仍为假” & 手证 \\
+旧 \texttt{HoeffdingStatement} 为假 & Lean 验证（M02H 会话，见下） \\
+旧 \texttt{Prop24Statement} 为假（$H=1$） & 手证 \\
+第 3 条（$c_p$ 共轭、同余 $pb$） & 对照论文手证 \\
+第 8 条（平方使陈述对 M02K 无用） & 手证 \\
+改后整份 Spec 类型检查 & Lean 验证 \\
+按新定义改写的 Hoeffding 证明 & Lean 验证（无 \texttt{sorry}） \\
+改后 \texttt{CircleMethodStatement} 可证 & Lean 验证（M02I 会话的 \texttt{circle\_method\_dilated}） \\
+M02K 参数选取与装配 & 手证 \\
+\end{tabular}
+
+\subsection{Hoeffding 反例（第 7 条）要点}
+定理 \texttt{m02h\_counterexample : ¬ HoeffdingStatement}（对修改前的陈述）。取
+$a=1$，$b=0$，$h=1$，$\varepsilon^2=6/5$，$H=1000m$，$\mathcal P_H$ 为 $[600m,1200m]$ 中的素数；
+$g_1(p)=\frac{\sqrt2}{2}(1+i)$（$p\in\mathcal P_H$），其余 $j$ 上 $g_1(j)=\pm\frac{\sqrt2}{2}(1+i)$
+（$10\mid j$ 取正号），$g_2\equiv\frac{\sqrt2}{2}(1-i)$，$x=X_H(0)$。用素数定理与中国剩余定理在
+$\mathbb Z/P_H$ 上构造一个乘积事件，其上 $|F-\overline F|$ 超过阈值，而其密度大于
+$e^{-\varepsilon^7H/\log H}$。
+
+\subsection{反例代码（对修改前的 Spec）}
+以下代码在修改前的 \texttt{ErdosDiscrepancy.Specs.LogAveragedElliott} 上编译通过；修改合并后
+这些陈述的定义已变，代码仅作记录。
+{\footnotesize
+\begin{verbatim}
+namespace ErdosDiscrepancy.Impl.LogAveragedElliott.FixCheck
+
+open ErdosDiscrepancy.Specs.LogAveragedElliott
+
+/-- The constant function `1` is completely multiplicative. -/
+theorem one_cm : IsCompletelyMultiplicative (fun _ => (1 : ℂ)) :=
+  ⟨rfl, fun _ _ _ _ => (one_mul _).symm⟩
+
+theorem sqrt_large (A : ℝ) (hA : 2 ≤ A) :
+    A ≤ 16 * A ^ 2 / Real.log (16 * A ^ 2) := by
+  have hx : (0 : ℝ) < 16 * A ^ 2 := by positivity
+  have hsq : Real.sqrt (16 * A ^ 2) = 4 * A := by
+    rw [show (16 : ℝ) * A ^ 2 = (4 * A) ^ 2 by ring, Real.sqrt_sq (by linarith)]
+  have hlog : Real.log (16 * A ^ 2) ≤ 8 * A := by
+    have h1 := Real.log_le_sub_one_of_pos (show (0 : ℝ) < Real.sqrt (16 * A ^ 2) by
+      exact Real.sqrt_pos.mpr hx)
+    rw [Real.log_sqrt hx.le, hsq] at h1
+    linarith
+  have hlogpos : 0 < Real.log (16 * A ^ 2) := Real.log_pos (by nlinarith)
+  rw [le_div_iff₀ hlogpos]
+  nlinarith
+
+theorem range_nonempty (A : ℝ) (hA : 2 ≤ A) :
+    (Finset.Ioc ⌊16 * A ^ 2 / A⌋₊ ⌊16 * A ^ 2⌋₊).Nonempty := by
+  have e : 16 * A ^ 2 / A = 16 * A := by field_simp; ring
+  refine ⟨⌊16 * A ^ 2⌋₊, Finset.mem_Ioc.mpr ⟨?_, le_rfl⟩⟩
+  rw [e]
+  have h1 : 16 * A + 1 ≤ 16 * A ^ 2 := by nlinarith
+  have h2 : ⌊16 * A + 1⌋₊ ≤ ⌊16 * A ^ 2⌋₊ := Nat.floor_le_floor h1
+  rw [Nat.floor_add_one (by linarith)] at h2
+  omega
+
+theorem sum_inv_pos {s : Finset ℕ} (hs : s.Nonempty) (h0 : ∀ n ∈ s, 1 ≤ n) :
+    0 < ∑ n ∈ s, (1 : ℝ) / n :=
+  Finset.sum_pos (fun n hn => one_div_pos.mpr (Nat.cast_pos.mpr (h0 n hn))) hs
+
+theorem one_le_of_mem_Ioc {k m n : ℕ} (hn : n ∈ Finset.Ioc k m) : 1 ≤ n := by
+  have := (Finset.mem_Ioc.mp hn).1
+  omega
+
+/-- Old `Prop26Statement` is false: for `H = 2` and `ε = 1/2` the set `P_H` is empty. -/
+theorem not_prop26_old : ¬ Prop26Statement := by
+  intro hS
+  obtain ⟨c, hc, A₀, _, hA⟩ := hS 1 0 1 (1 / 2) 2 2 le_rfl one_ne_zero (by norm_num)
+    (by norm_num) le_rfl (1 / 2) (by norm_num)
+  set A := max A₀ 2 with hAdef
+  have hA2 : (2 : ℝ) ≤ A := le_max_right _ _
+  set x : ℝ := 16 * A ^ 2 with hx
+  have hAx : A ≤ x := by rw [hx]; nlinarith
+  have hne := range_nonempty A hA2
+  have hmass : (0 : ℝ) < harmonicMass x A :=
+    sum_inv_pos hne (fun n hn => one_le_of_mem_Ioc hn)
+  have hone : logExpect x A (fun n =>
+      if Int.ModEq ((1 : ℕ) : ℤ) (n : ℤ) 0 then
+        (fun _ => (1 : ℂ)) n * evalPos (fun _ => (1 : ℂ)) ((n : ℤ) + 1) else 0) = 1 := by
+    have h1 : ∑ n ∈ Finset.Ioc ⌊x / A⌋₊ ⌊x⌋₊,
+        (if Int.ModEq ((1 : ℕ) : ℤ) (n : ℤ) 0 then
+          (fun _ => (1 : ℂ)) n * evalPos (fun _ => (1 : ℂ)) ((n : ℤ) + 1) else 0) / (n : ℂ) =
+        (harmonicMass x A : ℂ) := by
+      unfold harmonicMass
+      push_cast
+      refine Finset.sum_congr rfl fun n _ => ?_
+      rw [if_pos (by simpa using Int.modEq_one), evalPos, if_pos (by omega)]
+      simp
+    unfold logExpect
+    rw [h1, div_self]
+    exact_mod_cast hmass.ne'
+  have key := hA A (le_max_left _ _) x A (fun _ => 1) (fun _ => 1) le_rfl hAx
+    (sqrt_large A hA2) one_cm one_cm (fun _ _ => by simp) (fun _ _ => by simp)
+    (by rw [hone]; norm_num) 2 (by norm_num) (by norm_num)
+  have hP : primesPH (1 / 2) 2 = ∅ := by
+    unfold primesPH
+    have e1 : ⌊(1 / 2 : ℝ) ^ 2 * ((2 : ℕ) : ℝ)⌋₊ = 0 := by
+      rw [Nat.floor_eq_zero]; norm_num
+    rw [e1]
+    ext p
+    simp only [Finset.mem_filter, Finset.mem_Icc, nonpos_iff_eq_zero, Finset.not_mem_empty,
+      iff_false, not_and]
+    rintro ⟨_, rfl⟩
+    exact Nat.not_prime_zero
+  have hzero : logExpect x A (prop26Sum 1 0 1 (1 / 2) 2 (fun _ => 1) (fun _ => 1)) = 0 := by
+    unfold logExpect prop26Sum
+    rw [hP]
+    simp
+  rw [hzero, norm_zero] at key
+  have hlog : (0 : ℝ) < Real.log 2 := Real.log_pos (by norm_num)
+  have : (0 : ℝ) < c * (1 / 2) * ((2 : ℕ) : ℝ) / Real.log ((2 : ℕ) : ℝ) := by
+    push_cast; positivity
+  linarith
+
+/-- Old `EntropyDecrementStatement` is false: `[1, 1]` contains no multiple of `2`. -/
+theorem not_entropyDecrement_old : ¬ EntropyDecrementStatement := by
+  intro hS
+  obtain ⟨A₀, _, hA⟩ := hS 2 0 1 1 1 1 (by norm_num) one_ne_zero one_pos le_rfl le_rfl 1 one_pos
+  set A := max A₀ 2 with hAdef
+  have hA2 : (2 : ℝ) ≤ A := le_max_right _ _
+  have hAx : A ≤ 16 * A ^ 2 := by nlinarith
+  obtain ⟨H, h1, h2, h3, _⟩ := hA A (le_max_left _ _) (16 * A ^ 2) A (fun _ => 1) (fun _ => 1)
+    le_rfl hAx (sqrt_large A hA2) one_cm one_cm (fun _ _ => by simp) (fun _ _ => by simp)
+  have h1' : 1 ≤ H := by exact_mod_cast h1
+  have h2' : H ≤ 1 := by exact_mod_cast h2
+  have : H = 1 := le_antisymm h2' h1'
+  subst this
+  omega
+
+theorem entropyOf_const {α : Type*} [DecidableEq α] (s : Finset ℕ) (w : ℕ → ℝ) (f : ℕ → α)
+    (c : α) (hf : ∀ n, f n = c) : entropyOf s w f = 0 := by
+  unfold entropyOf
+  refine Finset.sum_eq_zero fun a ha => ?_
+  obtain ⟨n, _, rfl⟩ := Finset.mem_image.mp ha
+  have : s.filter (fun m => f m = f n) = s :=
+    Finset.filter_true_of_mem fun m _ => by rw [hf m, hf n]
+  rw [this]
+  unfold shannonTerm
+  split_ifs with h
+  · have : (∑ n ∈ s, w n) / ∑ n ∈ s, w n = 1 := by
+      apply div_self
+      intro h0
+      rw [h0, div_zero] at h
+      exact lt_irrefl _ h
+    rw [this, Real.log_one, mul_zero]
+  · rfl
+
+/-- Old `WeakUniformStatement` is false: for `H = 1` the hypothesis is vacuous (`log 1 = 0`),
+`P_H = 1` and `E` may be everything. -/
+theorem not_weakUniform_old : ¬ WeakUniformStatement := by
+  intro hS
+  obtain ⟨δ₀, _, A₀, _, hA⟩ := hS 1 0 1 1 1 1 le_rfl one_ne_zero one_pos le_rfl le_rfl
+    (1 / 2) (by norm_num)
+  set A := max A₀ 2 with hAdef
+  have hA2 : (2 : ℝ) ≤ A := le_max_right _ _
+  set x : ℝ := 16 * A ^ 2 with hx
+  have hAx : A ≤ x := by rw [hx]; nlinarith
+  obtain ⟨n0, hn0⟩ := range_nonempty A hA2
+  set s := logSupport x A with hs
+  have hn0s : n0 ∈ s := hn0
+  set xval := XH 1 1 1 (fun _ => 1) (fun _ => 1) n0 with hxval
+  have hP : PHprod 1 1 = 1 := by
+    unfold PHprod primesPH
+    have e1 : ⌊(1 : ℝ) ^ 2 * ((1 : ℕ) : ℝ)⌋₊ = 1 := by norm_num
+    rw [e1]
+    refine Finset.prod_eq_one fun p hp => ?_
+    rw [Finset.mem_filter, Finset.mem_Icc] at hp
+    have h1 := hp.2.two_le
+    omega
+  have hYc : ∀ n, YH 1 1 n = 0 := by
+    intro n
+    have : Subsingleton (ZMod (PHprod 1 1)) := by rw [hP]; infer_instance
+    exact Subsingleton.elim _ _
+  have key := hA A (le_max_left _ _) x A (fun _ => 1) (fun _ => 1) le_rfl hAx
+    (sqrt_large A hA2) one_cm one_cm (fun _ _ => by simp) (fun _ _ => by simp) 1
+    (by norm_num) (by norm_num) (one_dvd _) xval
+    (by
+      have h1 : entropyOf s logWeight (YH 1 1) = 0 := entropyOf_const _ _ _ 0 hYc
+      have h2 : condEntropyAt s logWeight (XH 1 1 1 (fun _ => 1) (fun _ => 1)) (YH 1 1) xval
+          = 0 := entropyOf_const _ _ _ 0 hYc
+      rw [h1, h2]
+      simp)
+    Finset.univ (by
+      rw [Finset.card_univ, ZMod.card, hP]
+      simp)
+  have hcond : condProb s logWeight (XH 1 1 1 (fun _ => 1) (fun _ => 1)) xval
+      (fun n => YH 1 1 n ∈ (Finset.univ : Finset (ZMod (PHprod 1 1)))) = 1 := by
+    unfold condProb
+    rw [div_eq_one_iff_eq]
+    · exact Finset.sum_congr (by ext n; simp) fun _ _ => rfl
+    · refine ne_of_gt (Finset.sum_pos (fun n hn => ?_) ⟨n0, Finset.mem_filter.mpr ⟨hn0s, rfl⟩⟩)
+      have : 1 ≤ n := one_le_of_mem_Ioc (Finset.mem_filter.mp hn).1
+      exact one_div_pos.mpr (Nat.cast_pos.mpr this)
+  rw [hcond] at key
+  norm_num at key
+
+/-- `(-1)^{v₂ m}`. -/
+def parity2 (m : ℕ) : ℂ := (-1) ^ (padicValNat 2 m)
+
+theorem parity2_cm : IsCompletelyMultiplicative parity2 := by
+  refine ⟨by simp [parity2], fun m n hm hn => ?_⟩
+  unfold parity2
+  rw [padicValNat.mul (by omega) (by omega), pow_add]
+
+theorem parity2_norm (m : ℕ) : ‖parity2 m‖ = 1 := by
+  simp [parity2]
+
+theorem gRounded_parity2 (m : ℕ) : gRounded (1 / 2) parity2 m = parity2 m := by
+  unfold gRounded roundLattice parity2
+  rcases neg_one_pow_eq_or ℂ (padicValNat 2 m) with h | h <;> rw [h]
+  · have e1 : ⌊(1 : ℂ).re / (1 / 2 : ℝ) ^ 2 + 1 / 2⌋ = 4 := by
+      rw [Int.floor_eq_iff]; norm_num
+    have e2 : ⌊(1 : ℂ).im / (1 / 2 : ℝ) ^ 2 + 1 / 2⌋ = 0 := by
+      rw [Int.floor_eq_iff]; norm_num
+    rw [e1, e2]; push_cast; ring
+  · have e1 : ⌊(-1 : ℂ).re / (1 / 2 : ℝ) ^ 2 + 1 / 2⌋ = -4 := by
+      rw [Int.floor_eq_iff]; norm_num
+    have e2 : ⌊(-1 : ℂ).im / (1 / 2 : ℝ) ^ 2 + 1 / 2⌋ = 0 := by
+      rw [Int.floor_eq_iff]; norm_num
+    rw [e1, e2]; push_cast; ring
+
+/-- The old `XH` is injective for `g₁ = g₂ = (-1)^{v₂}`: it records the whole future of `g`, so
+`I(X_H, Y_H) = H(Y_H)` and the entropy decrement cannot hold. -/
+theorem XH_old_injective (H : ℕ) : Function.Injective (XH 1 (1 / 2) H parity2 parity2) := by
+  have key : ∀ n m : ℕ, n < m → (∀ j, parity2 (n + j) = parity2 (m + j)) → False := by
+    intro n m hnm h
+    set d := m - n with hd
+    have hd0 : d ≠ 0 := by omega
+    set v := padicValNat 2 d with hv
+    have hper : ∀ K, v + n + 1 ≤ K → parity2 (2 ^ K) = parity2 d := by
+      intro K hK
+      have hlt : ∀ k : ℕ, k < 2 ^ k := fun k => by
+        induction k with
+        | zero => norm_num
+        | succ k ih => rw [pow_succ]; omega
+      have hK2 : n ≤ 2 ^ K := le_trans (by omega) (hlt K).le
+      have h1 := h (2 ^ K - n)
+      rw [show n + (2 ^ K - n) = 2 ^ K by omega, show m + (2 ^ K - n) = 2 ^ K + d by omega] at h1
+      rw [h1]
+      unfold parity2
+      congr 1
+      have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+      obtain ⟨e, he⟩ : 2 ^ v ∣ d := pow_padicValNat_dvd
+      have heodd : ¬ 2 ∣ e := by
+        intro h2
+        have : 2 ^ (v + 1) ∣ d := by
+          rw [he, pow_succ]; exact mul_dvd_mul_left _ h2
+        have := (padicValNat_dvd_iff_le hd0).mp this
+        omega
+      have hsum : 2 ^ K + d = 2 ^ v * (2 ^ (K - v) + e) := by
+        rw [mul_add, ← pow_add, ← he, show v + (K - v) = K by omega]
+      have hodd : ¬ 2 ∣ 2 ^ (K - v) + e := by
+        have h2 : 2 ∣ 2 ^ (K - v) := dvd_pow_self 2 (by omega)
+        intro h3
+        exact heodd ((Nat.dvd_add_right h2).mp h3)
+      rw [hsum, padicValNat.mul (by positivity) (by omega), padicValNat.prime_pow,
+        padicValNat.eq_zero_of_not_dvd hodd, add_zero]
+    have a1 := hper (v + n + 1) le_rfl
+    have a2 := hper (v + n + 2) (by omega)
+    rw [← a1] at a2
+    unfold parity2 at a2
+    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+    rw [padicValNat.prime_pow, padicValNat.prime_pow, pow_succ] at a2
+    have hne : ((-1 : ℂ)) ^ (v + n + 1) ≠ 0 := pow_ne_zero _ (by norm_num)
+    have : (-1 : ℂ) = 1 := mul_left_cancel₀ hne (a2.trans (mul_one _).symm)
+    norm_num at this
+  intro n m hnm
+  have h : ∀ j, parity2 (n + j) = parity2 (m + j) := by
+    intro j
+    have := congrFun (congrArg Prod.fst hnm) j
+    simpa only [XH, one_mul, gRounded_parity2] using this
+  rcases lt_trichotomy n m with hlt | heq | hgt
+  · exact (key n m hlt h).elim
+  · exact heq
+  · exact (key m n hgt fun j => (h j).symm).elim
+
+end ErdosDiscrepancy.Impl.LogAveragedElliott.FixCheck
+\end{verbatim}
+}
+
+\end{document}

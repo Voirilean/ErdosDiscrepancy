@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf{1}}
+\title{Notes for card M02A2: finite random $\pm1$ multiplicative rounding with prescribed means}
+\author{Voirilean formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source and target}
+
+This card is an auxiliary card for the proof of Proposition~2.1 of
+Terence Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures
+for two-point correlations}, \texttt{arXiv:1509.05422v4}
+(Proposition~2.1, proof, pp.~8--10; restated as Theorem~1.9 of
+\texttt{arXiv:1509.05363}).
+
+The locked target in \texttt{src/Targets/M02A2.lean} is
+\[
+  \texttt{verify\_m02a2\_random\_rounding}\colon
+  \texttt{RandomRoundingStatement},
+\]
+proved by \texttt{randomRounding} in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/RandomRounding.lean}.
+
+In Section~2 of \texttt{arXiv:1509.05422v4}, after factoring
+$g_1=g_1'g_1''$ with $g_1'=|g_1|\colon\N\to[0,1]$ real multiplicative and
+$g_1''$ taking values in $S^1$ (card M02A1), Tao considers the case
+$\sum_{p\le x}(1-g_1'(p))/p<A_0$. The paper says:
+
+\begin{quote}
+Since $g_1'(p^j)$ takes values in the convex hull of $\{-1,+1\}$ for every
+prime power $p^j$, we can construct a random multiplicative function
+$g_1'$ taking values in $\{-1,+1\}$, such that the values $g_1'(p^j)$ at
+prime powers are jointly independent and have mean $\E g_1'(p^j)=g_1'(p^j)$.
+By multiplicativity and joint independence, we thus have
+$\E g_1'(n)=g_1'(n)$ for arbitrary $n$.
+\end{quote}
+
+The target formalises precisely this finite probabilistic construction:
+for every truncation bound $N$ and every real multiplicative
+$f\colon\N\to\R$ with $0\le f(n)\le1$ on $n\ge1$, it constructs a finitely
+supported random multiplicative sign function whose prime-power values up to
+$N$ are independent signs with mean $f(p^j)$, and consequently
+$\E[h(n)]=f(n)$ for all $1\le n\le N$.
+
+\section*{Definitions in \texttt{RandomRounding.lean}}
+
+\begin{itemize}
+\item \texttt{IsPrimePowerNat}$\,k$:
+  $\exists p,\ p$ prime and $\exists e\ge1,\ p^e=k$.
+\item \texttt{bitSign} : $\mathrm{Bool}\to\R$,
+  $\texttt{true}\mapsto 1$ and $\texttt{false}\mapsto -1$.
+\item \texttt{bitWeight}$\,f\,k\,b$: the coordinate weight
+  \[
+    w_k(1)=\frac{1+f(k)}{2},\qquad w_k(-1)=\frac{1-f(k)}{2}
+  \]
+  when $k$ is a prime power, and the uniform weight $1/2$ on both Boolean
+  values when $k$ is not a prime power.
+\item \texttt{roundingWeight}$\,f\,N\,\omega$: for a sign pattern
+  $\omega\colon\mathrm{Fin}\,N\to\mathrm{Bool}$ (coordinate $i$ encodes the
+  integer $i+1$),
+  \[
+    W(\omega)=\prod_{i\in\mathrm{Fin}\,N} \texttt{bitWeight}\,f\,(i+1)\,(\omega_i).
+  \]
+\item \texttt{primePowerRoundingValue}$\,N\,\omega\,k$: at a prime power
+  $k\le N$ it is $\texttt{bitSign}(\omega_{k-1})$, and it is $1$ otherwise
+  (in particular above the cutoff $N$).
+\item \texttt{roundingFun}$\,N\,\omega\,n$: the multiplicative extension
+  \[
+    h_\omega(n)=\prod_{p^{\nu_p(n)}\,\|\,n}
+      \texttt{primePowerRoundingValue}\,N\,\omega\,(p^{\nu_p(n)}).
+  \]
+\item \texttt{RandomRoundingModel}$\,N\,f$: a structure bundling a weight
+  function $W$ on $\mathrm{Fin}\,N\to\mathrm{Bool}$ and a random function
+  $h$, with fields for $W\ge0$, $\sum_\omega W(\omega)=1$, multiplicativity
+  of each $h_\omega$, the sign property $h_\omega(n)\in\{-1,1\}$, joint
+  moment factorization over every finite set of prime-power coordinates,
+  and the individual prime-power means $\E h(p^j)=f(p^j)$.
+\item \texttt{RandomRoundingStatement}: every multiplicative real
+  $f\colon\N\to\R$ with $0\le f(n)\le1$ admits, for every $N$, a model
+  \texttt{RandomRoundingModel}$\,N\,f$ with
+  $\E[h(n)]=f(n)$ for all $1\le n\le N$.
+\end{itemize}
+
+\section*{Construction and proof}
+
+Fix $f$ and $N$. The probability space is the finite cube
+$\mathrm{Fin}\,N\to\mathrm{Bool}$ with the product weights
+\texttt{roundingWeight}. Coordinate $i$ is used for the value at $i+1$
+when $i+1$ is a prime power; unused Boolean coordinates are assigned the
+uniform weight $1/2$, so that they integrate out to $1$.
+
+\paragraph{Normalisation and nonnegativity.}
+For every $k$, the two coordinate weights sum to $1$, and when $k$ is a
+prime power the signed first moment is
+\[
+  w_k(1)\cdot1+w_k(-1)\cdot(-1)=\frac{1+f(k)}{2}-\frac{1-f(k)}{2}=f(k).
+\]
+Since $0\le f(k)\le1$ on positive integers, all weights are nonnegative.
+The generic identity
+\[
+  \sum_{\omega\colon\mathrm{Fin}\,N\to\mathrm{Bool}}
+    \prod_{i} g_i(\omega_i)=\prod_i\bigl(g_i(1)+g_i(0)\bigr)
+\]
+is proved in \texttt{sum\_fun\_prod} by \texttt{Finset.prod\_univ\_sum}
+and gives $\sum_\omega W(\omega)=1$ (\texttt{sum\_roundingWeight}).
+
+\paragraph{Multiplicativity and signs.}
+Because $f$ is multiplicative, the prime factors of coprime $m,n\ge1$ are
+disjoint and their factorizations split, which gives
+\[
+  \texttt{multiplicativeRealFromPrimePowers}\,v\,(mn)
+  =(\texttt{multiplicativeRealFromPrimePowers}\,v\,m)
+   (\texttt{multiplicativeRealFromPrimePowers}\,v\,n)
+\]
+for every prescribed prime-power function $v$. Applying this with
+$v=\texttt{primePowerRoundingValue}\,N\,\omega$ proves
+\texttt{roundingFun\_isMultiplicative}. Each factor at a prime power is
+either $1$ or $-1$, so their product is in $\{-1,1\}$;
+this is \texttt{roundingFun\_pm\_one}. At a prime power $p^e\le N$,
+the prime factor set of $p^e$ is $\{p\}$ and
+$(p^e).\mathrm{factorization}(p)=e$, hence
+\[
+  h_\omega(p^e)=\texttt{bitSign}(\omega_{p^e-1})
+\]
+(\texttt{roundingFun\_primePower}).
+
+\paragraph{Joint independence.}
+For a finite set $S$ of prime-power coordinates (so every $i\in S$ has
+$i+1$ a prime power), evaluating the generic product-sum formula after
+multiplying coordinate $i$ by $\texttt{bitSign}$ when $i\in S$ yields
+\[
+  \sum_{\omega} W(\omega)\prod_{i\in S}\texttt{bitSign}(\omega_i)
+    =\prod_{i\in S} f(i+1).
+\]
+Indeed each coordinate in $S$ contributes its signed mean $f(i+1)$ and each
+coordinate outside $S$ contributes $1$ since its two weights sum to $1$.
+This is \texttt{sum\_roundingWeight\_mul\_prod\_sign}, and it is the
+moment-factorisation form of joint independence of the prime-power signs
+(the variables are $\pm1$-valued, so independence is equivalent to
+factorisation of all joint moments). For an arbitrary natural prime power
+$q\le N$, the value $h_\omega(q)$ is exactly the sign in coordinate $q-1$
+by \texttt{roundingFun\_of\_isPrimePower} and
+\texttt{roundingFun\_coord\_eq\_bitSign}. Individual means are the
+singleton case; this proves the model field \texttt{h\_coord\_independent}
+and \texttt{h\_primePower\_mean}.
+
+\paragraph{Mean of $h_\omega(n)$.}
+For $1\le n\le N$, the integer $n$ factors into the pairwise coprime prime
+powers $p^{\nu_p(n)}$ for $p\in n.\mathrm{primeFactors}$. None of these
+prime powers exceeds $n\le N$. The expectation of a product of the
+corresponding coordinate signs is the product of their means by the joint
+independence formula, and multiplicativity of $f$ gives
+\[
+  \E[h(n)]
+    =\prod_{p^{\nu_p(n)}\,\|\,n} f\bigl(p^{\nu_p(n)}\bigr)
+    =f(n).
+\]
+Formally, the coordinates of the prime-power factors are packaged by the
+injective map \texttt{factorizationCoord}, and the product over them is
+identified with $\prod_{p\in n.\mathrm{primeFactors}}f(p^{\nu_p(n)})$
+using \texttt{Finset.prod\_bij}. Real multiplicativity of $f$ over prime
+factors is obtained by embedding $f$ into $\C$ and applying the existing
+lemma \texttt{multiplicative\_prod\_primeFactors} from card M02A1
+(\texttt{multiplicative\_prod\_primeFactors\_real}). This yields
+\texttt{mean\_roundingFun} for all $n\le N$, and assembling the fields
+gives \texttt{randomRounding : RandomRoundingStatement}.
+
+\section*{Relation to the paper's argument}
+
+The formal construction follows exactly Tao's sentence quoted above:
+prime-power values are independent signs with prescribed means
+$f(p^j)\in[0,1]$, and $h$ is extended multiplicatively from prime powers.
+The finite truncation at $N$ uses only the prime powers $p^j\le N$, which
+are exactly those needed to evaluate $h(n)$ for $n\le N$.
+Because the space is finite, all expectations are finite sums with weights
+and no measure-theoretic integration is required. The probabilistic model
+is deterministic and noncomputable only through the choice of Boolean
+coordinates on \texttt{Fin}$\,N$.
+
+\end{document}

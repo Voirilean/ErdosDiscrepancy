@@ -7,6 +7,7 @@ import ErdosDiscrepancy.Impl.FourierReduction.MeasureOfHilbert
 import ErdosDiscrepancy.Impl.FourierReduction.OriginalOfHilbert
 import ErdosDiscrepancy.Impl.LogAveragedElliott.Normalization
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Preliminaries
+import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.RandomRounding
 import ErdosDiscrepancy.Impl.VanDerCorput.Basic
 import ErdosDiscrepancy.Impl.VanDerCorput.Deterministic
 import ErdosDiscrepancy.Impl.VanDerCorput.Extraction

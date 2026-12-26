@@ -1,0 +1,40 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+
+\title{M02H：Lemma 3.5（Hoeffding 集中不等式）}
+\date{}
+
+\begin{document}
+\maketitle
+
+对象见 T.~Tao, arXiv:1509.05422, Lemma 3.5。Lean 目标
+\texttt{verify\_m02h\_hoeffding : HoeffdingStatement}，证明在
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/Hoeffding.lean}
+（定理 \texttt{hoeffding}）。
+
+\section{陈述}
+原陈述对一切 $\varepsilon>0$ 断言，为假（见 \texttt{FIX\_M02\_LAE\_STATEMENTS} 笔记）；
+修正后为
+\[
+\exists\varepsilon_0>0\ \forall a,b,h,\ \forall\varepsilon\le\varepsilon_0\ \exists H_0\
+\forall H\ge H_0,\ a\mid H:\quad |E_x|\le e^{-\varepsilon^7H/\log H}P_H .
+\]
+这里取 $\varepsilon_0=10^{-5}$。
+
+\section{证明}
+\begin{enumerate}
+\item 由中国剩余定理 $\mathbb Z/P_H\cong\prod_{p\in\mathcal P_H}\mathbb Z/p$，
+$F(x,y)=\sum_{p}F_p(x,y\bmod p)$：$ay+j\equiv pb\pmod{ap}$ 只依赖 $y\bmod p$。
+\item $X_H$ 的分量模长 $\le3$（取整误差），$F_p$ 中 $j$ 落在模 $ap$ 的一个剩余类，个数
+$\le H/(ap)+1\le 3/\varepsilon^2$，故 $|F_p|\le 27/\varepsilon^2$。
+\item 各 $F_p-\mathbb EF_p$ 相互独立、均值零、有界。对实部、虚部及其相反数分别用指数矩
+（Hoeffding 引理），再取并集。
+\item 素数定理给出 $|\mathcal P_H|\le 2\varepsilon^2H/\log H$（$H$ 充分大），于是指数
+$(t/2)^2/(2|\mathcal P_H|(2B)^2)\ge 2\varepsilon^7H/\log H$，其中
+$t=\varepsilon^2H/\log H$；多出的一倍吸收并集界的常数 $4$。
+\end{enumerate}
+
+用到的上游结果：\texttt{Selberg.prime\_number\_theorem}（项目 \texttt{selberg-sieve}）。
+
+\end{document}

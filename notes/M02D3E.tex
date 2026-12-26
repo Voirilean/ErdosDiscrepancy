@@ -1,0 +1,29 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{M02D3E: Vinogradov's lemma}
+\begin{theorem}
+There is an absolute $C$ (here $C=24$) such that for all integers $P,q\ge1$, real $H>0$,
+$a\in\mathbb Z$ with $(a,q)=1$ and $|\alpha-a/q|\le q^{-2}$,
+\[
+\sum_{n=0}^{4P}\min\Bigl(\frac HP,\frac1{\|n\alpha\|}\Bigr)
+\le C\Bigl(\frac Pq+1\Bigr)\Bigl(\frac HP+q\log q\Bigr).
+\]
+\end{theorem}
+Lean: \texttt{MinorArc.vinogradov : VinogradovStatement}
+(\texttt{ShortSumsAux/MinorArc/Vinogradov.lean}). See Iwaniec--Kowalski, \emph{Analytic
+Number Theory}, p.~346; used in MRT arXiv:1503.05121v3 \S3.
+
+\subsection*{Proof}
+Put $M=H/P$. For $q=1$ the trivial bound $(4P+1)M$ suffices. Let $q\ge2$. Cover $[0,4P]$
+by $\lfloor 4P/q\rfloor+1\le 4(P/q+1)$ blocks $n=n_0+r$, $0\le r<q$. With
+$\beta=\alpha-a/q$, $m=\lfloor qn_0\alpha\rfloor$, $f=qn_0\alpha-m\in[0,1)$ and
+$\delta=qr\beta$ (so $|\delta|\le r/q<1$), let $u\in[0,q)$ be the residue of $ra+m$
+modulo $q$. Then $qn\alpha\equiv u+f+\delta \pmod q$. As $(a,q)=1$, $u$ runs through all
+residues exactly once. If $2\le u\le q-3$ then $\|n\alpha\|\ge\min(u-1,q-u-2)/q$, so the
+term is at most $q/(u-1)+q/(q-u-2)$; the other (at most four) values of $u$ contribute at
+most $M$ each. Hence a block is at most
+$4M+2q(1+\log q)\le 6(M+q\log q)$, using $\log q\ge\tfrac12$. Summing over the blocks
+gives the claim.
+\end{document}

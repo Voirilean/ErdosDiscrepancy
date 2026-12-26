@@ -1,0 +1,147 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\one}{\mathbf{1}}
+\title{Notes for card M02A1: multiplicative factorization $g=|g|\,u$ and the intermediate Elliott statement}
+\author{Voirilean formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source and target}
+
+This card is an auxiliary card for the proof of Proposition~2.1 of
+Terence Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures
+for two-point correlations}, \texttt{arXiv:1509.05422v4} (Proposition~2.1,
+pp.~8--10; the proposition is restated as Theorem~1.9 of
+\texttt{arXiv:1509.05363}).
+
+The locked target in \texttt{src/Targets/M02A1.lean} is
+\[
+  \texttt{verify\_m02a1\_factorization}\colon
+  \texttt{FactorizationStatement},
+\]
+proved by \texttt{factorization} in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/Preliminaries.lean}.
+The same file defines the real-variable pieces used by the subsequent
+Proposition~2.1 cards:
+\begin{itemize}
+\item \texttt{IsMultiplicativeReal}: real-valued multiplicative functions on
+  $\N$ ($f(1)=1$ and $f(mn)=f(m)f(n)$ for coprime $m,n\ge1$);
+\item \texttt{evalPosReal}: evaluation of $f:\N\to\R$ at $k\in\Z$, set to $0$
+  when $k\le0$ (the real analogue of \texttt{evalPos});
+\item \texttt{primeRecipDeficit}: for $f:\N\to\R$ and $x\in\R$,
+  \[
+    S(x)=\sum_{p\le x}\frac{1-f(p)}{p}
+      = \sum_{p\in(\{2,\dots,\lfloor x\rfloor\}\cap\mathrm{Primes})}
+          \frac{1-f(p)}{p},
+  \]
+  the quantity appearing in (1.6) and in Case~(i) of the proof of
+  Proposition~2.1 of \texttt{arXiv:1509.05422};
+\item \texttt{primePowerUnit} and \texttt{multiplicativeUnit}: the prescribed
+  prime-power values and their multiplicative extension;
+\item \texttt{FactorizationStatement}: the factorization statement proved here;
+\item \texttt{ElliottUnitFirstStatement}: the intermediate logarithmic Elliott
+  statement in which $g_1$ is $S^1$-valued while $g_2$ is only assumed
+  multiplicative with $\|g_2(n)\|\le1$.
+\end{itemize}
+
+\section*{The factorization statement}
+
+Tao observes that if $g:\N\to\C$ is multiplicative and takes values in the
+closed unit disk, then
+\[
+  g = g'\,g'',\qquad g':=|g|\in[0,1],\qquad g''\in S^1,
+\]
+with both factors multiplicative. In Lean the statement is
+\texttt{FactorizationStatement}:
+for every $g:\N\to\C$ satisfying \texttt{IsMultiplicative}\,$g$ and
+$\|g(n)\|\le1$ for all $n\ge1$, there exist $f:\N\to\R$ and $u:\N\to\C$ such
+that
+\begin{enumerate}
+\item \texttt{IsMultiplicativeReal}\,$f$;
+\item \texttt{IsMultiplicative}\,$u$;
+\item $0\le f(n)\le1$ for all $n\ge1$;
+\item $\|u(n)\|=1$ for all $n\ge1$;
+\item $f(n)=\|g(n)\|$ for all $n\ge1$;
+\item $g(n)=(f(n):\C)\,u(n)$ for all $n\ge1$.
+\end{enumerate}
+
+\section*{Construction and proof}
+
+Set $f(n):=\|g(n)\|$. Since $g$ is multiplicative,
+\[
+  f(mn)=\|g(m)g(n)\|=\|g(m)\|\,\|g(n)\|=f(m)f(n)
+\]
+for coprime $m,n\ge1$, and $f(1)=\|g(1)\|=\|1\|=1$. Clearly
+$0\le f(n)\le1$ for every $n\ge1$.
+
+To construct $u$, prescribe its values on prime powers by
+\[
+  u(p^j):=
+  \begin{cases}
+    g(p^j)/\|g(p^j)\|, & g(p^j)\ne0,\\
+    1, & g(p^j)=0,
+  \end{cases}
+\]
+and extend multiplicatively using the unique prime factorization of integers:
+\[
+  u(n):=\prod_{p\in\mathcal P(n)}
+    u\bigl(p^{\nu_p(n)}\bigr)
+  =\prod_{p\in\mathcal P(n)}
+    \texttt{primePowerUnit}(g,p,\nu_p(n)),
+\]
+where $\mathcal P(n)$ is the finite set of prime divisors of $n$ and
+$\nu_p(n)$ is its $p$-adic valuation (\texttt{n.primeFactors} and
+\texttt{n.factorization} in Mathlib). Formally this is
+\texttt{multiplicativeUnit g n}.
+
+For coprime $m,n\ge1$, the prime factor sets are disjoint and
+\[
+  (mn).\mathrm{factorization} = m.\mathrm{factorization}
+    + n.\mathrm{factorization}.
+\]
+Since each factor contributes at primes dividing only one of $m,n$, the
+product formula gives $u(mn)=u(m)u(n)$, while $u(1)=1$ because the empty
+product is $1$. Every prime-power value has modulus $1$: this is immediate in
+the zero case, and in the nonzero case
+\[
+  \left\|\frac{g(p^j)}{\|g(p^j)\|}\right\|
+    =\frac{\|g(p^j)\|}{\|g(p^j)\|}=1.
+\]
+Hence $\|u(n)\|=1$ for all $n\ge1$.
+
+Finally, for $n\ge1$, multiplicativity of $g$ over the pairwise coprime prime
+powers $p^{\nu_p(n)}$ gives
+\[
+  g(n)=\prod_{p\in\mathcal P(n)} g\bigl(p^{\nu_p(n)}\bigr).
+\]
+For every prime power, the chosen value satisfies
+\[
+  g(p^j)=\|g(p^j)\|\cdot u(p^j)
+\]
+(both when $g(p^j)=0$ and when $g(p^j)\ne0$). Multiplying over
+$p\in\mathcal P(n)$ and using $\|g(n)\|=\prod_p\|g(p^{\nu_p(n)})\|$ yields
+\[
+  g(n)=\|g(n)\|\cdot u(n)=(f(n):\C)\,u(n).
+\]
+This proves \texttt{FactorizationStatement}.
+
+\section*{The intermediate Elliott statement}
+
+\texttt{ElliottUnitFirstStatement} is obtained from
+\texttt{LogAveragedElliottStatement} (in
+\texttt{ErdosDiscrepancy.Specs.Statements}) by strengthening the hypothesis on
+the first function from $\|g_1(n)\|\le1$ to $\|g_1(n)\|=1$, while keeping
+$\|g_2(n)\|\le1$. It is exactly the intermediate statement reached after the
+first reduction in the proof of Proposition~2.1 of \texttt{arXiv:1509.05422},
+and it is the statement later used by the $g_1$-reduction card. The companion
+factorization of $g_2$ reduces the completely unimodular hypothesis
+(\texttt{ElliottUnitStatement}) to \texttt{ElliottUnitFirstStatement}.
+
+\end{document}

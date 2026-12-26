@@ -1,0 +1,35 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{M02D3D1: prime-pair upper bound}
+\begin{theorem}
+There is an absolute $C>0$ such that for all $P\ge 3$ and $2\le N\le 4P$,
+\[
+\#\{p\in[P,2P]: p,\ N-p \text{ prime}\}\le C\,\frac{N}{\varphi(N)}\,\frac{P}{\log^2P}.
+\]
+\end{theorem}
+Lean: \texttt{MinorArc.prime\_pair\_upper : PrimePairUpperStatement}
+(\texttt{ShortSumsAux/MinorArc/PrimePairUpper.lean}).
+This is footnote 5 of Matom\"aki--Radziwi\l\l--Tao (arXiv:1503.05121v3), the classical
+bound of Montgomery--Vaughan, Theorem 3.13.
+
+\subsection*{Proof}
+\textbf{$N$ even.} The linear forms $n$ and $N-n$ form a regular family in the sense of
+Green--Tao: the determinant is $\pm N\ne 0$, and every prime $p$ has a residue class $n$
+with $p\nmid n(N-n)$ (take $n=1$ if $p\mid N$; if $p\nmid N$ then $p\ge 3$ and one of
+$n=1,2$ works). By multiplicativity of the local density every modulus has positive
+density. The local density is $1-1/p$ if $p\mid N$ and $1-2/p$ otherwise, so the Euler
+factor $\gamma(p)/(1-1/p)^2$ is $p/(p-1)$ if $p\mid N$ and at most $1$ otherwise. Hence
+$\mathfrak S\le\prod_{p\mid N}p/(p-1)=N/\varphi(N)$.
+Every $p$ counted above is an $n\le\lfloor 4P\rfloor$ for which $n$ and $N-n$ are both
+prime, so the Green--Tao prime tuple bound (\texttt{Selberg.prime\_tuple\_count\_le} with
+$k=2$) applied with range $M=\lfloor 4P\rfloor$ gives
+$\le C_0\,\mathfrak S\,M/\log^2M\le 4C_0\,\frac{N}{\varphi(N)}\frac{P}{\log^2P}$,
+using $M\ge P$. The bound requires $M\ge R_0$; if $M<R_0$ then $P\le R_0+1$ and the
+trivial count $\le 2P\le 3P$ is absorbed, since $3P=3\log^2P\cdot P/\log^2P$.
+
+\textbf{$N$ odd.} The family is not regular at $q=2$. Since $p+(N-p)=N$ is odd, one of
+the two primes is $2$; as $p\ge P\ge 3$, necessarily $p=N-2$. So the count is at most $1$,
+and $1\le 4P/\log^2P$ because $\log P\le 2\sqrt P$.
+\end{document}

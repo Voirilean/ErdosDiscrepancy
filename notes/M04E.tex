@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+
+\title{M04E：$h$ 的 Euler 乘积与同余类中的均匀分布（§4，(4.5) 附近）}
+\date{}
+
+\begin{document}
+\maketitle
+
+对照 T.~Tao, \emph{The Erd\H{o}s discrepancy problem}, arXiv:1509.05363, §4，(4.4) 到 (4.6) 之间。
+代码在 \texttt{Impl/BorweinChoiCoons/Equidistribution.lean}，引理在 \texttt{Equidistribution/Lemmas.lean}。
+
+\section{声明}
+
+\begin{itemize}
+\item \texttt{equidistribution\_uniform : EquidistributionUniform}（定义在 \texttt{Basic.lean}）：
+$K_1>0$ 只依赖 $A$；$K_2,K_3\ge 0$ 只依赖 $A,q,k$。对一切完全乘性的单位值 $g$、特征 $\chi \bmod q$、
+$t$、$X\ge 3$，只要 $\mathrm{pret1}(h,X)\le A$，就有
+$K_1\log X\le|\mathfrak S|$，且对一切 $r\mid q^k$ 和 $b$，
+$|\mathfrak S_{r,b}-\mathfrak S/r|\le K_2\exp(K_3\sqrt{\log\log X})$。
+其中 $\mathfrak S_{r,b}=$ \texttt{classSum h X r b}，$\mathfrak S=\mathfrak S_{1,1}$。M04H 应使用这一形式。
+\item \texttt{equidistribution}：卡面目标的签名，由 \texttt{equidistribution\_of\_uniform} 推出。
+\end{itemize}
+
+\section{证明}
+
+记 $L=\log X>1$，$u=1/L$，$\sigma=1+u$，$w_p=p^{-\sigma}$，$P=\sum_p w_p$。全程不用 Mertens 定理，
+也不需要 $L(s,\chi)$ 在 $1$ 附近的界。
+
+\begin{enumerate}
+\item \textbf{Euler 乘积。}对单位界的完全乘性 $f$，
+$\sum_n f(n)n^{-\sigma}=\exp\Lambda(f)$，$\Lambda(f)=\sum_p-\log(1-f(p)w_p)$，且
+$|\Lambda(f)-\sum_p f(p)w_p|\le\sum_p p^{-2}\le 3$。
+\item \textbf{$P$ 的大小。}积分比较给出 $1/(\sigma-1)\le\zeta(\sigma)\le 1+1/(\sigma-1)$；对 $f\equiv1$ 用第 1 步得
+$\log L-3\le P\le\log L+4$。
+\item \textbf{$X$ 以上的素数。}把 $(X,\infty)$ 分成二进区间 $(Y,2Y]$。由 $\prod_{p\le x}p\le 4^x$，
+每段素数个数 $\le 2Y\log4/\log Y$，几何级数求和得 $\sum_{p>X}w_p\le 8/e\le 3$。
+\item \textbf{亏量。}$D=\sum_p(1-\mathrm{Re}\,h(p))w_p\le\mathrm{pret1}(h,X)+2\sum_{p>X}w_p\le A+6$。
+\item \textbf{下界。}$|\mathfrak S|=\exp\mathrm{Re}\,\Lambda(h)\ge\exp(P-D-3)\ge e^{-(A+12)}L$。
+另有 $|\mathfrak S|\le\zeta(\sigma)\le 1+L$。
+\item \textbf{$\ell^1$ 亏量。}由 $|1-h(p)|^2=2(1-\mathrm{Re}\,h(p))$ 和 Cauchy--Schwarz，
+$W=\sum_p|1-h(p)|w_p\le\sqrt{2DP}\le K_3(\sqrt{\log L}+2)$，$K_3=\sqrt{2(A+6)}$。
+\item \textbf{化到本原类。}设 $d=(b,r)$，$r'=r/d$，$b'=b/d$。$d\mid q^k$，故 $h(d)=1$，
+$\mathfrak S_{r,b}=d^{-\sigma}\mathfrak S_{r',b'}$；再用特征正交关系展开。
+\item \textbf{主特征。}$p\mid r'$ 时 $h(p)=1$，故主特征项等于 $\mathfrak S\prod_{p\mid r'}(1-p^{-\sigma})$。
+与 $\mathfrak S/r$ 之差为 $\mathfrak S\,(EG-1)/r$，其中 $E=d^{-u}$，
+$G=\prod_{p\mid r'}(1-p^{-\sigma})/(1-p^{-1})$。初等估计给出 $|EG-1|\le uC_0$，
+$C_0=\log q^k+\exp q^k$，于是该项 $\le 2C_0$。
+\item \textbf{非主特征 $\chi_1$。}$\sum_n\chi_1(n)h(n)n^{-\sigma}
+=L(\sigma,\chi_1)\exp(\Lambda(\chi_1h)-\Lambda(\chi_1))$。部分和在一个周期上为零，Abel 求和给出
+$|L(\sigma,\chi_1)|\le r'$；指数部分实部 $\le W+6$。非主项合计 $\le q^k e^{W+6}$。
+\item 取 $K_2=2C_0+q^k e^{6+2K_3}$。
+\end{enumerate}
+
+\section{与卡面提示的差别}
+
+卡面第 1、2 步建议用 Mertens 定理和上游的 $L$ 函数界。这里分别换成第 2、3 步（$\zeta$ 的积分界加
+Chebyshev 型估计）和第 9 步（Abel 求和），都是初等的。
+
+\end{document}

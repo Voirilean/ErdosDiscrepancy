@@ -52,7 +52,8 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "M02H"] },
     { module := voirileanMkName ["Targets", "M02I"] },
     { module := voirileanMkName ["Targets", "M03"] },
-    { module := voirileanMkName ["Targets", "M04A"] }
+    { module := voirileanMkName ["Targets", "M04A"] },
+    { module := voirileanMkName ["Targets", "M04E"] }
   ]
   let env ← importModules imports {} (trustLevel := 0)
   let allowed : Array Name := #[

@@ -1,0 +1,57 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+
+\title{Notes for card M01B: Corollary 1.2 from Theorem 1.1}
+\author{Voirilean formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source and target}
+
+This card implements Corollary~1.2 (\texttt{\textbackslash ref\{edp\}}) of
+Terence Tao, \emph{The Erd\H{o}s discrepancy problem}, Discrete Analysis 2016:1
+(\texttt{arXiv:1509.05363v6}), using only the specialization of Theorem~1.1
+(\texttt{\textbackslash ref\{hilbert\}}) to the real Hilbert space
+$H=\R$ as indicated immediately before the corollary in the paper.
+The locked target in \texttt{src/Targets/M01B.lean} is
+\[
+  \texttt{verify\_m01b\_original\_of\_hilbert}\colon
+  \texttt{HilbertDiscrepancyStatement.\{0\}} \to
+  \texttt{OriginalDiscrepancyStatement},
+\]
+implemented by
+\texttt{ErdosDiscrepancy.Impl.FourierReduction.original\_of\_hilbert}
+in \texttt{src/ErdosDiscrepancy/Impl/FourierReduction/OriginalOfHilbert.lean}.
+
+\section*{Proof}
+
+Let $f:\N\to\Z$ satisfy $f(n)\in\{-1,+1\}$ for all $n\ge 1$, and let $C\in\N$.
+Define $F:\N\to\R$ by $F(n):=(f(n):\R)$. For every $n\ge 1$,
+\[
+  \|F(n)\|_{\R} = |f(n)| = 1,
+\]
+because $f(n)=\pm1$. Applying Theorem~1.1 with the field $\R$ and the Hilbert
+space $H=\R$ to $F$ and the real threshold $C$ produces $n,d\ge 1$ such that
+\[
+  C < \left\|\sum_{j\in[1,n]} F(jd)\right\|_{\R}.
+\]
+For any integers $a_j:=f(jd)$ one has, using $\Z\to\R$ casts and
+\texttt{Int.cast\_natAbs}/\texttt{Int.cast\_abs},
+\[
+  \left\|\sum_{j=1}^n F(jd)\right\|_{\R}
+  = \left|\sum_{j=1}^n a_j\right|
+  = \left|\left(\sum_{j=1}^n a_j : \Z\right)\right|
+  = \left(\operatorname{natAbs}\!\left(\sum_{j=1}^n a_j\right) : \R\right).
+\]
+Since both $C$ and the natural absolute value are natural numbers, the bound
+$(C:\R)<(\operatorname{natAbs}(\sum_j a_j):\R)$ yields
+$C<\operatorname{natAbs}(\sum_{j=1}^n f(jd))$. This is exactly
+\texttt{OriginalDiscrepancyStatement}.
+
+\end{document}

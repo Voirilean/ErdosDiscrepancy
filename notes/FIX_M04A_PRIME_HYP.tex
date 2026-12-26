@@ -1,0 +1,26 @@
+% Maintenance card FIX_M04A_PRIME_HYP
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{FIX\_M04A\_PRIME\_HYP: missing primality hypotheses}
+The targets \texttt{verify\_m04a\_tildeChi\_prime\_of\_not\_dvd} and
+\texttt{verify\_m04a\_hFac\_prime\_of\_not\_dvd} stated
+$\tilde\chi(p)=\chi(p)$ and $h(p)=g(p)\overline{\chi(p)}p^{-it}$ for every $p\nmid q$, prime or
+not.
+
+\subsection*{Counterexample}
+Take $g=1$, $q=2$, $\chi$ trivial, $t=0$, $p=6$.  Then $6\nmid 2$ and $\chi(6)=\chi(0)=0$, while
+the targets \texttt{tildeChi\_norm\_one} and \texttt{hFac\_norm\_one} give
+$|\tilde\chi(6)|=|h(6)|=1$.  In Lean (compiled in the M04A session): for any
+$T : (\mathbb N\to\mathbb C)\to (q:\mathbb N)\to$ \texttt{DirichletCharacter} $\mathbb C\,q\to
+\mathbb R\to\mathbb N\to\mathbb C$ with $|T\,g\,q\,\chi\,t\,n|=1$ for unimodular $g$ and
+$n\ge1$, and $T\,g\,q\,\chi\,t\,p=\chi(p)$ for all $p\nmid q$, one derives \texttt{False} from
+$n=p=6$, $q=2$.
+
+\subsection*{Fix and comparison with (4.2)}
+Add \texttt{(hpprime : p.Prime)} to both statements, as in
+\texttt{verify\_m04a\_tildeChi\_prime\_of\_dvd}.  In the paper (Tao, \emph{The Erd\H{o}s
+discrepancy problem}, (4.2)) the values of $\tilde\chi$ and $h$ are prescribed on primes only
+and extended complete multiplicatively, so this is not a weakening.  All other statements of the
+target are unchanged.
+\end{document}

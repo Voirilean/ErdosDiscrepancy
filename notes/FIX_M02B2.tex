@@ -1,0 +1,84 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Maintenance note: repairing the target \texttt{M02B2} (Proposition 2.2, step 2)}
+\author{Voirilean maintenance session \texttt{FIX\_M02B2}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference}
+Terence Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures
+for two-point correlations}, arXiv:1509.05422v4, Proposition~2.2, step~2
+(pp.~10--11); project card \texttt{M02B2}; general reduction plan
+\texttt{docs/shared/notes/M02B-prop22-reduction-plan.md}.
+
+\section*{The defect in the previously committed target}
+For $g:\mathbb{N}\to\mathbb{C}$, let
+\[
+  \operatorname{cmExt}(g)(n)=\prod_{p} g(p)^{v_p(n)},
+  \qquad
+  \operatorname{hFac}(g)(n)
+    =\sum_{d\mid n}\mu(d)\,\operatorname{cmExt}(g)(d)\,g(n/d).
+\]
+The original \texttt{src/Targets/M02B2.lean} asserted, among its conjuncts,
+\[
+  \forall g\ \forall n\ge 1,\quad
+    g(n)=\sum_{d\mid n}\operatorname{cmExt}(g)(d)\,\operatorname{hFac}(g)(n/d),
+  \tag{1}
+\]
+together with
+\[
+  \forall g,\quad \operatorname{hFac}(g)(1)=1,
+  \tag{2}
+\]
+and
+\[
+  \forall g\ \forall p\text{ prime},\quad \operatorname{hFac}(g)(p)=0.
+  \tag{3}
+\]
+Since $1$ has the unique divisor $1$ and $\operatorname{cmExt}(g)(1)=1$,
+evaluating (1) at $n=1$ yields $g(1)=\operatorname{hFac}(g)(1)$ for every
+$g$.  Combining this with (2) forces $g(1)=1$ for every
+$g:\mathbb{N}\to\mathbb{C}$, which is false (for example take the constant
+function $g\equiv 0$).  Similarly, the M\"obius sum gives
+\[
+  \operatorname{hFac}(g)(p)
+    = g(p) - g(p)\,g(1) = g(p)\bigl(1-g(1)\bigr),
+\]
+so (3) fails for the constant function $g\equiv 2$, where
+$\operatorname{hFac}(g)(p)=-2\neq 0$.  Thus the missing hypothesis is exactly
+$g(1)=1$, which holds for the multiplicative $S^1$-valued function $g_1$ of
+Proposition~2.2 because any multiplicative function satisfies $g_1(1)=1$.
+
+\section*{The repaired target}
+We have replaced the contents of \texttt{src/Targets/M02B2.lean} with the
+following corrected statement (only conjuncts 2 and 3 receive the hypothesis
+$g(1)=1$; the remaining conjuncts are unchanged):
+\begin{align*}
+  &\forall g:\mathbb{N}\to\mathbb{C}\ \forall n\ge 1,\quad
+    g(n)=\sum_{d\mid n}\operatorname{cmExt}(g)(d)\,\operatorname{hFac}(g)(n/d),\\
+  &\forall g,\quad g(1)=1\ \Longrightarrow\ \operatorname{hFac}(g)(1)=1,\\
+  &\forall g\ \forall p\text{ prime},\quad
+    g(1)=1\ \Longrightarrow\ \operatorname{hFac}(g)(p)=0,\\
+  &\forall g\ \forall p\text{ prime}\ \forall j,\quad
+    \operatorname{hFac}(g)(p^{j+1})
+      =g(p^{j+1})-g(p)\,g(p^j),\\
+  &\forall g,\ \bigl(\forall n\ge 1,\ \|g(n)\|=1\bigr)\ \Longrightarrow\
+    \forall p\text{ prime}\ \forall j\ge 2,\quad
+      \|\operatorname{hFac}(g)(p^j)\|\le 2,\\
+  &\forall g,\ \bigl(\forall n\ge 1,\ \|g(n)\|=1\bigr)\ \Longrightarrow\
+    \forall n\ge 1,\quad \|\operatorname{hFac}(g)(n)\|\le n,\\
+  &\forall g,\quad \operatorname{IsMultiplicative}(g)\ \Longrightarrow\
+    \operatorname{IsMultiplicative}(\operatorname{hFac}(g)).
+\end{align*}
+The checker term uses the exact argument order
+\(\texttt{fac\_apply\_one}\ g\ h_{g1}\) and
+\(\texttt{fac\_prime}\ g\ p\ h_p\ h_{g1}\), and no other target or Spec file
+is modified.  The type check of the repaired target was performed against
+temporary \texttt{--stubs-file} declarations for
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.Factorization};
+those stubs are used only for the target type check and are never written to
+the project mainline.
+
+\end{document}

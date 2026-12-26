@@ -1,0 +1,108 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{hyperref}
+
+\title{Card \texttt{M02B4}: logarithmic mass of arithmetic progressions\\
+\small (Proposition 2.2, step 4 of Tao, \texttt{arXiv:1509.05422v4})}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Card contract}
+
+Verification target: \texttt{Targets/M02B4.lean}, theorem
+\texttt{verify\_m02b4\_log\_mass}, which is a conjunction of four statements, each
+discharged by one declaration of the implementation module
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/CMReduction/LogMass.lean}:
+\[
+\begin{array}{ll}
+\texttt{harmonic\_range} & \sum_{z < n \le y} \frac1n \le \log\frac{y}{z} + 2 \quad (1 \le z \le y),\\[2pt]
+\texttt{class\_count} & \#\{r \in [0,d) : d \mid ar+b\} \le a \quad (a,d \ge 1),\\[2pt]
+\texttt{ap\_mass} & \sum_{\substack{x/\omega < n \le x\\ d \mid an+b,\ an+b>0}} \frac1n
+   \le \frac{2a}{d}\,(\log \omega + 5),\\[2pt]
+\texttt{pretentious\_shift} & \mathbb{D}(g,\chi,t;X) \le \mathbb{D}(g,\chi,t;Y) + 2\Big(\log\frac{X}{Y}+1\Big).
+\end{array}
+\]
+These are exactly the elementary harmonic (logarithmic mass) estimates invoked in the
+proof of Proposition~2.2 of Tao's paper (the ``Cauchy--Schwarz/reduction'' step).
+Literature: \texttt{docs/shared/papers/Tao2015-LogAveragedElliott.pdf}.
+
+\section*{Proof structure}
+
+\subsection*{(i) \texttt{harmonic\_range\_le} and \texttt{harmonic\_range}}
+
+We first prove the sharper bound $\sum_{z<n\le y} 1/n \le \log(y/z)+1$; the required
+statement with $+2$ follows by weakening.  Writing $Z=\lfloor z\rfloor$, $Y=\lfloor y\rfloor$
+(and $1 \le Z \le Y$) we use the two harmonic sums already available in the project
+(\texttt{VanDerCorput.Harmonic}):
+\[
+\sum_{n \le Y} \frac1n \le 1 + \log Y,
+\qquad
+\log(Z+1) \le \sum_{n \le Z} \frac1n .
+\]
+Since $\{Z < n \le Y\} = \{n \le Y\} \setminus \{n \le Z\}$,
+\[
+\sum_{Z<n\le Y}\frac1n \le 1 + \log Y - \log (Z+1)
+ \le 1 + \log y - \log z = 1 + \log\frac{y}{z},
+\]
+using $Y \le y$ and $Z+1 \ge z$.
+
+\subsection*{(ii) \texttt{class\_count}}
+
+Let $g=\gcd(a,d)$, $d' = d/g$, $a' = a/g$; then $\gcd(a',d')=1$ and $d = g d'$.
+If the solution set is nonempty, fix a solution $r_0$.  For any further solution $r$ we have
+$d \mid a(r-r_0)$, hence (cancelling $g$ and using coprimality) $d' \mid (r - r_0)$, i.e.
+$r \equiv r_{0} \pmod{d'}$.  The map $r \mapsto r \mathbin{/} d'$ is injective on the set of such
+$r$ (because $r = d'\,(r/d') + r \% d'$ with a fixed remainder $r\%d'$) and takes values in
+$\{0,\dots,g-1\}$ (because $r < d = g d'$).  Hence the cardinality is at most $g \le a$
+(the latter since $g \mid a$ and $a \ge 1$).
+
+\subsection*{(iii) \texttt{ap\_mass}}
+
+Put $u = \dfrac{a x/\omega + b}{d}$ and $v = \dfrac{ax+b}{d}$.  For $n$ in the range
+$x/\omega < n \le x$ with $d \mid an+b$ and $an+b>0$, set $m = (an+b)/d \in \mathbb{Z}_{\ge 1}$;
+then $n = (dm-b)/a$ and, since $dm \ge d > 2|b|$,
+\[
+\frac1n = \frac{a}{dm-b} \le \frac{2a}{dm},
+\qquad\text{and}\qquad u < m \le v .
+\]
+The map $n \mapsto m$ is injective, so the sum over $n$ is at most
+$\frac{2a}{d}\sum_{m \in T}\frac1m$ with $T$ the image, $T \subseteq [1,v]$ and
+$T \subseteq (u,v]$.  Two cases:
+\begin{itemize}
+\item if $1 \le u$, then $v/u \le 3\omega$ (indeed $ax+b = \omega(ax/\omega+b)+b(1-\omega)$ and
+$ax/\omega+b \ge d > 2|b|$), so \texttt{harmonic\_range\_le} gives
+$\sum_{m\in T} 1/m \le \log(3\omega)+1 \le \log\omega + 3$;
+\item if $u < 1$, then $ax/\omega + b < d$, whence $ax+b < \omega d + |b|(\omega-1) \le 2\omega d$,
+i.e.\ $v \le 2\omega$, and $\sum_{m\in T}1/m \le 1 + \log(2\omega) \le \log\omega+2$.
+\end{itemize}
+In both cases the total is at most $\frac{2a}{d}(\log\omega+5)$ (we use $\log 2,\log 3 \le 2$).
+
+\subsection*{(iv) \texttt{pretentious\_shift}}
+
+By definition
+\[
+\mathbb{D}(g,\chi,t;X) = \sum_{\substack{p \le X\\ p \text{ prime}}}
+\frac{1-\operatorname{Re}\big(g(p)\overline{\chi(p)}\,p^{-it}\big)}{p},
+\]
+so the difference $\mathbb{D}(g,\chi,t;X)-\mathbb{D}(g,\chi,t;Y)$ is the same sum restricted to
+$Y < p \le X$ (the set of primes $\le \lfloor X\rfloor$ is the disjoint union of those
+$\le \lfloor Y\rfloor$ and those in $(\lfloor Y\rfloor, \lfloor X\rfloor]$).
+Since $|g(p)| \le 1$, $|\chi(p)| \le 1$ and $|p^{-it}|=1$, each summand is at most $2/p$;
+here $|\chi(p)|\le 1$ is derived without any \texttt{NeZero q} hypothesis (for $q=0$ the
+cast of a prime is not a unit of $\mathbb{Z}$, so the character vanishes there).
+Finally
+\[
+\sum_{Y<p\le X}\frac2p \le 2\sum_{Y<n\le X}\frac1n \le 2\Big(\log\frac{X}{Y}+1\Big)
+\]
+by \texttt{harmonic\_range\_le}.
+
+\section*{Remarks}
+
+No hypothesis is weakened and no \texttt{sorry}/\texttt{axiom} is used; the whole module is
+covered by the project axiom audit.  The implementation only imports
+\texttt{ErdosDiscrepancy.Specs.Statements} and \texttt{ErdosDiscrepancy.Impl.VanDerCorput.Harmonic}
+(never \texttt{Targets.*}).
+
+\end{document}

@@ -1,0 +1,15 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D4C: weighted tail bound}
+Lean: \texttt{WeightedTailStatement}, \texttt{weighted\_tail\_bound} in
+\texttt{Impl/LogAveragedElliott/ShortSumsAux/ParsevalAux/WeightedTail.lean}.
+Source: Matom\"aki--Radziwi\l\l, Lemma 14, as used in Matom\"aki--Radziwi\l\l--Tao, Appendix A.
+
+Let $A(s)=\sum_{X\le n\le 4X}a_nn^{-s}$, $w(t)=\min(h/X,1/(1+|t|))$ and $T_0=X/h$. Assume
+$\int_{-T_0}^{T_0}|A(1+it)|^2\le M$ and $\frac{X}{hS}\int_{-2S}^{2S}|A(1+it)|^2\le M$ for all $S\ge T_0$.
+Then for every $T\ge0$,
+\[\frac{X^2}{h^2}\int_{-T}^{T}|A(1+it)|^2w(t)^2\,dt\le 3M.\]
+On $[-T_0,T_0]$ use $w\le h/X$. On $S\le|t|\le2S$ use $w\le 1/S$; with $S=2^kT_0$ the shell contributes at most
+$M(h/X)^2 2^{-k}$. Summing over $k$ (induction on the number of shells) gives the bound.
+\end{document}

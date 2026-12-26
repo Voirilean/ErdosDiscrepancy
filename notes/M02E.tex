@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\begin{document}
+\section*{M02E: approximate affine invariance of the logarithmic distribution}
+Source: T.~Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for two-point
+correlations}, arXiv:1509.05422v4, Lemma 2.5.
+Lean: \texttt{approx\_affine\_invariance : ApproxAffineInvarianceStatement} in
+\texttt{LogAveragedElliott/AffineInvariance.lean}.
+
+\paragraph{Statement.} Uniformly for $1\le q\le H_+$, $|r|\le H_+$, $|X|\le1$ and
+$A\le\omega\le x$,
+\[ \mathbb E\big[X(n)1_{n\equiv r\,(q)}\big]=\frac1q\,\mathbb E\big[X(qn+r)\big]+o_{A\to\infty}(1), \]
+where $n$ has the logarithmic distribution on $(x/\omega,x]$ and $X(k)=0$ for $k\le0$.
+
+\paragraph{Proof.} Let $M=\lfloor x/\omega\rfloor\ge1$, $N=\lfloor x\rfloor$, $h=\lfloor H_+\rfloor$.
+The mass is $\sum_{M<n\le N}1/n\ge\log\frac{N+1}{M+1}\ge\log\omega-\log2$. It therefore suffices to
+bound the difference of the two numerators by a constant depending on $h$ only.
+
+Let $B=\{qm+r>0: m\in(M,N]\}$, so the second numerator is $\sum_{n\in B}X(n)/(n-r)$, and let $A$ be
+the set of $n\in(M,N]$ with $n\equiv r\pmod q$.
+\begin{itemize}
+\item On $A\cap B$, $|1/n-1/(n-r)|=|r|/(n\,qm)\le\frac{|r|}2\big(n^{-2}+m^{-2}\big)$, so the total
+is at most $2|r|$.
+\item An $n\in A\setminus B$ lies in $(M,qM+h]$ or in $(N-h,N]$; the harmonic sum over these is at
+most $q+2h$.
+\item An $n=qm+r\in B\setminus A$ has $qm+r\le M$ or $qm+r>N$. In the first case $m\le M+h$, in the
+second case $qm\in(N-h,N]$ or $qm>N$. Each of the first two cases has at most $h$ terms of size
+$\le1$, and the terms with $qm>N$ are at most $N$ terms of size $\le1/N$. Total $\le 2h+1$.
+\end{itemize}
+Hence the numerators differ by at most $7h+1$, and the error is $O_{H_+}(1/\log\omega)$.
+
+The paper estimates the same difference by $O(|r|\omega/x+\log q)$; the constant bound used here
+is enough because only the division by $\log\omega$ is needed.
+\end{document}

@@ -7,6 +7,7 @@ import ErdosDiscrepancy.Impl.FourierReduction.Complexification
 import ErdosDiscrepancy.Impl.FourierReduction.FiniteFourier
 import ErdosDiscrepancy.Impl.FourierReduction.MeasureOfHilbert
 import ErdosDiscrepancy.Impl.FourierReduction.OriginalOfHilbert
+import ErdosDiscrepancy.Impl.LogAveragedElliott.AffineInvariance
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.CMExt
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.EulerBound
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.Factorization

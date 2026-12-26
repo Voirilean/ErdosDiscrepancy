@@ -1,0 +1,19 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\begin{document}
+\section*{M01G: Theorem 1.8 implies Theorem 1.1}
+Source: T.~Tao, \emph{The Erd\H{o}s discrepancy problem}, Discrete Analysis 2016:1
+(arXiv:1509.05363), Section~2.
+Lean: \texttt{hilbert\_of\_measure} in \texttt{FourierReduction/HilbertOfMeasure.lean}.
+
+\paragraph{Statement.} The measure-theoretic statement (Theorem 1.8, for probability spaces in
+\texttt{Type 0}) implies that every $f:\mathbb N\to H$ into a real or complex Hilbert space with
+$\|f(n)\|=1$ has unbounded discrepancy along homogeneous progressions.
+
+\paragraph{Proof.} Suppose all homogeneous partial sums are bounded by $C$. Complexify $H$
+(M01E); this keeps norms and sums. For each $X=k+1$ the finite Fourier reduction (M01F) gives a
+probability measure $\nu_k$ on the compact space of completely multiplicative unimodular
+functions (M01C) with $\int|\sum_{j\le n}g(j)|^2d\nu_k\le(C+1)^2$ for $n\le k+1$. A weak limit
+(M01D) gives $\nu$ with the same bound for all $n\ge1$. Theorem 1.8 applied to $(\nu, g(n))$
+gives an $n$ with $\int|\sum_{j\le n}g(j)|^2d\nu>(C+1)^2+1$, a contradiction.
+\end{document}

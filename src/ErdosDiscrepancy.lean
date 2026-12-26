@@ -5,6 +5,7 @@ import ErdosDiscrepancy.Impl.FourierReduction.CMFSpace
 import ErdosDiscrepancy.Impl.FourierReduction.Compactness
 import ErdosDiscrepancy.Impl.FourierReduction.Complexification
 import ErdosDiscrepancy.Impl.FourierReduction.FiniteFourier
+import ErdosDiscrepancy.Impl.FourierReduction.HilbertOfMeasure
 import ErdosDiscrepancy.Impl.FourierReduction.MeasureOfHilbert
 import ErdosDiscrepancy.Impl.FourierReduction.OriginalOfHilbert
 import ErdosDiscrepancy.Impl.LogAveragedElliott.AffineInvariance

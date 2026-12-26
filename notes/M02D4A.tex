@@ -1,0 +1,98 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{M02D4A: Shared Parseval definitions, weight, and combined truncated Perron kernel bound}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Module and target}
+
+Module \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux.Core}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux}).
+
+The locked target \texttt{src/Targets/M02D4A.lean} is
+\begin{verbatim}
+theorem verify_m02d4a : PerronJBoundStatement := perronJ_bound
+\end{verbatim}
+
+\section*{Definitions (kept verbatim from the split skeleton)}
+
+For $a : \mathbb{N} \to \mathbb{C}$, $X, t, h, x, T, y \in \mathbb{R}$:
+\begin{align*}
+  \operatorname{dPoly}(a, X, s) &= \sum_{n \in [\lfloor X \rfloor_+, \lfloor 4X \rfloor_+]} \frac{a_n}{n^s}
+  && \text{(MR Lemma 14, } A(s) = \sum_{X \le m \le 4X} a_m/m^s\text{)},\\
+  \operatorname{APoly}(a, X, t) &= \operatorname{dPoly}(a, X, 1 + it) = A(1+it),\\
+  \operatorname{shortSum}(a, h, x) &= \sum_{n \in (\lfloor x \rfloor_+, \lfloor x+h \rfloor_+]} a_n
+  = \sum_{x < n \le x+h} a_n,\\
+  \operatorname{shortAvg}(a, h, x) &= h^{-1} \operatorname{shortSum}(a, h, x),\\
+  \operatorname{pweight}(X, h, t) &= \min\!\left(\frac{h}{X},\, \frac{1}{1+|t|}\right),\\
+  \operatorname{perronJ}(T, y) &= \frac{1}{2\pi} \int_{-T}^{T} \frac{y^{1+it}}{1+it}\, dt,\\
+  \operatorname{perronIntegral}(a, X, h, T, x) &=
+    \frac{1}{2\pi} \int_{-T}^{T} \operatorname{APoly}(a, X, t)\,
+    \frac{(x+h)^{1+it} - x^{1+it}}{h(1+it)}\, dt .
+\end{align*}
+The two propositions \texttt{ParsevalBoundStatement} (MR Lemma 14 / MRT Appendix A)
+and \texttt{PerronJBoundStatement} are recorded verbatim from the skeleton.
+
+\section*{Theorem \texttt{perronJ\_bound}}
+
+\[
+  \exists C > 0,\ \forall T \ge 1,\ \forall y > 0,\quad
+  \left\| \operatorname{perronJ}(T, y) - \mathbf{1}_{y > 1} \right\|
+  \le C\, y \left(1 + \min\!\left(1, \frac{1}{T|\log y|}\right)\right).
+\]
+
+\paragraph{Paper alignment.}
+The truncated Perron kernel is the classical Perron formula kernel used in the proof of
+MR Lemma 14 (K.~Matom\"aki, M.~Radziwi\l\l, \emph{Multiplicative functions in short intervals},
+arXiv:1501.04585, pp.~21--23) and MRT Appendix~A (K.~Matom\"aki, M.~Radziwi\l\l, T.~Tao,
+\emph{An averaged form of Chowla's conjecture}, arXiv:1503.05121, p.~21).
+The kernel estimate is not re-proved from scratch: it is assembled from the two results
+already formalized in the pinned upstream dependency \texttt{selberg-sieve}
+(module \texttt{SelbergSieve}):
+\begin{itemize}
+  \item \texttt{Selberg.perron\_kernel\_bound}
+  (\texttt{.../Perron/Kernel.lean}), which for $y \ne 1$ and any $c>0$ gives
+  \[
+    \left\|\frac{1}{2\pi}\int_{-T}^{T} \frac{y^{c+it}}{c+it}\,dt - \mathbf{1}_{y>1}\right\|
+    \le C_0\, y^c \min\!\left(1, \frac{1}{T|\log y|}\right);
+  \]
+  \item \texttt{Selberg.perron\_kernel\_at\_one}
+  (\texttt{.../Perron/KernelAtOne.lean}), which gives
+  \[
+    \left\|\frac{1}{2\pi}\int_{-T}^{T} \frac{1}{c+it}\,dt - \frac{1}{2}\right\| \le \frac{c}{T}.
+  \]
+\end{itemize}
+
+\paragraph{Proof.}
+Take $C = C_0 + 2$, where $C_0 \ge 0$ is the constant of
+\texttt{Selberg.perron\_kernel\_bound}.
+\begin{enumerate}
+  \item \emph{Case $y = 1$.} Since $1^{1+it} = 1$ and $1 \not> 1$, the left-hand side is
+  $\|\operatorname{perronJ}(T,1)\|$. Applying \texttt{perron\_kernel\_at\_one} with $c=1$
+  gives $\|\operatorname{perronJ}(T,1) - 1/2\| \le 1/T$. By the triangle inequality and
+  $T \ge 1$,
+  \[
+    \|\operatorname{perronJ}(T,1)\| \le \frac{1}{T} + \frac12 \le \frac{3}{2}
+    \le C_0 + 2.
+  \]
+  The right-hand side equals $C \cdot 1 \cdot (1 + \min(1, 1/(T|\log 1|))) = C_0+2$
+  because $\log 1 = 0$ and Lean's division by zero yields $1/0 = 0$, hence the minimum is $0$.
+  \item \emph{Case $y \ne 1$.} Apply \texttt{perron\_kernel\_bound} with $c = 1$:
+  since $y^1 = y$, the left-hand side is at most $C_0 y \min(1, 1/(T|\log y|))$.
+  As $y>0$ and the minimum $m \ge 0$ is nonnegative,
+  \[
+    C_0\, y\, m \le C_0\, y\,(1+m) \le (C_0+2)\, y\,(1+m).
+  \]
+\end{enumerate}
+This proves \texttt{PerronJBoundStatement} with the absolute constant $C_0+2$,
+independent of $T$ and $y$.
+
+\paragraph{Boundary and integrability remarks.}
+All integral statements are over the finite interval $[-T,T]$ and the integrands are
+continuous in $t$; the identity $1^{1+it} = 1$ is \texttt{Complex.one\_cpow}.
+At $y=1$ the factor $1/(T|\log y|)$ is $1/0 = 0$ in Lean's real division convention,
+so the stated bound degenerates to the required constant bound
+$\|\operatorname{perronJ}(T,1)\| \le 3/2$.
+\end{document}

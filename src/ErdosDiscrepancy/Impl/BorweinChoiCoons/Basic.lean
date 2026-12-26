@@ -245,4 +245,244 @@ theorem hFac_pret1_le {g : ℕ → ℂ} {q : ℕ} (χ : DirichletCharacter ℂ q
     norm_num
   · rw [hFac_prime_of_not_dvd χ t h hpp]
 
+/-! ### Shared sums and residue classes used by cards M04C–M04H -/
+
+/-- `∑_{n ≥ 1} ‖∑_{1 ≤ m ≤ H} f (n + m)‖² / n^{1 + 1/log X}`. The `n = 0` term is `0`. -/
+def Wsum (f : ℕ → ℂ) (X : ℝ) (H : ℕ) : ℝ :=
+  ∑' n : ℕ, ‖∑ m ∈ Finset.Icc 1 H, f (n + m)‖ ^ 2 / (n : ℝ) ^ (1 + 1 / Real.log X)
+
+/-- `∑_{n ≥ 1, n ≡ b (mod r)} h n / n^{1 + 1/log X}`. The `n = 0` term is `0`. -/
+def classSum (h : ℕ → ℂ) (X : ℝ) (r b : ℕ) : ℂ :=
+  ∑' n : ℕ, if n % r = b % r then h n / (((n : ℝ) ^ (1 + 1 / Real.log X) : ℝ) : ℂ) else 0
+
+/-- The class `a (mod q^k)` is good: for every prime `p ∣ q` (with `q ≠ 0`, see `goodClass_iff`),
+no `a + m` with `1 ≤ m ≤ 2 * H` is divisible by `p^k`. -/
+def GoodClass (q k H a : ℕ) : Prop :=
+  ∀ p ∈ q.primeFactors, ∀ m ∈ Finset.Icc 1 (2 * H), ¬ p ^ k ∣ a + m
+
+instance (q k H a : ℕ) : Decidable (GoodClass q k H a) := by
+  unfold GoodClass; infer_instance
+
+theorem goodClass_iff {q : ℕ} (hq : q ≠ 0) (k H a : ℕ) :
+    GoodClass q k H a ↔
+      ∀ p : ℕ, p.Prime → p ∣ q → ∀ m ∈ Finset.Icc 1 (2 * H), ¬ p ^ k ∣ a + m := by
+  unfold GoodClass
+  constructor
+  · intro h p hp hpq
+    exact h p (Nat.mem_primeFactors.mpr ⟨hp, hpq, hq⟩)
+  · intro h p hp
+    have h' := Nat.mem_primeFactors.mp hp
+    exact h p h'.1 h'.2.1
+
+theorem goodClass_one (k H a : ℕ) : GoodClass 1 k H a := by
+  simp [GoodClass]
+
+theorem summable_logWeight {X : ℝ} (hX : 1 < X) :
+    Summable (fun n : ℕ => 1 / (n : ℝ) ^ (1 + 1 / Real.log X)) := by
+  apply Real.summable_one_div_nat_rpow.mpr
+  have h := Real.log_pos hX
+  have : 0 < 1 / Real.log X := by positivity
+  linarith
+
+theorem Wsum_nonneg (f : ℕ → ℂ) (X : ℝ) (H : ℕ) : 0 ≤ Wsum f X H :=
+  tsum_nonneg fun n => by positivity
+
+theorem Wsum_summable {f : ℕ → ℂ} (hf : ∀ n : ℕ, 1 ≤ n → ‖f n‖ ≤ 1) {X : ℝ} (hX : 1 < X)
+    (H : ℕ) : Summable (fun n : ℕ =>
+      ‖∑ m ∈ Finset.Icc 1 H, f (n + m)‖ ^ 2 / (n : ℝ) ^ (1 + 1 / Real.log X)) := by
+  refine Summable.of_nonneg_of_le (fun n => by positivity) (fun n => ?_)
+    ((summable_logWeight hX).mul_left ((H : ℝ) ^ 2))
+  have hb : ‖∑ m ∈ Finset.Icc 1 H, f (n + m)‖ ≤ (H : ℝ) := by
+    calc ‖∑ m ∈ Finset.Icc 1 H, f (n + m)‖ ≤ ∑ m ∈ Finset.Icc 1 H, ‖f (n + m)‖ := norm_sum_le _ _
+      _ ≤ ∑ _m ∈ Finset.Icc 1 H, (1 : ℝ) := by
+          refine Finset.sum_le_sum fun m hm => hf _ ?_
+          have := (Finset.mem_Icc.mp hm).1
+          omega
+      _ = (H : ℝ) := by simp
+  rw [mul_one_div]
+  exact div_le_div_of_nonneg_right (pow_le_pow_left₀ (norm_nonneg _) hb 2) (by positivity)
+
+theorem Wsum_congr {f g : ℕ → ℂ} (hfg : ∀ n : ℕ, 1 ≤ n → f n = g n) (X : ℝ) (H : ℕ) :
+    Wsum f X H = Wsum g X H := by
+  unfold Wsum
+  refine tsum_congr fun n => ?_
+  have : ∑ m ∈ Finset.Icc 1 H, f (n + m) = ∑ m ∈ Finset.Icc 1 H, g (n + m) :=
+    Finset.sum_congr rfl fun m hm => hfg _ (by have := (Finset.mem_Icc.mp hm).1; omega)
+  rw [this]
+
+theorem classSum_summable {h : ℕ → ℂ} (hh : ∀ n : ℕ, 1 ≤ n → ‖h n‖ ≤ 1) {X : ℝ} (hX : 1 < X)
+    (r b : ℕ) : Summable (fun n : ℕ =>
+      if n % r = b % r then h n / (((n : ℝ) ^ (1 + 1 / Real.log X) : ℝ) : ℂ) else 0) := by
+  refine Summable.of_norm_bounded _ (summable_logWeight hX) fun n => ?_
+  split_ifs
+  · rcases Nat.eq_zero_or_pos n with rfl | hn
+    · have hne : (1 + 1 / Real.log X) ≠ 0 := by
+        have := Real.log_pos hX
+        positivity
+      rw [Nat.cast_zero, Real.zero_rpow hne, Complex.ofReal_zero, div_zero, norm_zero, div_zero]
+    · rw [norm_div, Complex.norm_real, Real.norm_of_nonneg (by positivity)]
+      exact div_le_div_of_nonneg_right (hh n hn) (by positivity)
+  · rw [norm_zero]
+    positivity
+
+theorem classSum_mod (h : ℕ → ℂ) (X : ℝ) (r b : ℕ) :
+    classSum h X r (b % r) = classSum h X r b := by
+  simp [classSum, Nat.mod_mod]
+
+theorem classSum_one (h : ℕ → ℂ) (X : ℝ) (b : ℕ) : classSum h X 1 b = classSum h X 1 1 := by
+  simp [classSum, Nat.mod_one]
+
+/-! ### Uniform forms of the §4 estimates
+
+The locked targets of cards M04C, M04E and M04G choose their constants after the data, which the
+assembly M04H cannot use. Those cards therefore first prove the uniform statement below (lemma name
+as indicated) and then obtain their target signature from it with the `*_of_uniform` lemma. M04H
+uses only the uniform forms. -/
+
+/-- Uniform Lemma 4.1: the threshold `X₁` depends only on `r`, `δ`, `A`.
+Card M04C proves `t_bound_uniform : TBoundUniform`. -/
+def TBoundUniform : Prop :=
+  ∀ (r : ℕ) [NeZero r] (δ A : ℝ), 0 < δ → δ ≤ 1 / 2 → 1 ≤ A →
+    ∃ X₁ : ℝ, 3 ≤ X₁ ∧
+      ∀ g : ℕ → ℂ, IsCompletelyMultiplicative g → (∀ n : ℕ, 1 ≤ n → ‖g n‖ = 1) →
+      ∀ (q q' : ℕ) [NeZero q] [NeZero q'] (χ : DirichletCharacter ℂ q)
+        (χ' : DirichletCharacter ℂ q'), q ∣ r → q' ∣ r →
+      ∀ X : ℝ, X₁ ≤ X → ∀ t t' : ℝ,
+        |t'| ≤ A * X ^ δ → |t| ≤ A * X →
+        pretentiousDist g χ' t' (X ^ δ) ≤ A →
+        pretentiousDist g χ t X ≤ A →
+        |t| ≤ (A + 1) * X ^ δ
+
+open MeasureTheory in
+/-- Uniform weighted second moment: the event `E` is chosen before `q`, `χ`, `t`.
+Card M04C proves `weighted_moment_uniform : WeightedMomentUniform`. -/
+def WeightedMomentUniform.{u} : Prop :=
+  ∀ {Ω : Type u} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ] (g : Ω → ℕ → ℂ),
+    (∀ n : ℕ, 1 ≤ n → Measurable (fun ω => g ω n)) →
+    (∀ (ω : Ω) (n : ℕ), 1 ≤ n → ‖g ω n‖ = 1) →
+    (∀ᵐ ω ∂μ, IsCompletelyMultiplicative (g ω)) →
+    ∀ (A C X δ ε : ℝ) (H : ℕ), 0 ≤ A → 0 < C → 3 ≤ X → 0 < δ → δ ≤ 1 / 2 → 0 < ε → ε < 1 →
+      1 ≤ H → (H : ℝ) ^ 2 * δ ≤ 1 → (H : ℝ) ^ 2 * A ≤ X ^ δ → (H : ℝ) ^ 2 ≤ Real.log X →
+      (∀ n : ℕ, 1 ≤ n → ∫ ω, ‖∑ j ∈ Finset.Icc 1 n, g ω j‖ ^ 2 ∂μ ≤ C ^ 2) →
+      ∃ E : Set Ω, MeasurableSet E ∧ μ Eᶜ ≤ ENNReal.ofReal ε ∧
+        ∀ ω ∈ E, ∀ (q : ℕ) [NeZero q] (χ : DirichletCharacter ℂ q) (t : ℝ),
+          |t| ≤ A * X ^ δ →
+          (1 / (H : ℝ)) * ∑ H' ∈ Finset.Icc (H + 1) (2 * H),
+              Wsum (fun n => tildeChi (g ω) χ t n * hFac (g ω) χ t n) X H'
+            ≤ ((32 * C ^ 2 + 96) / ε) * Real.log X
+
+/-- Uniform equidistribution of `h`: `K₁` depends only on `A`, and `K₂`, `K₃` only on `q`, `k`,
+`A`. Card M04E proves `equidistribution_uniform : EquidistributionUniform`. -/
+def EquidistributionUniform : Prop :=
+  ∀ A : ℝ, 1 ≤ A →
+    ∃ K₁ : ℝ, 0 < K₁ ∧ ∀ (q : ℕ) [NeZero q] (k : ℕ), 1 ≤ k →
+      ∃ K₂ K₃ : ℝ, 0 ≤ K₂ ∧ 0 ≤ K₃ ∧
+        ∀ g : ℕ → ℂ, IsCompletelyMultiplicative g → (∀ n : ℕ, 1 ≤ n → ‖g n‖ = 1) →
+        ∀ (χ : DirichletCharacter ℂ q) (t X : ℝ), 3 ≤ X → pret1 (hFac g χ t) X ≤ A →
+          (∀ r : ℕ, r ∣ q ^ k → ∀ b : ℕ,
+              ‖classSum (hFac g χ t) X r b
+                  - Complex.ofReal ((1 : ℝ) / (r : ℝ)) * classSum (hFac g χ t) X 1 1‖
+                ≤ K₂ * Real.exp (K₃ * Real.sqrt (Real.log (Real.log X)))) ∧
+          K₁ * Real.log X ≤ ‖classSum (hFac g χ t) X 1 1‖
+
+/-- Uniform contradiction: `H₀` depends only on `q` and `K'`.
+Card M04G proves `contra_false_uniform : ContraFalseUniform`. -/
+def ContraFalseUniform : Prop :=
+  ∀ (q : ℕ) [NeZero q] (K' : ℝ), 0 ≤ K' →
+    ∃ H₀ : ℕ, 1 ≤ H₀ ∧
+      ∀ g : ℕ → ℂ, IsCompletelyMultiplicative g → (∀ n : ℕ, 1 ≤ n → ‖g n‖ = 1) →
+      ∀ χ : DirichletCharacter ℂ q, χ.IsPrimitive → ∀ (t : ℝ) (H k : ℕ),
+        H₀ ≤ H → 1 ≤ k →
+        2 * (H : ℝ) * (q : ℝ) ≤ (2 ^ k : ℝ) →
+        4 * (H : ℝ) ≤ ((q ^ k : ℕ) : ℝ) →
+        (1 / ((q ^ k : ℕ) : ℝ)) *
+            ∑ a ∈ (Finset.Icc 1 (q ^ k)).filter (fun a => GoodClass q k H a),
+              (1 / (H : ℝ)) * ∑ H' ∈ Finset.Icc (H + 1) (2 * H),
+                  ‖∑ m ∈ Finset.Icc 1 H', tildeChi g χ t (a + m)‖ ^ 2
+          ≤ K' →
+        False
+
+/-- The signature of target M04C (Lemma 4.1) follows from the uniform form. -/
+theorem t_bound_of_uniform (hu : TBoundUniform)
+    {g : ℕ → ℂ} (hg : IsCompletelyMultiplicative g)
+    (hgunit : ∀ n : ℕ, 1 ≤ n → ‖g n‖ = 1)
+    {q q' r : ℕ} [NeZero q] [NeZero q'] [NeZero r]
+    (χ : DirichletCharacter ℂ q) (χ' : DirichletCharacter ℂ q')
+    (hrq : q ∣ r) (hrq' : q' ∣ r)
+    {δ A : ℝ} (hδ : 0 < δ) (hδ2 : δ ≤ 1 / 2) (hA : 1 ≤ A) :
+    ∃ X₁ : ℝ, 3 ≤ X₁ ∧ ∀ X : ℝ, X₁ ≤ X → ∀ t t' : ℝ,
+      |t'| ≤ A * X ^ δ → |t| ≤ A * X →
+      pretentiousDist g χ' t' (X ^ δ) ≤ A →
+      pretentiousDist g χ t X ≤ A →
+      |t| ≤ (A + 1) * X ^ δ := by
+  obtain ⟨X₁, hX₁, h⟩ := hu r δ A hδ hδ2 hA
+  exact ⟨X₁, hX₁, fun X hX t t' h1 h2 h3 h4 =>
+    h g hg hgunit q q' χ χ' hrq hrq' X hX t t' h1 h2 h3 h4⟩
+
+open MeasureTheory in
+/-- The signature of target M04C (weighted moment) follows from the uniform form. -/
+theorem weighted_moment_of_uniform.{u} (hu : WeightedMomentUniform.{u})
+    {Ω : Type u} [MeasurableSpace Ω] (μ : Measure Ω)
+    [IsProbabilityMeasure μ] (g : Ω → ℕ → ℂ)
+    (hgmeas : ∀ n : ℕ, 1 ≤ n → Measurable (fun ω => g ω n))
+    (hgunit : ∀ (ω : Ω) (n : ℕ), 1 ≤ n → ‖g ω n‖ = 1)
+    (hgcm : ∀ᵐ ω ∂μ, IsCompletelyMultiplicative (g ω))
+    {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (t : ℝ)
+    {A C X δ ε : ℝ} {H : ℕ}
+    (hA : 0 ≤ A) (hC : 0 < C) (hX : 3 ≤ X) (hδ : 0 < δ) (hδ2 : δ ≤ 1 / 2)
+    (hε : 0 < ε) (hε2 : ε < 1) (hH : 1 ≤ H)
+    (hδH : (H : ℝ) ^ 2 * δ ≤ 1) (hHA : (H : ℝ) ^ 2 * A ≤ X ^ δ)
+    (hXH : (H : ℝ) ^ 2 ≤ Real.log X)
+    (ht : |t| ≤ A * X ^ δ)
+    (hL2 : ∀ n : ℕ, 1 ≤ n → ∫ ω, ‖∑ j ∈ Finset.Icc 1 n, g ω j‖ ^ 2 ∂μ ≤ C ^ 2) :
+    ∃ E : Set Ω, MeasurableSet E ∧ μ Eᶜ ≤ ENNReal.ofReal ε ∧
+      ∀ ω ∈ E,
+        (1 / (H : ℝ)) * ∑ H' ∈ Finset.Icc (H + 1) (2 * H),
+            Wsum (fun n => tildeChi (g ω) χ t n * hFac (g ω) χ t n) X H'
+          ≤ ((32 * C ^ 2 + 96) / ε) * Real.log X := by
+  obtain ⟨E, hE, hμ, h⟩ :=
+    hu μ g hgmeas hgunit hgcm A C X δ ε H hA hC hX hδ hδ2 hε hε2 hH hδH hHA hXH hL2
+  exact ⟨E, hE, hμ, fun ω hω => h ω hω q χ t ht⟩
+
+/-- The signature of target M04E follows from the uniform form: its `K₂` may depend on `X`. -/
+theorem equidistribution_of_uniform (hu : EquidistributionUniform)
+    {g : ℕ → ℂ} (hg : IsCompletelyMultiplicative g)
+    (hgunit : ∀ n : ℕ, 1 ≤ n → ‖g n‖ = 1)
+    {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (t : ℝ)
+    {X A : ℝ} {k : ℕ} (hX : 3 ≤ X) (hk : 1 ≤ k) (hA : 1 ≤ A)
+    (hgap : pret1 (hFac g χ t) X ≤ A) :
+    ∃ K₁ K₂ : ℝ, 0 < K₁ ∧ 0 ≤ K₂ ∧
+      (∀ r : ℕ, r ∣ q ^ k → ∀ b : ℕ,
+          ‖classSum (hFac g χ t) X r b
+              - Complex.ofReal ((1 : ℝ) / (r : ℝ)) * classSum (hFac g χ t) X 1 1‖
+            ≤ K₂ * Real.exp (Real.sqrt (Real.log (Real.log X)))) ∧
+      K₁ * Real.log X ≤ ‖classSum (hFac g χ t) X 1 1‖ := by
+  obtain ⟨K₁, hK₁, h1⟩ := hu A hA
+  obtain ⟨K₂, K₃, hK₂, _, h2⟩ := h1 q k hk
+  have h3 := h2 g hg hgunit χ t X hX hgap
+  refine ⟨K₁, K₂ * Real.exp ((K₃ - 1) * Real.sqrt (Real.log (Real.log X))), hK₁,
+    mul_nonneg hK₂ (Real.exp_pos _).le, fun r hr b => (h3.1 r hr b).trans (le_of_eq ?_), h3.2⟩
+  rw [mul_assoc, ← Real.exp_add]
+  congr 2
+  ring
+
+/-- The signature of target M04G follows from the uniform form. -/
+theorem contra_false_of_uniform (hu : ContraFalseUniform)
+    {g : ℕ → ℂ} (hg : IsCompletelyMultiplicative g)
+    (hgunit : ∀ n : ℕ, 1 ≤ n → ‖g n‖ = 1)
+    {q : ℕ} [NeZero q] (χ : DirichletCharacter ℂ q) (hprim : χ.IsPrimitive) (t : ℝ)
+    {K' : ℝ} (hK' : 0 ≤ K') :
+    ∃ H₀ : ℕ, 1 ≤ H₀ ∧ ∀ H k : ℕ, ∀ X : ℝ,
+      H₀ ≤ H → 1 ≤ k → 3 ≤ X →
+      2 * (H : ℝ) * (q : ℝ) ≤ (2 ^ k : ℝ) →
+      4 * (H : ℝ) ≤ ((q ^ k : ℕ) : ℝ) →
+      (1 / ((q ^ k : ℕ) : ℝ)) *
+          ∑ a ∈ (Finset.Icc 1 (q ^ k)).filter (fun a => GoodClass q k H a),
+            (1 / (H : ℝ)) * ∑ H' ∈ Finset.Icc (H + 1) (2 * H),
+                ‖∑ m ∈ Finset.Icc 1 H', tildeChi g χ t (a + m)‖ ^ 2
+        ≤ K' →
+      False := by
+  obtain ⟨H₀, hH₀, h⟩ := hu q K' hK'
+  exact ⟨H₀, hH₀, fun H k _ hH hk _ h2 h4 hle => h g hg hgunit χ hprim t H k hH hk h2 h4 hle⟩
+
 end ErdosDiscrepancy.Impl.BorweinChoiCoons

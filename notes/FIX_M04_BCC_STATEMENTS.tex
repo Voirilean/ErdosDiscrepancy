@@ -1,0 +1,167 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+
+\title{FIX\_M04\_BCC\_STATEMENTS：§4（Borwein--Choi--Coons）中间目标的定义与量词}
+\date{}
+
+\begin{document}
+\maketitle
+
+本笔记对照 T.~Tao, \emph{The Erd\H{o}s discrepancy problem}, arXiv:1509.05363, §4，记录
+M04C--M04G 目标的问题、改法，以及改后如何接成 M04H。顶层目标 M04、M04H 不变。
+
+\section{问题}
+
+\begin{enumerate}
+\item \textbf{缺定义。}M04C--M04G 的目标用到 \texttt{Wsum}、\texttt{GoodClass}、\texttt{classSum}，
+主线上没有定义（\texttt{Basic.lean} 与 M04A 卡面都不含）。各卡只能各自定义，M04H 同时导入时重名。
+现放进 \texttt{Impl/BorweinChoiCoons/Basic.lean}（所有相关目标都导入它）。
+\item \textbf{M04C \texttt{t\_bound}：}$\exists X_1$ 写在 $g,\chi,\chi'$ 之后。装配时须先取 $X$，
+再选样本点 $\omega$，而 $g=g(\omega)$，$\chi,\chi'$ 依赖 $\omega$；$X_1$ 只能依赖 $r,\delta,A$。
+\item \textbf{M04C \texttt{weighted\_moment}：}先固定 $\chi,t$ 再给事件 $E$；论文中 $\chi,t$ 随 $\omega$
+变化。改为 $\exists E$ 之后对一切 $\chi,t$（$|t|\le AX^{\delta}$）成立。
+\item \textbf{M04E：}$\exists K_1,K_2$ 写在 $X,g,\chi,t$ 之后，常数可依赖它们，而 $b\bmod r$ 只有有限个，
+取最大值即可，目标几乎只剩 $\mathfrak S\ne0$。
+\item \textbf{M04G \texttt{contra\_false}：}$\exists H_0$ 写在 $g,\chi,t$ 之后；装配时 $H$ 必须在选
+$\omega$ 之前确定。
+\end{enumerate}
+
+\section{目标文件不变，强版本在 Impl 里证}
+
+目标文件 \texttt{Targets/M04C}、\texttt{M04E}、\texttt{M04G} 保持原样。\texttt{Basic.lean} 末尾加四个
+\texttt{Prop} 定义写明强版本的确切陈述。对应卡片先证强版本（引理名与类型如下），再由它推出目标
+要的旧签名；M04H \textbf{只用强版本}。
+\begin{center}
+\begin{tabular}{lll}
+卡 & 要证的强版本 & 推出旧签名 \\\hline
+M04C & \texttt{t\_bound\_uniform : TBoundUniform} & \texttt{t\_bound\_of\_uniform} \\
+M04C & \texttt{weighted\_moment\_uniform : WeightedMomentUniform} & \texttt{weighted\_moment\_of\_uniform} \\
+M04E & \texttt{equidistribution\_uniform : EquidistributionUniform} & \texttt{equidistribution\_of\_uniform} \\
+M04G & \texttt{contra\_false\_uniform : ContraFalseUniform} & \texttt{contra\_false\_of\_uniform}
+\end{tabular}
+\end{center}
+四个 \texttt{*\_of\_uniform} 引理已在 \texttt{Basic.lean} 中证明，签名与原目标逐字一致，实现者直接套用。
+
+强版本的量词（与原陈述的差别）：
+\begin{itemize}
+\item \texttt{TBoundUniform}：$\forall r,\delta,A\ \exists X_1\ \forall g,q,q'\mid r,\chi,\chi',X\ge X_1,t,t'$。
+旧陈述是固定 $g,\chi,\chi'$ 的特例。
+\item \texttt{WeightedMomentUniform}：不带参数 $\chi,t$，结论为
+$\exists E\,\forall\omega\in E\,\forall q,\chi,t$（$|t|\le AX^\delta$）。旧陈述取给定的 $\chi,t$ 即得。
+\item \texttt{EquidistributionUniform}：
+$\forall A\ \exists K_1>0\ \forall q,k\ \exists K_2,K_3\ \forall g,\chi,t,X$；$K_1$ 只依赖 $A$，误差写成
+$K_2\exp(K_3\sqrt{\log\log X})$。旧陈述的 $K_2$ 在 $X$ 之后取，可取
+$K_2\exp\bigl((K_3-1)\sqrt{\log\log X}\bigr)$（$K_3<1$ 时取 $K_2$ 即可）。
+\item \texttt{ContraFalseUniform}：$\forall q,K'\ \exists H_0\ \forall g,\chi,t,H,k$。旧陈述里的 $X$
+不出现在结论中，推导时丢掉即可。
+\end{itemize}
+
+\subsection*{为什么误差不能写成 $K_2\exp(\sqrt{\log\log X})$（手证）}
+
+若常数与 $X,g$ 无关而指数系数固定为 $1$，陈述为假。取 $q=5$、$k=1$、$r=5$，$\chi_1$ 为模 $5$ 的
+$4$ 阶特征；$\chi=1$（主特征）、$t=0$，$A>1$ 固定。对素数 $p\le X$、$p\ne5$ 令
+$g(p)=e^{-i\theta\,\mathrm{sgn}\,\mathrm{Im}\,\chi_1(p)}$，$\theta=2\sqrt{A/\log\log X}$，
+其余素数 $g(p)=1$。此时 $h(p)=g(p)$（$p\ne5$），
+\[
+\sum_{p\le X}\frac{1-\mathrm{Re}\,h(p)}{p}\le\frac{\theta^2}{2}\sum_{p\le X,\ \chi_1(p)=\pm i}\frac1p
+=A+o(1),
+\]
+（把 $\theta$ 略微缩小即 $\le A$），而
+\[
+\log\Bigl|\sum_n\frac{\chi_1(n)h(n)}{n^{\sigma}}\Bigr|
+=\log|L(\sigma,\chi_1)|+\mathrm{Re}\sum_p\frac{(h(p)-1)\chi_1(p)}{p^\sigma}+O(1)
+=(1+o(1))\sqrt{A\log\log X},
+\]
+$\sigma=1+1/\log X$。由模 $5$ 的 Parseval，某个与 $5$ 互素的 $b$ 使
+$|\texttt{classSum}\ h\ X\ 5\ b-\mathfrak S/5|\ge\frac14|\sum_n\chi_1hn^{-\sigma}|-O(1)$，
+超过任何固定的 $K_2\exp(\sqrt{\log\log X})$。论文写的是 $\exp(O_\varepsilon((\log\log X)^{1/2}))$。
+
+\section{强版本的证明要点（手证，供实现者）}
+
+记 $\sigma=1+1/\log X$。
+
+\paragraph{t\_bound。}设 $|t'-t|\ge X^\delta$。由三角不等式
+$\sum_{p\le X^\delta}(1-\mathrm{Re}\,\chi\bar\chi'(p)p^{-i(t'-t)})/p\le4A$。取 $Z=2AX$，
+$\psi\bmod r$ 为 $\chi\bar\chi'$ 的提升。\textbf{不要}取 $\delta'=\delta\log X/\log Z$：
+\texttt{prime\_sum\_lower} 的常数依赖指数，而 $\delta'$ 随 $X$ 变。用固定指数 $\delta/2$：
+$X$ 大时 $Z^{\delta/2}\le X^\delta\le|t'-t|\le Z$，和的各项非负，区间只缩小。
+\texttt{prime\_sum\_lower} 对 $\psi,\tau$ 一致，$r$ 的素因子处误差 $\le\sum_{p\mid r}1/p$，故 $X_1$
+只依赖 $r,\delta,A$。
+
+\paragraph{weighted\_moment。}令 $V(\omega)=\frac1H\sum_{H<H'\le2H}$\texttt{Wsum}$(g(\omega),X,H')$。
+$\int V\le8C^2\log X$。取 $E=\{g(\omega)$ 完全积性$\}\cap\{V\le8C^2\log X/\varepsilon\}$（与 $\chi,t$
+无关）。在 $E$ 上对任意 $|t|\le AX^\delta$：$n\ge X^{2\delta}$ 处
+$\tilde\chi h(n+m)=g(n+m)(n+m)^{-it}$，把 $(n+m)^{-it}$ 换成 $n^{-it}$ 的误差总和 $\le4$；
+$n<X^{2\delta}$ 处用平凡界 $4H^2$。合计
+$\le2V+76\log X\le\frac{32C^2+96}{\varepsilon}\log X$。
+
+\paragraph{equidistribution。}下界：$\log|\mathfrak S|=\sum_p\mathrm{Re}\,h(p)p^{-\sigma}+O(1)$，
+$\sum_pp^{-\sigma}\ge\log\log X-O(1)$，
+$\sum_p(1-\mathrm{Re}\,h(p))p^{-\sigma}\le A+O(1)$（$p>X$ 部分为 $O(1)$），常数绝对。
+非主特征：$|\sum\chi_1hn^{-\sigma}|\le|L(\sigma,\chi_1)|\exp\bigl(\sum_p|1-h(p)|p^{-\sigma}+O(1)\bigr)$，
+再用 Cauchy--Schwarz 得 $\exp(O(\sqrt{(A+1)(\log\log X+1)}))$。主特征与非本原 $b$ 同论文。
+
+\paragraph{contra\_false。}\textbf{卡面的“坏剩余类因 $2Hq\le2^k$ 可忽略”不成立}：坏类个数比例只能
+保证 $\le\omega(q)/q$，乘以平凡界 $4H^2$ 不可忽略（论文要求 $k$ 相对 $H$ 充分大）。陈述本身仍真，
+用下面的办法，不需要改假设。记 $W_L(a)=\sum_{m\le L}\tilde\chi(a+m)$，$\omega=\omega(q)$。
+\begin{enumerate}
+\item 一致上界：$|W_L(a)|\le C_q(1+\log L)^{\omega}$（按 $n$ 的 $q$-部分 $d$ 分解：$d\le L$ 时内层
+特征和 $\le q$；$d>L$ 时 $n$ 被某个 $q$-光滑数 $d_0\in(L,qL]$ 整除，每个 $d_0$ 至多一个 $n$）。
+\item 层级无关：取最小的 $j$ 使 $q^j\ge H^{1/2}$，$L\le L_0=H^{c_q}$（$c_q>0$ 足够小）。除密度
+$o(1)$ 的剩余类外 $|W_L(a)|^2$ 只依赖 $a\bmod q^j$，故
+$F(L):=q^{-k}\sum_{a\bmod q^k}|W_L(a)|^2$ 等于模 $q^j$ 的平均加 $o(1)$。
+\item 短区间：$s\in(H,2H-L]$ 时 $W_L(a+s)=W_{s+L}(a)-W_s(a)$，由假设
+$\mathrm{avg}_s\,q^{-k}\sum_{a\ \mathrm{good}}|W_L(a+s)|^2\le8K'$。
+\item 缺失部分：$b=a+s$ 缺失当且仅当某个 $p\mid q$ 有 $b\bmod p^k\in[s-2H,s-1]$。对 $s$ 平均后得到
+权 $w_p$（支在 $[-H,2H]$，单峰，总和 $2H$）。$w_p$ 与第 2 步的周期函数配对（分部求和，
+$p^{j}$ 的周期远小于 $p^k$），得缺失部分 $\le\sum_p\frac{2H}{p^k}F(L)+o(1)
+\le\frac{\omega}{q}F(L)+o(1)\le\frac12F(L)+o(1)$。于是 $F(L)\le16K'+o(1)$。
+\item 下界：在层级 $j$ 上用正交分解（本原性给出非对角项完全抵消），
+$F(L)\ge\sum_{q^i\le L_0/(4q)}D_{q^i}(L)+o(1)$，
+$D_d(L)=q^{-j}\sum_{b\bmod q^j}\bigl|\sum_{m\le L,\ d\mid b+m}\chi((b+m)/d)\bigr|^2$。
+对 $L\in(L_0/2,L_0]$ 平均，每个 $i$ 贡献 $\ge c'_q>0$（项数模 $q$ 近似均匀，而
+$\sum_{t\le N}\chi(c+t)$ 对一切 $c$ 为零当且仅当 $q\mid N$）。故平均 $F(L)\gg\log H$，矛盾。
+\end{enumerate}
+所有 $o(1)$ 只依赖 $q,H$，故 $H_0=H_0(q,K')$。（假设 $4H\le q^k$ 未用到。）
+
+\section{M04H 的参数顺序（手证）}
+
+设 $\int\|\sum_{j\le n}g_j\|^2\le C^2$ 对一切 $n\ge1$（$C>0$）。依次选取：
+\begin{enumerate}
+\item $\varepsilon=1/4$（三个坏事件，总测度 $\le3/4$）。
+\item Proposition 1.10 给出 $A\ge1$、$X_0$（只依赖 $C,\varepsilon$）。模 $q,q'\le A$。令
+$r=\lfloor A\rfloor!$，$A'=A+2\sum_{p\le A}1/p$（换成本原特征后的距离上界）。
+\item \texttt{equidistribution}(A') 给出 $K_1(A')$。令 $K=(32C^2+96)/\varepsilon$，
+$K'=(8K+24)/K_1^2$。
+\item $H=\max\bigl(\max_{2\le f\le A}H_0(f,K'),\ \lceil\sqrt{K'}\rceil+1\bigr)$。
+\item $\delta=\min(1/2,1/H^2)$。
+\item $k\ge1$ 使 $2HA\le2^k$（从而对 $2\le f\le A$ 有 $2Hf\le2^k$、$4H\le f^k$）。
+  若日后 M04G 的假设改为 $8H^3q\le2^k$（论文本来就要求 $k$ 相对 $H$ 充分大；该改动尚待决定），
+  这里改取 $8H^3A\le2^k$ 即可，其余各步不变。
+\item 对每个 $f\le A$ 取 $K_2(f,k),K_3(f,k)$，取最大。
+\item $X$ 充分大：$X\ge X_0$，$X^\delta\ge X_0$，$X\ge X_1(r,\delta,A)$，$\log X\ge16HA^k$，
+$\log X\ge H^2$，$X^\delta\ge H^2(A+1)$，
+$H^2E^2A^{3k}\le\log^2X$，其中 $E=K_2e^{K_3\sqrt{\log\log X}}=(\log X)^{o(1)}$。
+\item 此后取 $\omega$：在 $X$、$X^\delta$ 处的事件与 \texttt{weighted\_moment}（取其 $A$ 为 $A+1$）的
+事件之交非空。由 $\omega$ 得 $(q,\chi,t)$、$(q',\chi',t')$。
+\item \texttt{t\_bound} 得 $|t|\le(A+1)X^\delta$；把 $\chi$ 换成导子 $f$ 的本原特征；
+\texttt{weighted\_moment}$\to$\texttt{jock}$\to$\texttt{contra\_bound}
+（\texttt{hFac\_pret1\_le} 给出 \texttt{pret1}$\le A'$）得 (4.6) 的左边 $\le K'$；
+$f=1$ 用 \texttt{contra\_q\_one}（$H^2>K'$），$f\ge2$ 用 \texttt{contra\_false}。
+\end{enumerate}
+注意卡面举例“$q^k$ 介于 $4H$ 与 $H^2$ 之间”与 $2Hq\le2^k$ 矛盾（$q\ge5$ 时），应按第 6 步取 $k$。
+
+\section{验证状态}
+
+\begin{center}
+\begin{tabular}{ll}
+内容 & 状态 \\\hline
+三个定义及 \texttt{Basic} 新引理 & Lean 编译通过 \\
+四个强版本 \texttt{Prop} 定义 & Lean 类型检查通过（只是陈述，尚未证明） \\
+四个 \texttt{*\_of\_uniform} 推导引理 & Lean 编译通过 \\
+强版本为真、旧误差形式的反例、M04H 参数链 & 手证
+\end{tabular}
+\end{center}
+
+\end{document}

@@ -1,0 +1,48 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+\newtheorem*{lemma}{Lemma 3.7}
+\title{M02J: the restriction theorem for the primes}
+\date{}
+\begin{document}
+\maketitle
+
+Source: T.~Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for two-point
+correlations}, arXiv:1509.05422v4, Lemma 3.7.  The input is B.~Green and T.~Tao,
+\emph{Restriction theory of the Selberg sieve, with applications}, arXiv:math/0409186,
+Propositions 3.1 and 4.2, both proved in the upstream project \texttt{selberg-sieve}.
+
+\begin{lemma}
+For $a\ge1$, $h\ne0$, $\varepsilon>0$ there is $C$ such that $|\Xi_H|\le C$ for all large
+multiples $H$ of $a$ and all unimodular $g_1,g_2$.
+\end{lemma}
+
+\section*{Proof}
+Put $M=\lceil\varepsilon^2\rceil+1$, $N=MH$, $R=\lfloor N^{1/10}\rfloor$, and let $v$ be the
+enveloping sieve weight of Proposition 3.1 for the single form $F(n)=n$, whose singular series
+is $1$.  For large $H$ every $p\in P_H$ satisfies $R<p\le N$, so $p$ is sifted and
+$v(p)\ge c\log R\ge c\log H/20$.
+
+Let $z_p=(g_1(p)g_2(p)/p)\,N/v(p)$ for $p\in P_H$ and $z_n=0$ otherwise, and let
+$D(u)=N^{-1}\sum_{n\le N}z_nv(n)e(-un/N)$.  Then $D(-m)=\sum_{p\in P_H}
+(g_1(p)g_2(p)/p)\,e(mp/N)$.  The primorial bound $\prod_{p\le n}p\le 4^n$ gives
+$|P_H|\le 2\varepsilon^2H\log4/\log H$, and hence
+\[
+  \frac1N\sum_{n\le N}|z_n|^2v(n)=N\sum_{p\in P_H}\frac1{p^2v(p)}
+  \le\frac{K}{\log^2H},\qquad K=\frac{160M\log4}{\varepsilon^2c}.
+\]
+Proposition 4.2 with exponent $4$ (dual exponent $4/3$) gives
+$\sum_{u}|D(u)|^4\le C^4K^2/\log^4H$.  By Markov's inequality the set
+$U=\{u\in\mathbb Z/N:\ |D(u)|\ge\varepsilon^2/\log H\}$ has at most $C^4K^2/\varepsilon^8$
+elements.
+
+Write $H=am$.  For $\xi\in\Xi_H$ and a corresponding $\eta\in\mathbb Z/a$, the frequency
+$-(b+h)\eta/a-h\xi/H$ equals $-k/H$ with $k=(b+h)\eta m+h\xi$, so $S_H$ at this frequency is
+$D(Mk)$ and $u=Mk\in U$.  Given $(\eta,u)$, the value $h\xi$ is determined modulo $H$, so there
+are at most $|h|$ such $\xi$.  Therefore $|\Xi_H|\le |h|\,a\,|U|$.
+
+\medskip
+Compared with the paper, the modulus is $N=MH$ instead of $aH$ (this covers $\varepsilon>1$),
+and only the lower bound of the sieve weight on $P_H$ is used.
+\end{document}

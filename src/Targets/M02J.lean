@@ -1,0 +1,12 @@
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Specs.LogAveragedElliott
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Specs.LogAveragedElliott
+import ErdosDiscrepancy.Impl.LogAveragedElliott.RestrictionPrimes
+
+open ErdosDiscrepancy.Specs.Statements
+open ErdosDiscrepancy.Specs.LogAveragedElliott
+
+theorem verify_m02j_restriction_primes : RestrictionPrimesStatement :=
+  ErdosDiscrepancy.Impl.LogAveragedElliott.restriction_primes
+

@@ -1,0 +1,50 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[UTF8]{ctex}
+
+\title{M02B6：化归到第一个函数完全积性的情形（Proposition 2.2，第 6 步）}
+\date{}
+
+\begin{document}
+\maketitle
+
+对照 T.~Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for two-point
+correlations}, arXiv:1509.05422v4, Proposition 2.2。
+代码在 \texttt{Impl/LogAveragedElliott/CMReduction/MixedReduction.lean}。
+
+\section{声明}
+
+\begin{itemize}
+\item \texttt{MixedStatement}：Theorem 1.3 中 $g_1$ 完全积性、$g_2$ 积性（均单位模）的情形。
+量词顺序与 \texttt{ElliottUnitStatement} 相同。
+\item \texttt{mixed\_reduction : ElliottCompletelyMultiplicativeStatement $\to$ MixedStatement}。
+\item \texttt{class\_bound\_local}：换元 $n=Dm+r$ 的单窗口版本，可供第 7 步使用。
+\item \texttt{small\_divisor\_bound}：单个小除数 $d$ 的贡献。
+\end{itemize}
+
+\section{为什么不直接用第 5 步的 \texttt{class\_bound}}
+
+\texttt{ClassBoundHyp} 要求相关和的界在\emph{所有}窗口 $(x,\omega)$ 上成立。完全积性情形的结论只在
+非伪装条件成立的尺度上可用；这里只知道 $g_1$ 在尺度 $x$ 上非伪装，从而只能推出 $x/d$
+（$d$ 有界）上的非伪装。因此把换元引理重述为只要求用到的那一个窗口
+$(x/D/\min(\omega,x/D),\,x/D]$ 上的界，证明与第 5 步相同。
+
+\section{证明}
+
+写 $g_2=\tilde g_2 * h$（$\tilde g_2$ 完全积性，\texttt{fac\_conv}），按 $d\le A_0$ 与 $d>A_0$ 分开，
+其中 $A_0\ge (8a_2C/\varepsilon)^3$ 且 $A_0>2|b_2|$，$C$ 来自 Euler 积界。
+
+\paragraph{大除数。} 用等差数列的对数质量（\texttt{ap\_mass}），$d$ 项不超过
+$2a_2(\log\omega+5)/d$；再由 $\sum_{d>A_0}|h(d)|/d\le C A_0^{-1/3}$，总和 $\le\varepsilon\log\omega/2$。
+
+\paragraph{小除数。} 对每个满足 $d\mid a_2r+b_2$ 的余数类 $r$（至多 $a_2$ 个），令 $n=dm+r$，
+线性型变为 $(a_1d,\;a_2,\;a_1r+b_1,\;(a_2r+b_2)/d)$，交叉行列式仍是 $a_1b_2-a_2b_1$。
+非正实参只出现在 $n\le |b_1|+|b_2|$，把序列在这些点补成 $1$，误差为常数。
+非伪装条件由尺度 $x$ 传到 $x/d$（\texttt{pretentious\_shift}，损失 $2(\log d+1)$）。
+所以 $d$ 项的总贡献 $\le a_2\bigl(\varepsilon'\log\omega/d+9+|b_1|+|b_2|\bigr)$。
+乘 $|h(d)|\le d$ 再对 $d\le A_0$ 求和，取 $\varepsilon'=\varepsilon/(4a_2A_0)$，
+常数项由 $\omega$ 足够大吸收，总和 $\le\varepsilon\log\omega/2$。
+
+假设给出的尺度只依赖线性型与 $\varepsilon'$，在有限个 $(d,r)$ 上取最大值即可。
+
+\end{document}

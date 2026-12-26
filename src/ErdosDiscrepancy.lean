@@ -11,4 +11,5 @@ import ErdosDiscrepancy.Impl.VanDerCorput.Harmonic
 import ErdosDiscrepancy.Impl.VanDerCorput.Main
 import ErdosDiscrepancy.Impl.VanDerCorput.MeasureHelpers
 import ErdosDiscrepancy.Impl.VanDerCorput.Stochastic
+import ErdosDiscrepancy.Specs.LogAveragedElliott
 import ErdosDiscrepancy.Specs.Statements

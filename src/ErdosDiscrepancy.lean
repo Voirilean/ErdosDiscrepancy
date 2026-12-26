@@ -38,6 +38,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.CosineS
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.ErdosTuran
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.SieveDistance
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.HalaszProp.Defs
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.HalaszProp.Perron
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.PrimeSum
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.Defs

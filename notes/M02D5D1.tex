@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\eps}{\varepsilon}
+\title{Notes for card M02D5D1: GHS \S 2 setup --- $s,\ell,S,L,\Lambda_\ell$ and the statement Props}
+\author{Voirilean session}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Card and file.}
+Card \texttt{M02D5D1} implements
+\[
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/LowFreqBound/HalaszProp/Defs.lean},
+\]
+with target \texttt{src/Targets/M02D5D1.lean}
+(\texttt{verify\_m02d5d1\_ghs\_defs : GHSDefsStatement := ghsDefs}).
+
+\paragraph{Literature.}
+A.~Granville, A.~J.~Harper, K.~Soundararajan, \emph{A new proof of Hal\'asz's theorem, and
+its consequences}, arXiv:1706.03749, \S2, pp.~7--11: Proposition~2.1, (2.1)--(2.2),
+Lemma~2.2 and identities (2.3)--(2.4), Lemma~2.3 (Shiu), Lemma~2.4, Lemma~2.5,
+equation (2.6).  We formalize the specialization fixed by card \texttt{M02D5D}:
+$f:\N\to\C$ is completely multiplicative with $\|f(n)\|\le 1$ for $n\ge 1$, so
+$f\in\mathcal{C}(1)$ and $\kappa=1$.
+
+\paragraph{Definitions (verbatim from \texttt{docs/shared/notes/M02D5D/Defs-draft.lean}).}
+\begin{itemize}
+\item \texttt{yRough y n}: $n\neq 0$ and every prime divisor of $n$ is $> y$.
+\item \texttt{ghsSmall y f n} $=s(n)$: $f(n)$ if $n\neq0$ is $y$-smooth (all prime
+      divisors $\le y$), else $0$.
+\item \texttt{ghsLarge y f n} $=\ell(n)$: $f(n)$ if $n$ is $y$-rough, else $0$.
+\item \texttt{lambdaEll y f n} $=\Lambda_\ell(n)$: the double sum over
+      $p\in n.\mathrm{primeFactors}$ and $k\in[1,v_p(n)]$ of
+      $\mathbf 1_{n=p^k,\; y<p}\, f(p)^k\log p$.
+\item \texttt{ghsS y f s} $=S(s)=\prod_{p\le y}(1-f(p)p^{-s})^{-1}$ (finite Euler product).
+\item \texttt{ghsL y f s} $=L(s)=\sum'_{n}\ell(n)n^{-s}$.
+\item \texttt{ghsLambdaSum y x f s} $=M_{y,x}(s)=\sum_{y<m<x/y}\Lambda_\ell(m)m^{-s}$.
+\item \texttt{ghsIntegrand}, \texttt{ghsTripleIntegral} (the (2.1) triple integral with
+      the $1/(\pi i)$ normalisation), \texttt{ghsTermA}, \texttt{ghsTermB} (the two error
+      sums of (2.4)), \texttt{ghsIntegrand23}, \texttt{ghsInt23},
+      \texttt{ghsIntegrand23Trunc}, \texttt{ghsInt23Trunc}, \texttt{ghsIntegrand25},
+      \texttt{ghsTail25}.
+\end{itemize}
+
+\paragraph{Statement propositions.}
+The Draft stored in \texttt{docs/shared/notes/M02D5D/Defs-draft.lean} at the start of the
+session contained the definitions above and \texttt{GHSDefsStatement}, but not the seven
+further \texttt{*Statement} Props requested by the card description
+(\texttt{GHSProp21Statement}, \texttt{GHSLemma22Statement},
+\texttt{GHSLemma22TruncStatement}, \texttt{GHSShiuStatement},
+\texttt{GHSLemma24Statement}, \texttt{GHSLemma25Statement}, \texttt{GHSEq26Statement}).
+They were reconstructed faithfully from the paper (pp.~7--11) and from
+\texttt{docs/shared/notes/statement-pins/M02D5D-subdag.md} \S3--\S4, matching the
+descriptions of the sibling cards \texttt{M02D5D2}--\texttt{M02D5D7}:
+\begin{itemize}
+\item \texttt{GHSProp21Statement}: for $10\le y$, $y^2\le x$, $1\le T\le x^{9/10}$,
+      completely multiplicative $\|f\|\le 1$,
+      $\|\texttt{ghsTripleIntegral } y\,x\,T\,f-\sum_{n\le x}f(n)\|
+       \le C\,(x\log y/\log x + x\log x/T)$ with $C>0$ independent of $f,y,x,T$.
+\item \texttt{GHSLemma22Statement} / \texttt{GHSLemma22TruncStatement}: for $10\le y$,
+      $x>2$ non-integer, $c>1$, the symmetric improper integral
+      $\lim_{U\to\infty}$ of \texttt{ghsInt23} (resp.\ \texttt{ghsInt23Trunc}) equals
+      $\sum_{n\le x}f(n)-\texttt{ghsTermA}-\texttt{ghsTermB}$.
+\item \texttt{GHSShiuStatement}: $\exists C>0$ absolute, for completely multiplicative
+      $g:\N\to\R$ with $0\le g\le1$ and $x\ge2$,
+      $\sum_{n\le x}g(n)\le C\,(x/\log x)\exp(\sum_{p\le x}g(p)/p)$.
+\item \texttt{GHSLemma24Statement}: for $10\le y$, $y^2\le x$,
+      $\|\texttt{ghsTermA}\|+\|\texttt{ghsTermB}\|\le C\,x\log y/\log x$
+      (this is the form required by card \texttt{M02D5D5}).
+\item \texttt{GHSLemma25Statement}: for $10\le y$, $y^2\le x$,
+      $1\le T\le x^{9/10}$, $T\le U$,
+      $\|\texttt{ghsTail25 } y\,x\,T\,U\,f\|\le C\,x\log x/T$, uniformly in $U\ge T$.
+\item \texttt{GHSEq26Statement}: for $10\le y$, $y^2\le x$, $0<|\lambda|\le1$,
+      $\sum_{y<m<x/y}\Lambda(m)/m^{1-\lambda}\le
+       C\,(x/y)^{\max(\lambda,0)}\min(1/|\lambda|,\log x)$.
+\end{itemize}
+The updated draft in \texttt{docs/shared/notes/M02D5D/Defs-draft.lean} contains all of
+them.
+
+\paragraph{Main theorem \texttt{ghsDefs : GHSDefsStatement}.}
+The six conjuncts are proved as follows.
+
+\begin{enumerate}
+\item \emph{Complete multiplicativity and value $1$ at $1$.}
+      \texttt{ghsSmall\_one}, \texttt{ghsLarge\_one}, \texttt{ghsSmall\_mul},
+      \texttt{ghsLarge\_mul}: the smooth and rough predicates are stable under products
+      of positive integers and split over factors ($p\mid mn\Rightarrow p\mid m\lor p\mid n$),
+      then use $f(mn)=f(m)f(n)$.
+
+\item \emph{Convolution identity} $f(n)=\sum_{d\mid n}s(d)\ell(n/d)$ for $n\ge1$.
+      We define the $y$-smooth part
+      $d_0=\texttt{ghsSmoothPart } y\,n=\prod_{p\mid n,\;p\le y}p^{v_p(n)}$ and prove
+      $d_0\mid n$, $d_0\neq0$, $d_0$ is $y$-smooth and $n/d_0$ is $y$-rough
+      (\texttt{ySmooth\_ghsSmoothPart}, \texttt{yRough\_ghsSmoothPart\_div}),
+      together with the uniqueness statement
+      \texttt{eq\_ghsSmoothPart\_of\_smooth\_rough} (compare $v_p$ for every prime).
+      Then \texttt{Finset.sum\_eq\_single} over $d_0$ gives the identity
+      (\texttt{ghs\_convolution}).
+
+\item \emph{Values on prime powers.}
+      For $p$ prime and $k\ge1$,
+      $\Lambda_\ell(p^k)=\mathbf 1_{y<p}f(p)^k\log p$
+      (\texttt{lambdaEll\_prime\_pow}), using
+      $(p^k).\mathrm{primeFactors}=\{p\}$ and $v_p(p^k)=k$: the inner sum over
+      $1\le j\le k$ has the unique contributing term $j=k$ since $p^j<p^k$ for $j<k$.
+
+\item \emph{Support and norm bound} $\|\Lambda_\ell(n)\|\le\Lambda(n)$.
+      \texttt{exists\_prime\_pow\_of\_lambdaEll\_ne\_zero} shows that a nonzero value
+      forces $n=p^k$ with $p$ prime and $y<p$; then
+      \texttt{norm\_lambdaEll\_le\_vonMangoldt} uses
+      $\|f(p^k)\|\le1$ and von Mangoldt's identity
+      $\Lambda(p^k)=\log p$.
+      A consequence is \texttt{yRough\_of\_lambdaEll\_ne\_zero}.
+
+\item \emph{The $L$-series: summability and logarithmic derivative.}
+      \begin{itemize}
+      \item \texttt{LSeries\_term\_eq\_mul}: for $a(0)=0$,
+            \texttt{LSeries.term a s n} $=a(n)n^{-s}$; hence
+            \texttt{ghsL\_eq\_LSeries} and \texttt{ghsLarge\_hasSum}
+            (absolute convergence for $\operatorname{Re}s>1$ via
+            \texttt{LSeriesSummable\_of\_bounded\_of\_one\_lt\_re}).
+      \item \texttt{LSeriesSummable\_lambdaEll}: comparison with von Mangoldt
+            (\texttt{ArithmeticFunction.LSeriesSummable\_vonMangoldt}).
+      \item \texttt{ghsLarge\_lambdaEll\_convolution}: the arithmetic identity
+            \[
+              \sum_{d\mid n}\ell(d)\Lambda_\ell(n/d)=\ell(n)\log n \qquad (n\ge1),
+            \]
+            proved by reindexing the divisor sum over the set
+            $T=\{(p,k): p\mid n,\ y<p,\ 1\le k\le v_p(n)\}$ via
+            \texttt{Finset.sum\_bij} and the injectivity of $(p,k)\mapsto p^k$
+            (\texttt{prime\_pow\_inj}); in the $y$-rough case every summand equals
+            $f(n)\log p$ and $\log n=\sum_p v_p(n)\log p$
+            (\texttt{complex\_log\_natCast\_eq\_sum}); outside it both sides vanish.
+      \item \texttt{ghsL\_hasDerivAt}: Mathlib's \texttt{LSeries\_hasDerivAt} gives
+            $\frac{d}{ds}L(s)=-L_{\texttt{logMul}}(s)$; the convolution identity gives
+            $L_{\texttt{logMul}}=L_{\Lambda_\ell}$ as Dirichlet series, and
+            \texttt{LSeries\_convolution'} yields
+            $L_{\Lambda_\ell}=L\cdot L(\Lambda_\ell)$, i.e.
+            \[
+              \texttt{HasDerivAt } (\texttt{ghsL } y\,f)\,
+                \Bigl(\texttt{ghsL } y\,f\,s\cdot\sum'_n(-\Lambda_\ell(n))n^{-s}\Bigr)\,s .
+            \]
+      \end{itemize}
+
+\item \emph{The finite Euler product $S$.}
+      \begin{itemize}
+      \item \texttt{ghsSmall\_eq\_truncatedBy}: $\texttt{ghsSmall } y\,f$ coincides with the
+            Halász truncation \texttt{truncatedBy (halaszPrimes y) f} of
+            \texttt{...UnitReductionAux.HalaszAux.Definitions}, using
+            \texttt{multiplicative\_prod\_primeFactors} for the prime-power expansion of
+            $f(n)$.
+      \item \texttt{halaszLocalFactor\_eq\_inv}: for $p$ prime and $\operatorname{Re}s>0$,
+            the local factor of the Euler product equals $(1-f(p)p^{-s})^{-1}$; the
+            geometric series converges since $\|f(p)p^{-s}\|\le p^{-\operatorname{Re}s}<1$.
+      \item \texttt{ghsS\_eq\_eulerProduct} and
+            \texttt{summable\_dirichletTerm\_truncatedBy\_and\_eulerProduct} give both the
+            absolute summability of $\sum_n s(n)n^{-s}$ and
+            $\texttt{ghsS } y\,f\,s=\sum'_n s(n)n^{-s}$
+            (\texttt{ghsSmall\_dirichletSummable}), hence the required \texttt{HasSum}.
+      \item \texttt{ghsS\_ne\_zero}: every Euler factor is a nonzero inverse because
+            $\|f(p)p^{-s}\|<1$.
+      \end{itemize}
+\end{enumerate}
+
+\paragraph{Constraints.}
+No \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/
+\texttt{implemented\_by}/\texttt{unsafe}; no \texttt{import Targets}; the file only
+imports Mathlib, \texttt{ErdosDiscrepancy.Specs.Statements},
+\texttt{...LowFreqBound.Defs} and
+\texttt{...UnitReductionAux.HalaszAux.Definitions}.
+
+\end{document}

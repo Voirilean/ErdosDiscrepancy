@@ -1,0 +1,189 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage{hyperref}
+
+\title{Notes on card M01D: weak compactness of probability measures on $\mathrm{CMF}$\\
+(Prokhorov special case, after Tao Section 2)}
+\author{Erd\H{o}s discrepancy formalization project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Paper source}
+
+The material of this card is the compactness step in Section~2
+(``Fourier analytic reduction'', \verb|\label{fourier-sec}|) of
+Terence Tao, \emph{The Erd\H{o}s discrepancy problem},
+Discrete Analysis 2016:1, arXiv:1509.05363. In the paper Tao writes:
+\begin{quote}
+By vague compactness of probability measures on compact metrisable spaces
+such as $\mathcal{M}$ (Prokhorov's theorem), we can thus extract a
+subsequence $\nu_{X_j}$ of the $\nu_X$ with $X_j \to \infty$ such that the
+$\nu_{X_j}$ converge to a Radon probability measure $\nu$ on $\mathcal{M}$,
+that is to say
+\[
+  \int_{\mathcal{M}} F(g)\, d\nu_{X_j}(g) \to \int_{\mathcal{M}} F(g)\, d\nu(g)
+\]
+as $j \to \infty$ for all continuous functions $F\colon \mathcal{M} \to \mathbb{C}$.
+\end{quote}
+Applying this to the continuous functions
+$g \mapsto \left|\sum_{j=1}^n g(j)\right|^2$ yields the bound for all $n$
+in the limit measure.
+
+\section{Lean statement formalized}
+
+The implementation is in
+\texttt{src/ErdosDiscrepancy/Impl/FourierReduction/Compactness.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.FourierReduction}), and is verified
+by \texttt{src/Targets/M01D.lean} (\texttt{verify\_m01d\_compactness}).
+The target theorem is
+\begin{verbatim}
+theorem exists_limit_probabilityMeasure
+    (B : ℝ) (ν : ℕ → ProbabilityMeasure CMF) (X : ℕ → ℕ)
+    (hX : Tendsto X atTop atTop)
+    (h : ∀ k n : ℕ, 1 ≤ n → n ≤ X k →
+      (∫ g : CMF, cmfSumSq n g ∂(ν k : Measure CMF)) ≤ B) :
+    ∃ νlim : ProbabilityMeasure CMF,
+      ∀ n : ℕ, 1 ≤ n →
+        (∫ g : CMF, cmfSumSq n g ∂(νlim : Measure CMF)) ≤ B
+\end{verbatim}
+Here \texttt{CMF} is the compact metrizable space of completely
+multiplicative unit-circle functions constructed in \texttt{CMFSpace.lean}
+(card M01C), and \texttt{cmfSumSq n g = ‖∑_{j=1}^n g(j)‖^2} is the
+continuous function used in Tao's Section~2.
+
+\section{Proof outline in Lean}
+
+The proof follows the classical route through weak-* compactness of the
+dual unit ball (Banach--Alaoglu) and the Riesz--Markov--Kakutani
+representation theorem via contents. Neither Prokhorov's theorem nor the
+full Riesz--Markov--Kakutani representation theorem is available in
+Mathlib v4.16.0, so the needed special cases are developed in
+\texttt{Compactness.lean} for a general compact Hausdorff space $X$ with
+Borel $\sigma$-algebra.
+
+\subsection*{1. Cluster point of the integral functionals}
+
+Let $E = X \to^b \mathbb{R}$ be the Banach space of bounded continuous
+real-valued functions on a compact Hausdorff space $X$ (we apply this to
+$X = \mathrm{CMF}$). For a probability measure $\nu$ on $X$, its integral
+functional
+\[
+  \Phi_\nu(f)=\int_X f\,d\nu,\qquad f\in E,
+\]
+is an element of the normed dual $E^*$ of norm at most $1$
+(\texttt{probIntegralCLM}, using
+\texttt{BoundedContinuousFunction.norm\_integral\_le\_norm}).
+Banach--Alaoglu in Mathlib is
+\texttt{WeakDual.isCompact\_closedBall}; it provides compactness of the
+closed unit ball of the weak dual $E^*$ for the weak-* topology.
+For the sequence $\varphi_k=\Phi_{\nu_k}$, the map $k\mapsto\varphi_k$
+has a cluster point $\Lambda_w$ in this compact ball
+(\texttt{IsCompact.exists\_clusterPt}), since all $\varphi_k$ lie in it.
+We then set $\Lambda = \mathrm{toNormedDual}(\Lambda_w)\in E^*$.
+
+\subsection*{2. Positivity and unitality of the limit functional}
+
+For any $f\in E$, the evaluation $\psi\mapsto\psi(f)$ is continuous in
+the weak-* topology (\texttt{WeakDual.eval\_continuous}). Since
+$\varphi_k(1)=\int 1\,d\nu_k=1$ for every $k$ and
+$\varphi_k(f)=\int f\,d\nu_k\ge 0$ whenever $f\ge 0$ pointwise, the
+cluster point satisfies
+\[
+  \Lambda(1)=1,\qquad
+  \bigl(\forall x,\ 0\le f(x)\bigr)\ \Longrightarrow\ 0\le \Lambda(f).
+\]
+Formally this uses the helper \texttt{clusterPt\_mem\_of\_closed}:
+a cluster point of a filter belongs to every closed set that is eventually
+in the filter.
+
+\subsection*{3. The Riesz content and its measure}
+
+For a positive linear functional $\Lambda$ on $E$ we define on compact
+subsets $K\subseteq X$
+\[
+  c(K)=\inf\bigl\{\Lambda(f): f\in E,\ 0\le f,\ f\ge 1 \text{ on } K\bigr\}
+      \in \mathbb{R}_{\ge 0}.
+\]
+Using Urysohn's lemma in the form
+\texttt{exists\_continuous\_zero\_one\_of\_isClosed} (and the partition of
+unity lemma \texttt{exists\_continuous\_add\_one\_of\_isCompact\_nnreal}
+from Mathlib's Riesz construction file), we prove that $c$ is a
+\emph{Content}: monotone, finitely subadditive, and additive on disjoint
+compact sets. This is packaged as \texttt{contentOfFunContent}.
+
+We then prove that $c$ is a regular content:
+\[
+  c(K)=\inf\{c(K') : K\subseteq \operatorname{int} K'\}.
+\]
+For the nontrivial inequality, given $\varepsilon>0$ we choose $f$ with
+$\Lambda f < c(K)+\varepsilon/2$, then a small $\delta>0$ such that
+$\Lambda(f)/(1-\delta)\le c(K)+\varepsilon$, and use normal separation to
+find a compact $K'$ with $K\subseteq\operatorname{int}K'$ and
+$K'\subseteq\{x : f(x)>1-\delta\}$. The scaling $f/(1-\delta)$ is then a
+test function for $K'$.
+
+By Mathlib's \texttt{Content.measure} construction, the regular content
+induces a Borel measure
+$\mu = (\texttt{contentOfFunContent }\Lambda\,h_{\mathrm{pos}}).\mathrm{measure}$
+with
+\[
+  \mu(K)=c(K)\quad\text{for every compact }K,
+\]
+and $\mu(X)=c(X)=1$ because $\Lambda(1)=1$ (this is
+\texttt{contentOfFun\_measure\_univ}). Thus $\mu$ is a probability
+measure.
+
+\subsection*{4. The integral identity \texorpdfstring{$\int f\,d\mu=\Lambda f$}{int f dmu = Lambda f}}
+
+For $0\le f\le 1$ and $N\ge 1$, set
+\[
+  K_i=\{x : i/N\le f(x)\}\quad (i=1,\dots,N).
+\]
+The elementary counting bounds (proved as \texttt{sum\_ge\_floor},
+\texttt{sum\_ite\_K\_le}, \texttt{sum\_ite\_V\_le}) give
+\[
+  \frac1N\sum_{i=1}^N \mathbf 1_{K_i}(x)\le f(x)
+  \le \frac1N\sum_{i=1}^N \mathbf 1_{K_i}(x)+\frac1N .
+\]
+For each $i$ we choose by Urysohn a continuous $0\le g_i\le 1$ with
+$g_i=1$ on $K_i$ and $g_i=0$ outside the open set
+$V_i=\{x:(i-1)/N<f(x)\}$; these are constructed in
+\texttt{exists\_urysohn\_family}. Then
+\[
+  \frac1N\sum_i \mathbf 1_{K_i}\le \frac1N\sum_i g_i\le f+\frac1N .
+\]
+The key estimate for test functions vanishing outside an open set,
+\texttt{lambda\_le\_measure\_open}, gives
+$\Lambda(g_i)\le \mu(V_i)$: it is proved by writing
+$g_i$ as a limit of finite sums of indicators of compact level sets inside
+$V_i$. Since $V_i\subseteq K_{i-1}$ (with $K_0=X$), we get
+$\mu(V_i)\le c(K_{i-1})$, and telescoping the indices gives the two
+inequalities
+\[
+  \int f\,d\mu\le \Lambda f+\frac2N,\qquad
+  \Lambda f\le \int f\,d\mu+\frac2N .
+\]
+Letting $N\to\infty$ yields $\int f\,d\mu=\Lambda f$ for $0\le f\le1$,
+and the general case follows by scaling $f+\|f\|$ into $[0,1]$. This is
+\texttt{integral\_eq\_lambda}.
+
+\subsection*{5. Concluding the compactness argument}
+
+We apply the construction to $X=\mathrm{CMF}$ and to the cluster point
+$\Lambda$ obtained from $\nu_k$. For each $n\ge1$, let
+$F_n = \texttt{cmfSumSq }n$, viewed as a bounded continuous function. Since
+$X_k\to\infty$, eventually $n\le X_k$, hence
+\[
+  \varphi_k(F_n)=\int F_n\,d\nu_k\le B
+\]
+eventually by hypothesis. By the cluster point property,
+$\Lambda(F_n)\le B$. Finally
+\[
+  \int F_n\,d\mu = \Lambda(F_n)\le B
+\]
+for all $n\ge1$, giving the required limit probability measure.
+
+\end{document}

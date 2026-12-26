@@ -119,6 +119,82 @@ def ghsTail25 (y x T U : ℝ) (f : ℕ → ℂ) : ℂ :=
             ghsIntegrand25 y x f α β (((1 + 1 / Real.log x : ℝ) : ℂ) + (t : ℂ) * Complex.I) *
               Complex.I))
 
+/-! ### Statement propositions for the GHS §2 results -/
+
+/-- GHS Proposition 2.1 specialised to completely multiplicative 1-bounded `f` (`κ = 1`):
+the triple integral (2.1) equals `∑_{n ≤ x} f(n)` up to
+`C (x log y / log x + x log x / T)`. -/
+def GHSProp21Statement : Prop :=
+  ∃ C : ℝ, 0 < C ∧
+    ∀ (y x T : ℝ) (f : ℕ → ℂ),
+      10 ≤ y → y ^ 2 ≤ x → 1 ≤ T → T ≤ x ^ (9 / 10 : ℝ) →
+      IsCompletelyMultiplicative f →
+      (∀ n : ℕ, 1 ≤ n → ‖f n‖ ≤ 1) →
+      ‖ghsTripleIntegral y x T f - ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n‖ ≤
+        C * (x * Real.log y / Real.log x + x * Real.log x / T)
+
+/-- GHS Lemma 2.2, identity (2.3) = (2.4), with the full `L'/L` Dirichlet series
+(`ds` interpreted as the symmetric improper integral `lim_{U→∞} ∫_{-U}^{U}`). -/
+def GHSLemma22Statement : Prop :=
+  ∀ (y x c : ℝ) (f : ℕ → ℂ),
+    10 ≤ y → 2 < x → (⌊x⌋₊ : ℝ) ≠ x → 1 < c →
+    IsCompletelyMultiplicative f →
+    (∀ n : ℕ, 1 ≤ n → ‖f n‖ ≤ 1) →
+    Tendsto (fun U : ℝ => ghsInt23 y x c U f) atTop
+      (𝓝 (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n - ghsTermA y x f - ghsTermB y x f))
+
+/-- GHS Lemma 2.2, identity (2.3) = (2.4), with the finite sums `M_{y,x}` replacing the
+series `L'/L` (the form used in the assembly of Proposition 2.1). -/
+def GHSLemma22TruncStatement : Prop :=
+  ∀ (y x c : ℝ) (f : ℕ → ℂ),
+    10 ≤ y → 2 < x → (⌊x⌋₊ : ℝ) ≠ x → 1 < c →
+    IsCompletelyMultiplicative f →
+    (∀ n : ℕ, 1 ≤ n → ‖f n‖ ≤ 1) →
+    Tendsto (fun U : ℝ => ghsInt23Trunc y x c U f) atTop
+      (𝓝 (∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n - ghsTermA y x f - ghsTermB y x f))
+
+/-- GHS Lemma 2.3 (Shiu's Brun–Titchmarsh inequality) in the special case `q = 1`, `z = x`,
+`κ = 1` for completely multiplicative `g` with `0 ≤ g ≤ 1`. -/
+def GHSShiuStatement : Prop :=
+  ∃ C : ℝ, 0 < C ∧
+    ∀ (g : ℕ → ℝ) (x : ℝ),
+      IsCompletelyMultiplicative (fun n => (g n : ℂ)) →
+      (∀ n : ℕ, 1 ≤ n → 0 ≤ g n ∧ g n ≤ 1) →
+      2 ≤ x →
+      ∑ n ∈ Finset.Icc 1 ⌊x⌋₊, g n ≤
+        C * (x / Real.log x) *
+          Real.exp (∑ p ∈ (Finset.Icc 2 ⌊x⌋₊).filter Nat.Prime, g p / (p : ℝ))
+
+/-- GHS Lemma 2.4 (κ = 1): the two error terms `ghsTermA` and `ghsTermB` of (2.4) are
+bounded by `C x log y / log x`. -/
+def GHSLemma24Statement : Prop :=
+  ∃ C : ℝ, 0 < C ∧
+    ∀ (y x : ℝ) (f : ℕ → ℂ),
+      10 ≤ y → y ^ 2 ≤ x →
+      IsCompletelyMultiplicative f →
+      (∀ n : ℕ, 1 ≤ n → ‖f n‖ ≤ 1) →
+      ‖ghsTermA y x f‖ + ‖ghsTermB y x f‖ ≤ C * x * Real.log y / Real.log x
+
+/-- GHS Lemma 2.5: the `T ≤ |t| ≤ U` part of the (2.5) integral is bounded by
+`C x log x / T` uniformly in `U ≥ T`. -/
+def GHSLemma25Statement : Prop :=
+  ∃ C : ℝ, 0 < C ∧
+    ∀ (y x T U : ℝ) (f : ℕ → ℂ),
+      10 ≤ y → y ^ 2 ≤ x → 1 ≤ T → T ≤ x ^ (9 / 10 : ℝ) → T ≤ U →
+      IsCompletelyMultiplicative f →
+      (∀ n : ℕ, 1 ≤ n → ‖f n‖ ≤ 1) →
+      ‖ghsTail25 y x T U f‖ ≤ C * x * Real.log x / T
+
+/-- GHS equation (2.6): for `0 < |λ| ≤ 1`,
+`∑_{y < m < x/y} Λ(m) / m^{1-λ} ≪ (x/y)^{max(λ,0)} min(1/|λ|, log x)`. -/
+def GHSEq26Statement : Prop :=
+  ∃ C : ℝ, 0 < C ∧
+    ∀ (y x lam : ℝ),
+      10 ≤ y → y ^ 2 ≤ x → 0 < |lam| → |lam| ≤ 1 →
+      ∑ m ∈ (Finset.Icc 1 ⌊x⌋₊).filter (fun m : ℕ => y < (m : ℝ) ∧ (m : ℝ) < x / y),
+        ArithmeticFunction.vonMangoldt m / (m : ℝ) ^ (1 - lam) ≤
+        C * (x / y) ^ (max lam 0) * min (1 / |lam|) (Real.log x)
+
 /-- Elementary definitional contract of the GHS setup (`s`, `ℓ`, `Λ_ℓ`, `S`, `L`). -/
 def GHSDefsStatement : Prop :=
   (∀ (y : ℝ) (f : ℕ → ℂ), IsCompletelyMultiplicative f →
@@ -145,5 +221,6 @@ def GHSDefsStatement : Prop :=
       ∀ s : ℂ, 0 < s.re →
         ghsS y f s ≠ 0 ∧
         HasSum (fun n : ℕ => ghsSmall y f n * (n : ℂ) ^ (-s)) (ghsS y f s))
+
 
 end ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound

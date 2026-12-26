@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{M02D6C1: Weighted Erd\H{o}s--Tur\'an equidistribution for $|\cos|$ on a finite phase set}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Module and target}
+
+Module \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.ErdosTuran}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}),
+importing \texttt{Mathlib} and the mainline module
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.CosineSegment}.
+
+The locked target \texttt{src/Targets/M02D6C1.lean} is
+\begin{verbatim}
+theorem verify_m02d6c1 : WeightedCosineEquidistStatement :=
+  weighted_cosine_equidist
+\end{verbatim}
+
+\section*{Definitions (kept verbatim from the split skeleton)}
+
+For a finite set $S$ of indices, weights $w : \mathbb{N} \to \mathbb{R}$, phases
+$x : \mathbb{N} \to \mathbb{R}$, a height $H \in \mathbb{N}$ and $\delta \in \mathbb{R}$,
+\[
+  \texttt{PhaseExpSumSmall}\ S\ w\ x\ H\ \delta
+  \quad:\Longleftrightarrow\quad
+  \forall n \in \mathbb{Z},\ n \ne 0,\ |n| \le H \implies
+  \Bigl\|\sum_{p \in S} w_p\, e^{2\pi i n x_p}\Bigr\| \le \delta \sum_{p \in S} w_p ,
+\]
+where the exponential is written $\exp(2 (n:\mathbb{C})(x_p:\mathbb{C}) I)$.
+
+The weighted Erd\H{o}s--Tur\'an statement is
+\[
+  \texttt{WeightedCosineEquidistStatement}
+  \quad:\Longleftrightarrow\quad
+  \exists C > 0,\ \forall S, w, x, H, \delta, W,
+\]
+such that for $1 \le H$, $0 \le \delta$, $w_p \ge 0$ on $S$,
+$W = \sum_{p \in S} w_p > 0$ and \texttt{PhaseExpSumSmall} $S\ w\ x\ H\ \delta$,
+\[
+  \Bigl|\frac{1}{W}\sum_{p \in S} w_p\, |\cos x_p| - \frac{2}{\pi}\Bigr|
+  \le C\Bigl(\frac{1}{H} + \delta\Bigr).
+\]
+The theorem \texttt{weighted\_cosine\_equidist : WeightedCosineEquidistStatement}
+is proved with the explicit constant $C = 4$.
+
+\section*{Proof of \texttt{weighted\_cosine\_equidist}}
+
+\paragraph{Fourier expansion.}
+The already-completed mainline file \texttt{HighFreqAux/CosineSegment.lean} provides the
+absolutely convergent Fourier expansion
+\[
+  |\cos x| = \sum_{n \in \mathbb{Z}} \widehat{|\cos|}(n)\, e^{2\pi i n x},
+  \qquad
+  \widehat{|\cos|}(0) = \frac{2}{\pi},
+  \qquad
+  \|\widehat{|\cos|}(n)\| \le \frac{1}{n^2}\quad (n \ne 0),
+\]
+as \texttt{hasSum\_abs\_cos}, \texttt{fourierCoeff\_absCos\_zero},
+\texttt{norm\_fourierCoeff\_absCos\_le} and \texttt{summable\_fourierCoeff\_absCos}.
+Multiplying by $w_p$ and summing over $p \in S$ gives the convergent series
+\[
+  \sum_{n \in \mathbb{Z}} \widehat{|\cos|}(n)\, A_n
+  = \frac{1}{W}\sum_{p\in S} w_p |\cos x_p| \cdot W,
+  \qquad
+  A_n := \sum_{p \in S} w_p e^{2\pi i n x_p},
+\]
+where $A_0 = W$; here the inner summing is justified by \texttt{hasSum\_sum}.
+
+\paragraph{Splitting off the constant term.}
+Since $\widehat{|\cos|}(0) A_0 = \frac{2}{\pi} W$ and $|A_n| \le W$ for all $n$
+(triangle inequality, $|e^{2\pi i n x_p}| = 1$, $w_p \ge 0$), the hypothesis
+\texttt{PhaseExpSumSmall} bounds the terms with $0 < |n| \le H$ by
+$\delta W\, \|\widehat{|\cos|}(n)\|$. Subtracting the $n = 0$ term yields
+\[
+  \Bigl|\sum_{p \in S} w_p |\cos x_p| - \frac{2}{\pi} W\Bigr|
+  \le
+  \sum_{0 < |n| \le H} \|\widehat{|\cos|}(n)\|\, \delta W
+  + \sum_{|n| > H} \|\widehat{|\cos|}(n)\|\, W .
+\]
+
+\paragraph{The two numerical bounds.}
+\begin{itemize}
+  \item \emph{Finite part.}
+  The set $F = \{n \in \mathbb{Z} : |n| \le H\} = \mathrm{Icc}(-H,H)$ is finite and
+  symmetric, and
+  $\sum_{n \in F\setminus\{0\}} |\widehat{|\cos|}(n)|
+  \le \sum_{n \in F\setminus\{0\}} \frac{1}{n^2}
+  = 2 \sum_{m=1}^{H} \frac{1}{m^2} \le 4$.
+  (The elementary inequality $1/m^2 \le 1/m - 1/(m+1)$ for $m \ge 1$ gives
+  $\sum_{m=1}^{H} 1/m^2 \le 2 - 1/H \le 2$ by telescoping.)
+  \item \emph{Tail.} For $|n| > H \ge 1$ we have $|n| \ge 2$ and
+  \[
+    \sum_{|n| > H} \frac{1}{n^2}
+    \le 2\sum_{m = H+1}^{\infty} \frac{1}{m^2}
+    \le 2\sum_{m=H+1}^{\infty} \Bigl(\frac{1}{m-1} - \frac{1}{m}\Bigr)
+    = \frac{2}{H}.
+  \]
+  Formally this is the telescoping bound \texttt{tsum\_succ\_sq\_le} together with the
+  bijection $\mathbb{N} \to \{n \in \mathbb{Z} : n > H\}$, $k \mapsto H + k + 1$
+  (\texttt{tsum\_eq\_tsum\_of\_ne\_zero\_bij}), and the symmetry $n \mapsto -n$.
+\end{itemize}
+Consequently
+\[
+  \Bigl|\sum_{p \in S} w_p |\cos x_p| - \frac{2}{\pi} W\Bigr|
+  \le 4\delta W + \frac{2W}{H}.
+\]
+Dividing by $W > 0$ and using $2/H \le 4/H$ gives
+\[
+  \Bigl|\frac{1}{W}\sum_{p \in S} w_p |\cos x_p| - \frac{2}{\pi}\Bigr|
+  \le 4\Bigl(\frac{1}{H} + \delta\Bigr),
+\]
+which is the claim with $C = 4$.
+
+\section*{Alignment with the literature}
+
+The statement is the Erd\H{o}s--Tur\'an/Fourier-analytic step (1) in the proof of
+Matom\"aki--Radziwi\l\l--Tao, \emph{An averaged form of Chowla's conjecture},
+arXiv:1503.05121v3, Appendix~A, p.~23 (Lemma~A.4(ii)); the paper uses the Erd\H{o}s--Tur\'an
+equidistribution inequality for the function $x \mapsto |\cos x|$ to reduce the large-shift
+case to the exponential-sum bound. No number-theoretic input is used in this card; only
+the Fourier series of $|\cos|$ from \texttt{CosineSegment.lean} and elementary estimates
+for $\sum 1/n^2$.
+
+\paragraph{Formalization notes.}
+The proof consists of the private helper lemmas
+\texttt{mem\_Icc\_natAbs}, \texttt{sum\_Icc\_one\_div\_sq\_le},
+\texttt{sum\_erase\_Icc\_one\_div\_sq\_le}, \texttt{sum\_range\_telescope},
+\texttt{tsum\_succ\_sq\_le}, \texttt{tsum\_tail\_one\_div\_sq\_le}, followed by the
+main theorem \texttt{weighted\_cosine\_equidist}. No \texttt{sorry}, \texttt{axiom},
+\texttt{native\_decide} or \texttt{implemented\_by} occurs; the module does not import
+\texttt{Targets}.
+\end{document}

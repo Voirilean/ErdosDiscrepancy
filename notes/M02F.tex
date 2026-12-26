@@ -1,0 +1,34 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\begin{document}
+\section*{M02F: Proposition 2.6 and the discretised bound (2.17)}
+Source: T.~Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for two-point
+correlations}, arXiv:1509.05422v4, \S2, Proposition 2.6 and (2.17).
+Lean: \texttt{prop26}, \texttt{prop26\_discretized} in
+\texttt{LogAveragedElliott/PrimeAveraging.lean}.
+
+\paragraph{Setup.} Let $X=\mathbb E\,1_{n\equiv b\,(a)}g_1(n)g_2(n+h)$, so $|X|\ge c_0\varepsilon$, and
+let $Y_p(m)=\overline{g_1(p)g_2(p)}\,1_{m\equiv pb\,(ap)}\,g_1(m)g_2(m+ph)$. By complete
+multiplicativity $Y_p(pn)=1_{n\equiv b\,(a)}g_1(n)g_2(n+h)$.
+
+\paragraph{One prime and one shift.} $Y_p$ is supported on multiples of $p$. Applying Lemma 2.5
+first with modulus $a$ and residue $j$, then with modulus $p$ and residue $0$, gives
+\[ \mathbb E\,Y_p(an+j)=\frac ap\,1_{j\equiv pb\,(a)}\,X+o_{A\to\infty}(1). \]
+This replaces the recursion in $s\in\mathbb Z/a\mathbb Z$ of (2.15)--(2.16) in the paper; there is
+no $O(a/p)$ error term, and all main terms are positive multiples of $X$.
+
+\paragraph{Summation.} Let $N_p=\#\{j\in[1,H]: j+ph\in[1,H],\ j\equiv pb\ (a)\}$. Since
+$p|h|\le\varepsilon^2H|h|\le H/2$ and $H\ge 4a$, $N_p\ge H/(4a)$. Hence the main term has modulus
+at least $\frac H4|X|\sum_{p\in P_H}\frac1p$.
+
+\paragraph{Primes.} From $\psi(y)=y+O(y/\log^2y)$ (\texttt{halaszPNTError}), after removing the
+higher prime powers (at most $\sqrt y\log_2 y$ of them), $(y/2,y]$ contains at least $y/(4\log y)$
+primes; with $y=\varepsilon^2H$ this gives $\sum_{p\in P_H}1/p\ge 1/(4\log H)$. The error terms
+are made smaller than $c_0\varepsilon/32$ by taking $A$ large in terms of $H_+$. This yields (2.11)
+with $c=c_0/32$.
+
+\paragraph{Discretisation.} Rounding $g_i$ to $\varepsilon^2\mathbb Z[i]$ changes each product by at
+most $3\varepsilon^2$. For each $p$ at most $H/p+1$ shifts $j$ contribute, and Chebyshev bounds for
+$P_H$ give a total change $\le 18\log4\,\varepsilon^2H/\log H$. For $\varepsilon$ small this is at
+most half of (2.11), which gives (2.17).
+\end{document}

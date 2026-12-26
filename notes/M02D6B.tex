@@ -1,0 +1,38 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D6B: cosine lower bound via short prime segments (MRT (A.5))}
+Lean: \texttt{CosineSegmentStatement} and \texttt{cosine\_segment} in
+\texttt{Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/CosineSegment.lean}.
+
+\paragraph{Statement.} There are absolute $C,X_0$ such that for all $0<\varepsilon<1/4$, $X\ge X_0$ and real
+$\beta$ with $(\log X)^{1/16}/4\le|\beta|\le(\log X)^{20}/2$, writing $Y=\exp((\log X)^{2/3+\varepsilon})$,
+\[\sum_{Y<p\le X}\frac{1-|\cos(\beta\log p)|}{p}\ \ge\ \Bigl(1-\frac2\pi\Bigr)\log\frac{\log X}{(\log X)^{2/3+\varepsilon}}-C.\]
+Reference: Matom\"aki--Radziwi\l\l--Tao, arXiv:1503.05121v3, App.~A, p.~23, eq.~(A.5); the method cited there is
+Granville--Soundararajan, arXiv:math/9911246, Lemma 2.3.
+
+\paragraph{Deviation from the cited method.} Instead of cutting $(Y,X]$ into short multiplicative segments and
+using the prime number theorem, we expand $|\cos\theta|$ in its absolutely convergent Fourier series
+\[|\cos\theta|=\sum_{n\in\mathbb Z}c_n e^{2in\theta},\qquad c_n=\frac{2(-1)^n}{\pi(1-4n^2)},\quad c_0=\frac2\pi,\]
+so that with $S$ the primes in $(Y,X]$, $H=\sum_{p\in S}1/p$ and $Z(n)=\sum_{p\in S}p^{-1+2in\beta}$,
+\[\sum_{p\in S}\frac{|\cos(\beta\log p)|}{p}=\sum_n c_n Z(n),\qquad Z(0)=H.\]
+
+\paragraph{Prime sums with a twist.} For $\tau=-2n\beta$ with $2\le|\tau|$ and $\log(|\tau|+4)\le 24\log\log X$,
+$Z(n)$ is bounded by an absolute constant. Put $\sigma_X=1+1/\log X$, $\sigma_Y=1+1/\log Y$ and
+$g(s)=\sum_n\Lambda(n)n^{-s}/\log n$.
+\begin{itemize}
+\item The partial sums of $\Lambda(n)/(n^{1+i\tau}\log n)$ up to $X$ (resp.\ $Y$) differ from $g(\sigma_X+i\tau)$
+(resp.\ $g(\sigma_Y+i\tau)$) by $O(1)$, using $\sum_n\Lambda(n)n^{-\sigma}\le 1/(\sigma-1)+O(1)$.
+\item $g(\sigma_X+i\tau)-g(\sigma_Y+i\tau)=\int_{\sigma_X}^{\sigma_Y}-\zeta'/\zeta(\sigma+i\tau)\,d\sigma$. The interval has
+length at most $1/\log Y\le(\log X)^{-2/3}$, and the zero-free region gives
+$\zeta'/\zeta(\sigma+i\tau)\ll\log^2(|\tau|+4)$ (from the Selberg-sieve dependency), which is
+$\ll(\log X)^{1/2}$ here. So the difference is $O(1)$.
+\item Proper prime powers contribute at most $1$.
+\end{itemize}
+
+\paragraph{Conclusion.} Let $\theta=\log X$ and $K=\lceil\theta^2\rceil$. For $1\le|n|\le K$ one has
+$2\le|2n\beta|$ and $|c_n Z(n)|\ll|n|^{-2}$. For $|n|>K$ use $|Z(n)|\le H\le 2\theta$ and
+$|c_n|\le n^{-2}$, so the tail is $O(\sum|n|^{-3/2})$. Hence
+$\sum_{p\in S}|\cos(\beta\log p)|/p\le (2/\pi)H+O(1)$, and Mertens' theorem
+$H\ge\log(\theta/\log Y)-O(1)$ gives the claim.
+\end{document}

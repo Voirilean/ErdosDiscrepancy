@@ -17,6 +17,7 @@ import ErdosDiscrepancy.Impl.FourierReduction.MeasureOfHilbert
 import ErdosDiscrepancy.Impl.FourierReduction.OriginalOfHilbert
 import ErdosDiscrepancy.Impl.LogAveragedElliott.AffineInvariance
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.CMExt
+import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.ClassSum
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.EulerBound
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.Factorization
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.LogMass

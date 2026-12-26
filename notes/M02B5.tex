@@ -1,0 +1,36 @@
+\section*{M02B5: the change of variables $n = Dm + r$ (Proposition 2.2, step 5)}
+
+Source: T. Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for
+two-point correlations}, arXiv:1509.05422v4, proof of Proposition 2.2.
+Lean: \texttt{Impl/LogAveragedElliott/CMReduction/ClassSum.lean}.
+
+Here $g_1,g_2$ are unimodular on positive integers (the linear forms are already substituted)
+and $g = g_1 g_2$.
+
+\paragraph{Hypothesis} (\texttt{ClassBoundHyp}). For all $A_{\mathrm{pre}} \le \omega \le x$,
+$\bigl|\sum_{x/\omega < m \le x} g(m)/m\bigr| \le \varepsilon \log\omega$.
+
+\paragraph{Conclusion} (\texttt{ClassBoundConclusion}). For $r < D$,
+$A_{\mathrm{pre}} \le \omega \le x$ and $\log A_{\mathrm{pre}} \le \varepsilon\log\omega$,
+\[
+  \Bigl|\sum_{\substack{x/\omega < n \le x\\ n \equiv r\ (D),\ n \ge D}}
+     \frac{g(\lfloor n/D \rfloor)}{n}\Bigr| \le \frac{\varepsilon\log\omega}{D} + 8 .
+\]
+
+\paragraph{Proof} (\texttt{class\_bound}). Write $n = Dm + r$ with $m \ge 1$; let $I$ be the set
+of such $m$ and $J = (x/(D\omega), x/D] \cap \mathbb{N}$.
+
+If $x/D < A_{\mathrm{pre}}$, every $m \in I$ is at most $A_{\mathrm{pre}}$, so the sum is at most
+$D^{-1}\sum_{m \le A_{\mathrm{pre}}} 1/m \le D^{-1}(1 + \log A_{\mathrm{pre}})$.
+
+Otherwise apply the hypothesis at scale $(x/D, \min(\omega, x/D))$. If $x/D < \omega$ the window
+is $(1, x/D]$ and $J$ contains one more term, $m = 1$. Hence
+$|\sum_{J} g(m)/m| \le \varepsilon\log\omega + 1$. Next,
+\[
+  \sum_{I} \frac{g(m)}{Dm+r} = \frac1D\sum_J \frac{g(m)}{m}
+   + \sum_{I\cap J} g(m)\Bigl(\frac1{Dm+r}-\frac1{Dm}\Bigr)
+   + \sum_{I\setminus J}\frac{g(m)}{Dm+r} - \sum_{J\setminus I}\frac{g(m)}{Dm},
+\]
+where $|\frac1{Dm+r}-\frac1{Dm}| \le 1/(Dm^2)$ and $\sum 1/m^2 \le 2$, and each of
+$I\setminus J$, $J\setminus I$ has at most one element (the corresponding values of $Dm$ lie in a
+window of length $r < D$), with terms of size at most $1/D$. The total error is at most $5/D$.

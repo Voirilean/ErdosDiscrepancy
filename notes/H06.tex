@@ -1,0 +1,41 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\begin{document}
+\section*{H06: Granville--Soundararajan, Lemma 2.1}
+Source: A.~Granville and K.~Soundararajan, \emph{Decay of mean values of multiplicative
+functions}, \S2, inequality (2.1).
+Lean: \texttt{HalaszMeanLogStatement}, \texttt{halaszMeanLog} in
+\texttt{HalaszAux/MeanLogIdentity.lean}.
+
+\paragraph{Statement.} There is an absolute $C>0$ such that for every multiplicative $f$ with
+$|f|\le1$ and every $x\ge3$, with $S(y)=\sum_{n\le y}f(n)$,
+\[ |S(x)|\le\frac{x}{\log x}\int_2^x\frac{|S(y)|}{y^2}\,dy+\frac{Cx}{\log x}. \]
+
+\paragraph{Proof.} Put $N=\lfloor x\rfloor$, $g(m)=|S(m)|$ and $\delta_n=g(n)-g(n-1)$, so that
+$|\delta_n|\le1$.
+
+(1) From $\log x=\log n+\log(x/n)$ and $\sum_{n\le N}\log(x/n)\le x$,
+\[ g(N)\log x\le\Big|\sum_{n\le N}f(n)\log n\Big|+x. \]
+
+(2) Since $\log=\Lambda*1$,
+$\sum_{n\le N}f(n)\log n=\sum_{d\le N}\Lambda(d)\sum_{m\le N/d}f(dm)$.
+For $d=p$ prime, $f(pm)=f(p)f(m)$ unless $p\mid m$, hence
+$|\sum_{m\le N/p}f(pm)|\le g(N/p)+2N/p^2$. For other prime powers use the trivial bound $N/d$.
+Both error series converge ($\log n\le2\sqrt n$; a geometric series over the exponents), so
+\[ \Big|\sum_{n\le N}f(n)\log n\Big|\le\sum_{d\le N}\Lambda(d)\,g(N/d)+O(x). \]
+
+(3) Writing $g(M)=\sum_{n\le M}\delta_n$ and exchanging the two sums under the hyperbola,
+\[ \sum_{d\le N}\Lambda(d)\,g(N/d)=\sum_{n\le N}\delta_n\,\psi(x/n). \]
+
+(4) The prime number theorem with error term (\texttt{halaszPNTError}), together with a trivial
+bound for $y<3$, gives $|\psi(y)-y|\ll y/\log^2(2y)$ for $y\ge1$. Hence the right-hand side is
+\[ x\sum_{n\le N}\frac{\delta_n}{n}+O\Big(x\sum_{n\le N}\frac{1}{n\log^2(2x/n)}\Big). \]
+
+(5) With $h(n)=1/\log(2x/n)$ one has $1/(n\log^2(2x/n))\le2(h(n)-h(n-1))$ for $2\le n\le N$,
+so the last sum is bounded.
+
+(6) Abel summation gives
+$\sum_{n\le N}\delta_n/n=g(N)/N+\sum_{n<N}g(n)\big(\tfrac1n-\tfrac1{n+1}\big)
+=g(N)/N+\int_1^N g(\lfloor y\rfloor)\,y^{-2}dy$.
+Here $g(N)/N\le1$ and $\int_1^2\le1$. Combining (1)--(6) and dividing by $\log x$ gives the lemma.
+\end{document}

@@ -1,0 +1,105 @@
+\section*{H08: Granville--Soundararajan, Proposition 1}
+
+Source: A. Granville and K. Soundararajan, \emph{Decay of mean-values of
+multiplicative functions}, arXiv:math/9911246, \S 3b (proof of Proposition 1,
+equations (3.7)--(3.10)) and Lemma 2.1 (2.1).
+
+\subsection*{Formal statement}
+File \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/HalaszAux/KeyProposition.lean},
+namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux}.
+The public statement is \texttt{HalaszKeyPropositionStatement}, and the theorem
+\texttt{halaszKeyProposition} proves it:
+\begin{verbatim}
+def HalaszKeyPropositionStatement : Prop :=
+  ∃ C : ℝ, 0 < C ∧ ∀ f : ℕ → ℝ, IsMultiplicativeReal f →
+    (∀ n : ℕ, 1 ≤ n → 0 ≤ f n ∧ f n ≤ 1) →
+    ∀ x T : ℝ, 3 ≤ x → 1 ≤ T →
+      (1 / x) * |∑ n ∈ Finset.Icc 1 ⌊x⌋₊, f n| ≤
+        (2 / Real.log x) * (∫ α in (0 : ℝ)..1,
+            ((1 - x ^ (-(2 * α))) / (2 * α))
+              * ‖halaszEulerProduct (fun n => (f n : ℂ)) x ((1 + α : ℝ) : ℂ)‖)
+          + C * (1 / T + Real.log (Real.log x) / Real.log x)
+\end{verbatim}
+
+\subsection*{Proof outline}
+Write $S(y)=\sum_{n\le y}f(n)$, $T(y)=\sum_{n\le y}f(n)\log n$,
+$P(\alpha)=(1-x^{-2\alpha})/(2\alpha)$ and
+$m(\alpha)=\min(\log x,1/\alpha)$.
+
+\begin{enumerate}
+\item \emph{Pointwise (3.7).} For $y\ge 2$, using
+  $2\log y\int_0^1y^{-2\alpha}\,d\alpha=1-y^{-2}$ and
+  $\sum_{n\le\lfloor y\rfloor}\log(y/n)\le y$ we prove
+  \[
+    \frac{S(y)}{y^2}\le \int_0^1 \frac{2T(y)}{y^{2+2\alpha}}\,d\alpha
+      +\frac1{y^3}+\frac1{y\log y}.
+  \]
+  Integrating in $y$ and applying Fubini
+  (\texttt{step\_37\_bound}) yields
+  \[
+    \int_2^x\frac{S(y)}{y^2}\,dy \le
+      \int_0^1\int_2^x\frac{2T(y)}{y^{2+2\alpha}}\,dy\,d\alpha
+      +O(\log\log x).
+  \]
+\item \emph{Cauchy--Schwarz and Plancherel.} For fixed $\alpha\in(0,1]$,
+  Cauchy--Schwarz in $y\in[2,x]$ gives
+  \[
+    \int_2^x \frac{2T(y)}{y^{2+2\alpha}}\,dy
+      \le 2\sqrt{P(\alpha)}\sqrt{B_\alpha},\qquad
+    B_\alpha=\int_2^x \frac{T(y)^2}{y^{3+2\alpha}}\,dy .
+  \]
+  The truncation $f\tilde{\ }$ and the changes of variable $y=e^t$ and
+  Plancherel give
+  $B_\alpha\le \frac1{2\pi}\int_{\mathbb R}
+     |F'(1+\alpha+iy)/(1+\alpha+iy)|^2\,dy$.
+  In the formalization this is proved via the finite Plancherel identity
+  \texttt{plancherel\_finite} together with a monotone/dominated convergence
+  argument in the file (lemma \texttt{plancherel\_step\_identity} and its
+  application \texttt{step\_plancherel\_apply}).
+\item \emph{Lemma 3.2 and the mean-value inequality.} The sharp $L^2$
+  estimate for the logarithmic derivative of the Euler product
+  (\texttt{l2\_sharp}) is obtained from the same ingredients as the proof of
+  H07 (\texttt{DerivativeMeanSquare}: \texttt{Q\_bound}, \texttt{mv\_tsum},
+  \texttt{plancherel\_le}, \texttt{Ha\_sum\_le}, \texttt{W\_bound}).  We keep
+  the two mean-square bounds (for $G$ of the completely multiplicative model
+  and for the series with coefficients $g(n)\Lambda(n)$) separate and combine
+  them by the triangle inequality in $L^2$; this yields the T-independent
+  bound
+  \[
+    \sqrt{P(\alpha)}\sqrt{\int_{\mathbb R}
+      \left|\frac{F'(1+\alpha+iy)}{1+\alpha+iy}\right|^2dy}
+    \le \|F(1+\alpha)\|\sqrt{2\pi}\,P(\alpha)+C m(\alpha).
+  \]
+  Combining this with Cauchy--Schwarz (\texttt{cs\_and\_B\_bound}) gives
+  \[
+    \int_2^x\frac{2T(y)}{y^{2+2\alpha}}\,dy
+      \le 2P(\alpha)\|F(1+\alpha)\|+C\,m(\alpha).
+  \]
+  Integrating in $\alpha$ and using $\int_0^1m(\alpha)\,d\alpha\le1+\log\log x$
+  gives the integral bound in \texttt{step\_integral\_bound}.
+\item \emph{Apply Lemma 2.1 (H06).}  Applying \texttt{halaszMeanLog} to the
+  complexification of $f$, dividing by $x$, and using the previous bound yields
+  \[
+    \frac1x|S(x)| \le \frac{2}{\log x}\int_0^1 P(\alpha)\|F(1+\alpha)\|\,d\alpha
+      +C\left(\frac1T+\frac{\log\log x}{\log x}\right).
+  \]
+  Note that $C$ is chosen before $f,x,T$.
+\end{enumerate}
+
+\subsection*{Auxiliary formal declarations}
+\begin{itemize}
+\item \texttt{P}, \texttt{m}, \texttt{P\_nonneg}, \texttt{P\_le\_log},
+  \texttt{P\_le\_inv}, \texttt{P\_le\_m};
+\item \texttt{integral\_two\_mul\_rpow}, \texttt{integral\_inv\_mul\_log},
+  \texttt{integral\_inv\_cube}, \texttt{integral\_m\_bound};
+\item \texttt{sum\_log\_floor\_le}, \texttt{step\_pointwise},
+  \texttt{step\_37\_bound};
+\item \texttt{l2\_sharp}, \texttt{finite\_step\_data},
+  \texttt{plancherel\_step\_identity}, \texttt{step\_plancherel\_apply};
+\item \texttt{cs\_and\_B\_bound}, \texttt{step\_integral\_bound};
+\item \texttt{halaszKeyProposition} (main theorem).
+\end{itemize}
+
+The proof uses only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}; no \texttt{sorry}, \texttt{axiom}, or \texttt{Targets}
+imports are present.

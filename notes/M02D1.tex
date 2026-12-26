@@ -1,0 +1,104 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb}
+\title{M02D1: MRT/MR shared definitions and elementary lemmas}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{References and scope}
+
+This note documents \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/Defs.lean},
+card \texttt{M02D1}.  The definitions follow
+\begin{itemize}
+\item K.~Matom\"aki, M.~Radziwi\l{}l{}l, T.~Tao, \emph{An averaged form of Chowla's conjecture},
+  arXiv:1503.05121v3, Definition~2.1 and Appendix~A, equations (A.1)--(A.2), pp.~8 and~21;
+\item K.~Matom\"aki, M.~Radziwi\l{}l, \emph{Multiplicative functions in short intervals},
+  arXiv:1501.04585v4, \S2, pp.~6--7.
+\end{itemize}
+The module lives in the namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs}.
+
+\section*{Definitions}
+
+For real parameters $P_1,Q_1,X_0$ the interval endpoints of MRT Definition~2.1 are encoded by
+\begin{align*}
+  \texttt{mrtP } P_1 Q_1\; j &:=
+  \begin{cases}
+    P_1, & j\le 1,\\
+    \exp\!\bigl(j^{4j}(\log Q_1)^{j-1}\log P_1\bigr), & j\ge 2,
+  \end{cases}\\
+  \texttt{mrtQ } P_1 Q_1\; j &:=
+  \begin{cases}
+    Q_1, & j\le 1,\\
+    \exp\!\bigl(j^{4j+2}(\log Q_1)^j\bigr), & j\ge 2.
+  \end{cases}
+\end{align*}
+The index cutoff \texttt{mrtJ} $P_1 Q_1 X_0$ is the largest $j\ge 1$ with
+$\texttt{mrtQ }P_1Q_1\,j\le \exp(\sqrt{\log X_0})$, implemented by
+\texttt{Nat.findGreatest} with the harmless search bound
+$\lceil \exp(\sqrt{\log X_0})\rceil+1$.
+
+\texttt{HasTypicalFactors} $P\,Q\,J\,n$ states that for every $1\le j\le J$ there is a prime
+$p\mid n$ with $P_j\le p\le Q_j$; this is the set $\mathcal S_{P_1,Q_1,X_0,X}$ of MRT
+Definition~2.1.  \texttt{countPrimesIn} $P\,Q\,n$ counts the distinct prime divisors of $n$
+in the real interval $[P,Q]$, i.e.\ the factor
+$\#\{P\le q\le Q:q\mid n\}$ appearing in Ramar\'e's identity.
+
+The untwisted pretentious distance is
+\[
+  \texttt{primeDist } f\,t\,X
+   = \sum_{\substack{p\le X\\ p\ \mathrm{prime}}}
+      \frac{1-\Re\bigl(f(p)p^{-it}\bigr)}{p}.
+\]
+The Dirichlet polynomials are
+\[
+  \texttt{dirPoly } f\,s\,X=\sum_{X\le n\le 2X}\frac{f(n)}{n^s},\qquad
+  \texttt{dirPolyTypical } P\,Q\,J\,f\,s\,X
+   =\sum_{\substack{X\le n\le 2X\\ \texttt{HasTypicalFactors }P\,Q\,J\,n}}
+      \frac{f(n)}{n^s}.
+\]
+Finally, \texttt{ValidIntervals} $\eta\,X_0\,P\,Q\,J$ is the structure collecting
+$\eta\in(0,1/6)$, $P_1>10$, $P_j<Q_j<P_{j+1}$ for $j\ge1$, $J\ge1$, the endpoint bound
+$Q_J\le\exp(\sqrt{\log X_0})$, maximality of $J$, and MRT Appendix~A:
+\begin{align}
+  \frac{\log\log Q_j}{\log P_{j-1}-1}&\le \frac{\eta}{4j^2}\qquad (j\ge2), \tag{A.1}\\
+  \frac{\eta}{j^2}\log P_j &\ge 8\log Q_{j-1}+16\log j\qquad (j\ge2). \tag{A.2}
+\end{align}
+
+\section*{Proved lemmas}
+
+\begin{enumerate}
+\item \texttt{mrt\_intervals\_valid}.  For $0<\eta<1/6$ one may take
+  $P_0=\exp(\exp 100)$.  If $P_1\ge P_0$, $(\log Q_1)^{40/\eta}\le P_1$, $P_1<Q_1$ and
+  $Q_1\le\exp(\sqrt{\log X_0})$, then
+  $\texttt{ValidIntervals }\eta\,X_0\,(\texttt{mrtP }P_1Q_1)\,(\texttt{mrtQ }P_1Q_1)\,
+   (\texttt{mrtJ }P_1Q_1X_0)$.
+  The proof sets $L=\log Q_1$, $A=\log P_1$; from
+  $(\log Q_1)^{40/\eta}\le P_1$ it obtains $40\log L\le \eta A$.  Since
+  $P_1\ge\exp(\exp 100)$ gives $\log L\ge100$, the estimates
+  $(j-1)^{4(j-1)}\ge j^4$ for $j\ge3$ (proved separately) and
+  $\log j\le j$, $\log 2\le1$ reduce (A.1) and (A.2) to elementary inequalities;
+  the case $j=2$ is checked directly using the two explicit logs
+  $\log\log Q_2=\log(2^{10}L^2)=10\log2+2\log L$ and $\log P_2=2^8LA$.
+  The interval monotonicity fields follow from $A<L$ and $j^{4j+2}<(j+1)^{4j+4}A$,
+  and $Q_j>j$ for $j\ge2$ yields the maximality of \texttt{mrtJ}.
+\item \texttt{hasTypicalFactors\_mul\_of\_lt}.  If $1\le d$, $d<P_1$ and
+  $P_1\le P_j$ for $1\le j\le J$, then
+  $\texttt{HasTypicalFactors }P\,Q\,J\,(dm)\leftrightarrow
+   \texttt{HasTypicalFactors }P\,Q\,J\,m$.
+  Indeed a prime $p\ge P_j\ge P_1$ cannot divide $d\ge1$ unless $p\le d<P_1$;
+  Euclid's lemma then forces $p\mid m$ whenever $p\mid dm$.
+\item \texttt{pretentiousDist\_eq\_primeDist\_mul} and
+  \texttt{pretentiousDist\_inv\_eq\_primeDist\_mul}.  The first identity is definitional.
+  For the second, for every $a\in\mathbb Z/q\mathbb Z$ one has
+  $\overline{\chi^{-1}(a)}=\chi(a)$; on units this follows from
+  $\|\chi(a)\|=1$ and $z^{-1}=\bar z$ for complex numbers of modulus one, and on
+  non-units both sides vanish.
+\item \texttt{isCompletelyMultiplicative\_mul\_dirichletChar} and
+  \texttt{norm\_mul\_dirichletChar\_le\_one}.  The product of a completely
+  multiplicative function with the Dirichlet character $\chi$ is completely
+  multiplicative because $\chi$ is multiplicative, and its pointwise norm is at
+  most one since $\|\chi(a)\|\le1$ (from \texttt{dirichletChar\_norm\_le\_one}).
+\end{enumerate}
+
+\end{document}

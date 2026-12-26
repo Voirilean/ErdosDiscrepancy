@@ -1,0 +1,23 @@
+\section*{M01: the Fourier-analytic reduction (Section 2 of arXiv:1509.05363)}
+
+This milestone collects results already proved and accepted on the sub-cards
+M01A--M01H; no new proof is added here.  The target file
+\texttt{src/Targets/M01.lean} states three theorems, each an application of a
+declaration exported by
+\texttt{ErdosDiscrepancy.Impl.FourierReduction.Main}.
+
+\begin{itemize}
+\item \texttt{hilbert\_of\_measure} (Theorem 1.8 implies Theorem 1.1): card M01G
+  (\texttt{HilbertOfMeasure.lean}), using the space of completely multiplicative
+  functions (M01C), the weak compactness extraction (M01D), complexification
+  (M01E) and the finite Fourier reduction (M01F).
+\item \texttt{measure\_of\_hilbert} (Theorem 1.1 implies Theorem 1.8): card M01A
+  (\texttt{MeasureOfHilbert.lean}), with $H = L^2(\Omega,\mu)$.
+\item \texttt{original\_of\_hilbert} (Theorem 1.1 implies Corollary 1.2): card M01B
+  (\texttt{OriginalOfHilbert.lean}), the case $H=\mathbb R$.
+\end{itemize}
+
+The three parts are conditional implications between the statements of
+\texttt{Specs.Statements}; this card does not prove the discrepancy theorem
+itself.  \texttt{\#print axioms} on the three declarations reports only
+\texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}.

@@ -1,0 +1,57 @@
+\section*{M02G: entropy decrement and weak uniform distribution}
+
+Reference: T.~Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for
+two-point correlations}, arXiv:1509.05422, \S3, Lemmas 3.2 and 3.3, equations (3.1)--(3.15).
+The Lean statements are \texttt{EntropyDecrementStatement} and \texttt{WeakUniformStatement} in
+\texttt{Specs/LogAveragedElliott.lean}; the proofs are in
+\texttt{Impl/LogAveragedElliott/EntropyDecrement.lean}.
+
+\subsection*{Shannon inequalities}
+All entropies are taken with respect to the logarithmic weights $w(n)=1/n$ on
+$(x/\omega,x]$, and $H(f)=\mathbb E[-\log p_f(f(n))]$. The only analytic input is Gibbs'
+inequality: if $q(n)>0$ and $\mathbb E[q(n)/p_f(f(n))]\le 1$, then
+$H(f)\le\mathbb E[-\log q(n)]$. It gives (3.7), the bound $H(f)\le\log|T|$; applied to
+$q=p_{f,y}p_{g,y}/p_y$ it gives strong subadditivity
+$H(f,g,y)+H(y)\le H(f,y)+H(g,y)$, which is (3.6). Monotonicity $H(g)\le H(f)$ when $g$ is a
+function of $f$ is immediate from $p_f(f(n))\le p_g(g(n))$.
+
+\subsection*{Translation invariance}
+For $0\le f\le 1$ one has
+$\bigl|\sum_{L<n\le R}\frac{f(n+1)-f(n)}{n}\bigr|\le 1$ by Abel summation. Hence each atom
+probability of $F(\cdot+m)$ differs from that of $F$ by at most $m/W$, where
+$W=\sum 1/n\ge\log\omega-\log 2$. Uniform continuity of $p\mapsto -p\log p$ on $[0,1]$ then
+gives $H(F(\cdot+m))\le H(F)+o(1)$ for alphabets of bounded size. This is the only place where
+$A$ is taken large.
+
+\subsection*{Lemma 3.2}
+Let $H$ be a multiple of $a$. The variable $X_{kH}(n)$ is a function of the blocks
+$X_H(n+iH/a)$, $0\le i<k$. Iterated strong subadditivity, conditioning on $Y_H$, and the
+translation invariance of $(X_H,Y_H)$ (since $Y_H(n+m)=Y_H(n)+m$) give
+\[
+ H(X_{kH})\le H(Y_H)+k\bigl(H(X_H)-I(X_H,Y_H)+\delta/4\bigr).
+\]
+Since $P_H$ divides the primorial of $\lfloor\varepsilon^2H\rfloor$, we have
+$H(Y_H)\le\varepsilon^2H\log 4$. Suppose $I(X_H,Y_H)>\delta H/\log H$ and take
+$k=\lceil K\log H\rceil$ with $K=4\varepsilon^2\log 4/\delta$. Then
+\[
+ \frac{H(X_{kH})}{kH}\le\frac{H(X_H)}{H}-\frac{\delta}{2\log H}.
+\]
+Iterate with $H_0=aN_0$ and $H_{j+1}=\lceil K\log H_j\rceil H_j$, and put
+$L_j=\log H_j$. Then $L_{j+1}-L_j\le 2\log L_j$ and $L_{j+1}\ge L_j+\log 2$. Hence
+$\log\log L_{j+1}-\log\log L_j\le 2/L_j$, and $\log\log L_J\to\infty$ forces
+$\sum_j 1/L_j=\infty$. So the decrements exceed the initial entropy rate
+$H(X_{H_0})/H_0\le 2\log|V_\varepsilon|$, which contradicts $H\ge 0$. The number of steps $J$
+depends only on $a,\varepsilon,\delta,H_-$; we take $H_+\ge H_J$. In the paper the step is
+$\lfloor C_0\log H\log\log\log H\rfloor$, which yields a slightly stronger bound that is not
+needed for the $o(\cdot)$ form (3.13).
+
+\subsection*{Lemma 3.3}
+If $xval$ is not attained, the conditional probability is $0$. Otherwise translation
+invariance shows that $p_{Y_H}(r)\le 2/P_H$ once $W\ge P_H^2$, so
+$H(Y_H)\ge\log P_H-\log 2$. Apply Gibbs' inequality to the conditional distribution with
+$q=1/(2|E|)$ on $E$ and $q=1/(2P_H)$ off $E$:
+\[
+ H(Y_H\mid X_H=x)\le\log 2+\log P_H-p\,(\log P_H-\log|E|),\qquad p=\mathbb P(Y_H\in E\mid X_H=x).
+\]
+With $\log P_H-\log|E|\ge D=\varepsilon^7H/\log H$, $\delta_0=\delta\varepsilon^7/2$, and
+$H\ge(4c/\delta)^2$ where $c=2\log 2/\varepsilon^7$, this gives $p\le\delta$.

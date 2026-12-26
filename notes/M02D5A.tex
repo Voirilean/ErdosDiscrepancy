@@ -1,0 +1,150 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+
+\title{M02D5A: $g_I$ definitions, inclusion--exclusion, and MRT Lemma A.8}
+\author{Voirilean card M02D5A}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+
+\begin{itemize}
+\item K.~Matom\"aki, M.~Radziwi\l{}l{}l, T.~Tao, \emph{An averaged form of Chowla's
+  conjecture}, arXiv:1503.05121v3, Appendix A, pp.~24--27 (Lemmas A.6--A.8 and
+  equations (A.7)--(A.8)).
+\item K.~Matom\"aki, M.~Radziwi\l{}l{}l, \emph{Multiplicative functions in short
+  intervals}, arXiv:1501.04585v4, Lemma 5, p.~15.
+\end{itemize}
+
+\section*{Formalized declarations}
+
+The file
+\verb|src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/LowFreqBound/Defs.lean|
+defines the namespace
+\verb|ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound|
+and contains:
+
+\begin{itemize}
+\item \verb|gSubset (P Q : ℕ → ℝ) (I : Finset ℕ) (n : ℕ) : ℂ|: for $n\neq 0$,
+  $g_I(n)=1$ if $n$ has no prime divisor in $\bigcup_{j\in I}[P_j,Q_j]$, and
+  $g_I(n)=0$ otherwise; $g_I(0)=0$. This is the completely multiplicative factor
+  $g_{\mathcal J}$ of Matom\"aki--Radziwi\l{}l{}l Lemma~5.
+\item \verb|subsetDirPoly P Q I f s X|
+  $=\sum_{X\le n\le 2X} g_I(n)\,f(n)\,n^{-s}$ (over
+  \verb|Finset.Icc ⌊X⌋₊ ⌊2X⌋₊|).
+\item \verb|subsetSummatory P Q I f t X|
+  $=\sum_{1\le n\le X} g_I(n)\,f(n)\,n^{-it}$.
+\item \verb|LowFreqBoundStatement|: the paper statement (A.7) of MRT, i.e.\ the
+  existence of an absolute constant $C>0$ such that for admissible intervals,
+  completely multiplicative $1$-bounded $f$, $t_1\in[-X,X]$ with
+  $M(f;X)<\frac18\log\log X$, and $M\in[0,\inf_{\abs{u}\le X}M(f;u)]$, one has
+  for every $t$ with $\abs{t}\le X/2$ and $\abs{t-t_1}\le(\log X)^{1/16}$,
+  \[
+    \norm{\sum_{X\le n\le 2X,\ n\in S} \frac{f(n)}{n^{1+it}}}
+      \le C\left(\frac{e^{-M/2}}{1+\abs{t-t_1}}+(\log X)^{-1/16}\right),
+  \]
+  in which the Dirichlet polynomial is \verb|dirPolyTypical P Q J f (1 + t*I) X|
+  and $S$ is described by \verb|HasTypicalFactors|.
+\item \verb|LowFreqDefsStatement|: the conjunction of the three elementary
+  facts proved on this card (see below).
+\item \verb|lowFreqDefs : LowFreqDefsStatement|: the proof.
+\end{itemize}
+
+\section*{Complete multiplicativity of $g_I$}
+
+For $n\neq0$ we have
+\[
+  g_I(n)=1 \iff
+  \forall j\in I,\ \forall p\ \text{prime},\ p\mid n \implies
+    \neg\,(P_j\le p\le Q_j),
+\]
+and $g_I(n)=0$ otherwise. Clearly $g_I(1)=1$ (no prime divides $1$). Let
+$m,n\ge1$. If both $g_I(m)$ and $g_I(n)$ equal $1$, then any prime divisor of
+$mn$ divides $m$ or $n$ (Euclid's lemma for primes), so $g_I(mn)=1$. If, say,
+$g_I(m)=0$, then some $j\in I$ and prime $p\mid m$ satisfy
+$P_j\le p\le Q_j$; since $p\mid mn$ we get $g_I(mn)=0$, and the other case is
+analogous. Hence $g_I(mn)=g_I(m)g_I(n)$, i.e.\
+\verb|IsCompletelyMultiplicative (gSubset P Q I)|.
+
+\section*{Inclusion--exclusion identity}
+
+Let $n\neq0$. For $\{j\}\subseteq\{1,\dots,J\}$, the factor
+$1-g_{\{j\}}(n)$ is $1$ exactly when $n$ has a prime divisor in $[P_j,Q_j]$,
+and $0$ otherwise (and this uses $n\neq0$; indeed $g_{\{j\}}(0)=0$). Therefore
+\[
+  \prod_{j=1}^J \bigl(1-g_{\{j\}}(n)\bigr)
+  = \mathbf 1_{\{\text{\(\forall j\le J\), \(n\) has a prime divisor in \([P_j,Q_j]\)}\}}
+  = \mathbf 1_{S}(n).
+\]
+Expanding the product with the finite Bernoulli identity
+\[
+  \prod_{j\in\{1,\dots,J\}}(1-a_j)
+  = \sum_{I\subseteq\{1,\dots,J\}}(-1)^{\# I}\prod_{j\in I} a_j
+\]
+(implemented by \verb|Finset.prod_sub|), and using
+$\prod_{j\in I}g_{\{j\}}(n)=g_I(n)$ for $n\neq0$ (proved by checking the two
+possible values of $g_I(n)$), we obtain for every finite set $S$ of positive
+integers and every weight $a(n)$:
+\[
+  \sum_{n\in S}\mathbf 1_{S_0}(n)a(n)
+  = \sum_{I\subseteq\{1,\dots,J\}}(-1)^{\# I}
+      \sum_{n\in S} g_I(n)a(n),
+\]
+where $S_0$ is the set defined by \verb|HasTypicalFactors|. Taking
+$S=\{n:\lfloor X\rfloor\le n\le \lfloor2X\rfloor\}$ and
+$a(n)=f(n)n^{-s}$ gives the Dirichlet-polynomial identity
+\[
+  \mathrm{dirPolyTypical}\,P\,Q\,J\,f\,s\,X
+  = \sum_{I\subseteq\{1,\dots,J\}}(-1)^{\# I}
+      \mathrm{subsetDirPoly}\,P\,Q\,I\,f\,s\,X.
+\]
+Because the summand at $n=0$ vanishes both in $\mathrm{dirPolyTypical}$ and
+$\mathrm{subsetDirPoly}$ when $s\ne0$ ($0^s=0$ in $\C$), the identity is stated
+under the minimal hypothesis $1\le X$ or $s\ne0$; all analytic applications have
+$s=1+it\ne0$ and $X$ large. An analogous identity for the summatory function
+\verb|subsetSummatory| is provided as \verb|sum_typical_summatory_eq|.
+
+\section*{MRT Lemma A.8}
+
+We prove, for all $\alpha,\theta\in\mathbb R$,
+\[
+  e^{\alpha}+e^{-\alpha}-2\cos\theta
+  \le e^{\sqrt{\alpha^2+\theta^2}}.
+\]
+Set $a=\abs{\alpha}$. Since $1-\theta^2/2\le\cos\theta$ (Mathlib's
+\verb|Real.one_sub_sq_div_two_le_cos|), it suffices to establish
+\[
+  e^{\alpha}+e^{-\alpha}-2+\theta^2
+  \le e^{\sqrt{\alpha^2+\theta^2}}.
+\]
+First, $e^{\alpha}+e^{-\alpha}-2\le e^{a}$ (if $\alpha\ge0$ this is
+$e^{-\alpha}\le2$; if $\alpha\le0$ it is $e^\alpha\le2$). Second, we claim
+\[
+  e^{a}+\theta^2 \le e^{\sqrt{a^2+\theta^2}}.
+\]
+For $\theta=0$ this is equality. For $\theta\ne0$, apply the mean value theorem
+to $F(s)=e^{\sqrt{a^2+s}}$ on $[0,\theta^2]$. For $s>0$,
+\[
+  F'(s)=\frac{e^{\sqrt{a^2+s}}}{2\sqrt{a^2+s}}.
+\]
+The elementary bound $e^u\ge 2u$ for $u\ge0$ (from
+$e^{u/2}\ge1+u/2$, hence
+$e^u\ge(1+u/2)^2=2u+(u/2-1)^2\ge2u$) gives $F'(s)\ge1$ for all $s>0$.
+Thus $F(\theta^2)-F(0)\ge\theta^2$; since $F(0)=e^{\sqrt{a^2}}=e^a$, the claim
+follows. Combining the two inequalities proves Lemma A.8.
+
+The Lean proof formalizes the mean value theorem step with
+\verb|exists_hasDerivAt_eq_slope|, the inequality $e^u\ge2u$ as
+\verb|exp_ge_two_mul|, and the auxiliary bound
+\verb|exp_sqrt_add_le|.
+
+\end{document}

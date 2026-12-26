@@ -1,0 +1,16 @@
+\section*{H09A: elementary integral inputs for Granville--Soundararajan, Theorem 1}
+
+In \texttt{TheoremOneAux/IntegralBounds.lean}: $\mathrm{Ein}(Y)=\int_0^Y(1-e^{-y})y^{-1}\,dy$
+(\texttt{gsEin}) and $E_1(a)=\int_a^\infty e^{-y}y^{-1}\,dy$ (\texttt{gsE1}), with
+\texttt{gsIntegralBounds : GSIntegralBoundsStatement}:
+\begin{enumerate}
+\item $\mathrm{Ein}(Y)=\log Y+\gamma+E_1(Y)$ for $Y>0$;
+\item $E_1(a)\le e^{-a}/a$ for $a>0$;
+\item $L\int_{2/L}^\infty e^{-y}y^{-1}(1-2/(Ly))\,dy\le L/(8e^2)$ for $0<L\le1$;
+\item $1+\log 2+1/(8e^2)\le 12/7$.
+\end{enumerate}
+For (1), $\mathrm{Ein}(Y)-\log Y-E_1(Y)$ is constant on $Y>0$. Its limit along the integers is
+$\gamma$, using $\mathrm{Ein}(n)-\log n\to\gamma$ from \texttt{selberg-sieve}
+(\texttt{Selberg.LinearSieve.tendsto\_ein\_sub\_log}), the identification of that $\gamma$ with
+Mathlib's \texttt{Real.eulerMascheroniConstant}, and $E_1(n)\to0$. For (3), with $t=Ly/2\ge1$ one
+has $(t-1)/t^2\le 1/4$.

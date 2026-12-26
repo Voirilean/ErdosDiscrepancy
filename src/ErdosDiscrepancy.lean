@@ -32,6 +32,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.PrimeAveraging
 import ErdosDiscrepancy.Impl.LogAveragedElliott.RestrictionPrimes
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.G2Reduction
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.Definitions
+import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.DerivativeMeanSquare
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.MaximumPrinciple
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.MeanLogIdentity
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.MertensProduct

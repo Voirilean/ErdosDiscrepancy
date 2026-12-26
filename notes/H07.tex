@@ -1,0 +1,52 @@
+\section*{H07: Granville--Soundararajan, Lemma 3.2}
+
+Source: Granville and Soundararajan, \emph{Decay of mean-values of multiplicative
+functions}, \texttt{arXiv:math/9911246}, \S 3b.  Lean declarations (namespace
+\texttt{\ldots UnitReductionAux.HalaszAux}, file \texttt{DerivativeMeanSquare.lean}):
+\texttt{HalaszDerivativeMeanSquareStatement} and \texttt{halaszDerivativeMeanSquare}.
+
+\subsection*{Statement}
+There is an absolute $C>0$ such that for every multiplicative $0\le f\le 1$,
+$x\ge 3$, $T\ge 1$, $0<\alpha\le 1$, with $F(s)=\prod_{p\le x}\sum_k f(p^k)p^{-ks}$,
+$s=1+\alpha+iy$ and $m=\min(\log x,1/\alpha)$, the function $y\mapsto |F'(s)/s|^2$ is
+integrable and
+\[
+\frac1{2\pi}\int_{\mathbb R}\Bigl|\frac{F'(s)}{s}\Bigr|^2dy\le
+|F(1+\alpha)|^2\,\frac{1-x^{-2\alpha}}{2\alpha}+C\Bigl(\frac1T+\frac{m^3}{T^2}+m^2\Bigr).
+\]
+
+\subsection*{Proof outline}
+\begin{enumerate}
+\item \emph{Factorisation.} Let $g$ be completely multiplicative with $g(p)=f(p)$,
+restricted to $x$-smooth integers, and $H=F/G$.  The coefficients of $H$ vanish at
+primes and are bounded by $1$ at prime powers, so
+$\sum_n |h(n)|n^{-3/4}$ is bounded by an absolute constant.  Then
+$-F'=-H'G+F\cdot\sum_n g(n)\Lambda(n)n^{-s}$.
+\item \emph{Weighted mean value inequality} (\texttt{mv\_tsum}).  Instead of the
+Montgomery--Vaughan theorem with individual weights (card H04 provides only the
+uniform $(T+N)$ form) we use a Gaussian kernel:
+\[
+\int_{c-T}^{c+T}\Bigl|\sum_n b_n n^{-iy}\Bigr|^2dy\le
+K_0\Bigl(T\sum_n|b_n|^2+\sum_n n|b_n|^2\Bigr),\qquad T\ge1 .
+\]
+\item \emph{One-sided Plancherel inequality} (\texttt{plancherel\_le}).  The Cauchy
+kernel $(\sigma^2+y^2)^{-1}$ has Fourier transform $(\pi/\sigma)e^{-\sigma|\lambda|}$,
+and $n^{-\sigma}m^{-\sigma}e^{-\sigma|\log n-\log m|}=\max(n,m)^{-2\sigma}$.  Abel
+summation reduces the double sum to the partial sums
+$\Phi(M)=\sum_{n\le M}g(n)\Lambda(n)$.
+\item \emph{Partial sums.}  $|\Phi(M)|\le\psi(\min(M,\lfloor x\rfloor))+\sqrt M\log M$,
+with the prime number theorem $\psi(t)=t+O(t/\log^2t)$ (card
+\texttt{PNTError}).  The term $\sqrt M\log M$ bounds all higher prime powers, for every
+$M$.  This gives $\sum_M|\Phi(M)|^2M^{-3-2\alpha}\le
+\frac{1-x^{-2\alpha}}{2\alpha}+O(1)$, the main term.
+\item \emph{Ranges of $y$.}  On $|y|\le T$ we have
+$|F'(s)|\le |H'(s)||G(s)|+|F(1+\alpha)|\,|\sum g\Lambda n^{-s}|$; the first factor is
+bounded, and the mean square of $G(s)/s$ is $O(m)$ by step 2 on unit blocks.  For
+$|y|>T$ we apply step 2 to the Dirichlet series of $F'$ on blocks of length $T$,
+using $\sum_n \mathbf 1_{x}(n)\log^2n\,n^{-1-2\alpha}\ll m^3$
+($\mathbf 1_x$ the indicator of $x$-smooth integers; Mertens).
+\item Finally $|F(1+\alpha)|\ll m$, and all remaining terms are $O(m^2+1/T+m^3/T^2)$.
+\end{enumerate}
+
+\texttt{\#print axioms} reports only \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.

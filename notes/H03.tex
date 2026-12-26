@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{H03: the prime number theorem with error $O(x/\log^2x)$}
+
+Lean file:
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/HalaszAux/PNTError.lean}.
+
+\begin{theorem}
+There is $C>0$ with $\big|\sum_{n\le x}\Lambda(n)-x\big|\le Cx/\log^2x$ for all $x\ge3$.
+\end{theorem}
+(\texttt{HalaszPNTErrorStatement}, \texttt{halaszPNTError}.) This is the input used in
+Granville--Soundararajan, \emph{Decay of mean values of multiplicative functions}, Lemmas 2.1
+and 3.2.
+
+\begin{proof}
+\textbf{Input.} The upstream project \texttt{selberg-sieve} proves the Siegel--Walfisz bound for
+$\mu$ in progressions (\texttt{Selberg.siegel\_walfisz\_moebius\_ap}); with modulus $1$ and
+exponent $3$ it gives $M(X)=\sum_{n\le X}\mu(n)\ll X/\log^3X$.
+
+\textbf{Reduction.} Put $\tau=1*1$ and $f=\log-\tau+2\gamma$. Since $\mu*\log=\Lambda$,
+$\mu*\tau=1$ and $\mu*1=\delta$,
+\[
+  \sum_{dm\le N}\mu(d)f(m)=\psi(N)-N+2\gamma .
+\]
+
+\textbf{The function $f$.} Induction gives $\sum_{n\le N}\log n=N\log N-N+O(\log N+1)$. The
+hyperbola method at $s=\lfloor\sqrt N\rfloor$ and $H_s=\log s+\gamma+O(1/s)$ give
+$\sum_{n\le N}\tau(n)=N\log N+(2\gamma-1)N+O(\sqrt N)$. Hence
+$F(N)=\sum_{m\le N}f(m)$ satisfies $|F(N)|\le 8\sqrt N$. Moreover
+$\sum_{m\le K}|f(m)|/m\le 2(2+\log K)^2$.
+
+\textbf{Hyperbola.} For $L=\log N$ large and $K=\lfloor L^4\rfloor$, $D=\lfloor N/K\rfloor$,
+\[
+ \sum_{dm\le N}\mu(d)f(m)=\sum_{m\le K}f(m)M(N/m)+\sum_{d\le D}\mu(d)F(N/d)-M(D)F(K).
+\]
+Here $\log(N/m)\ge L/4$, so the first sum is $\ll NL^{-3}(\log L)^2\ll N/L^2$. The other two
+terms are $\ll N/\sqrt K\ll N/L^2$.
+
+\textbf{Conclusion.} Replacing $N=\lfloor x\rfloor$ by $x$ changes $\psi(N)-N$ by at most $1$,
+and the bounded range of $x$ is covered by the trivial bound $\psi(x)\le x\log x$.
+\end{proof}
+\end{document}

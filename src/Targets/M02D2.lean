@@ -1,0 +1,8 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.TypicalDensity
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.TypicalDensity
+
+theorem verify_m02d2_typical_density : TypicalDensityStatement :=
+  typical_factorization_density

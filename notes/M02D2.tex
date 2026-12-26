@@ -1,0 +1,132 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb}
+\title{M02D2: Density of numbers with typical prime factorization (MRT Lemma 2.2)}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference}
+
+This note documents
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/TypicalDensity.lean},
+card \texttt{M02D2}.  It formalizes Lemma 2.2 (pp.~8--9) of
+\begin{itemize}
+\item K.~Matom\"aki, M.~Radziwi\l{}l{}l, T.~Tao,
+  \emph{An averaged form of Chowla's conjecture},
+  arXiv:1503.05121v3, Definition~2.1 and Lemma~2.2.
+\end{itemize}
+The module lives in the namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.TypicalDensity} and
+provides the bundled contract
+\[
+  \texttt{TypicalDensityStatement} : \mathrm{Prop}
+\]
+and its proof \texttt{typical\_factorization\_density} (checked by the locked target
+\texttt{verify\_m02d2\_typical\_density} in \texttt{src/Targets/M02D2.lean}).
+
+\section*{Statement}
+
+Let $10<P_1<Q_1\le X$ and $\sqrt{X}\le X_0\le X$ with
+$Q_1\le \exp(\sqrt{\log X_0})$.  With $P_j=\texttt{mrtP}\,P_1Q_1\,j$,
+$Q_j=\texttt{mrtQ}\,P_1Q_1\,j$ as in MRT Definition~2.1
+($P_j=\exp(j^{4j}(\log Q_1)^{j-1}\log P_1)$ and
+$Q_j=\exp(j^{4j+2}(\log Q_1)^j)$ for $j\ge2$) and $J=\texttt{mrtJ}\,P_1Q_1X_0$
+the largest index with $Q_J\le\exp(\sqrt{\log X_0})$, the set
+$\mathcal S_{P_1,Q_1,X_0,X}$ of $1\le n\le X$ having at least one prime factor in
+$[P_j,Q_j]$ for every $1\le j\le J$ is encoded by
+$\texttt{HasTypicalFactors}$.
+
+\texttt{TypicalDensityStatement} asserts the existence of absolute constants $C>0$ and
+$X_1\ge1$ such that for all large $X\ge X_1$ and all parameters as above,
+\[
+  \#\bigl\{1\le n\le X : n\notin \mathcal S_{P_1,Q_1,X_0,X}\bigr\}
+    \le C\,\frac{\log P_1}{\log Q_1}\,X .
+\]
+
+\section*{Proof outline (aligned with MRT Lemma 2.2)}
+
+\begin{enumerate}
+\item \textbf{Union bound.}  If $n\notin\mathcal S_{P_1,Q_1,X_0,X}$, there is
+  $1\le j\le J$ such that $n$ has no prime factor in $[P_j,Q_j]$.  Hence the
+  complement is covered by the union over $1\le j\le J$ of the sets
+  $A_j=\{1\le n\le X:\ \forall p\in[P_j,Q_j]\text{ prime},\ p\nmid n\}$, and
+  $\#A\le\sum_j \#A_j$.
+
+\item \textbf{Upper-bound sieve.}  For each $j$ we apply the fundamental lemma of
+  sieve theory, in the form proved in the upstream dependency
+  \texttt{Selberg.fundamental\_lemma\_sieve} with linear sieve dimension constant
+  $K$ supplied by \texttt{Selberg.SieveDensity.shifted\_prime\_dimension\_condition}
+  (the shifted-prime linear sieve dimension condition $\Omega(1,K)$ is stronger than
+  what is needed since $(1-1/q)^{-1}\le(1-1/(q-1))^{-1}$ for $q\ge3$).
+  Take $z_1=\max(\lfloor Q_j\rfloor+1,z_{1,0})$ and sieve level $D_0=\sqrt X$.
+  If $D_0\ge z_1^{u_0}$ (which holds for $X$ sufficiently large because
+  $Q_j\le\exp(\sqrt{\log X_0})\le X^{o(1)}$), the fundamental lemma yields
+  $\lambda_d^+$ supported on squarefree $d\le D_0$ with prime factors in $[P_j,Q_j]$
+  such that
+  \[
+    \mathbf 1_{\{n\in A_j\}}\le\sum_{d\mid n}\lambda_d^+ ,
+  \]
+  and, with the multiplicative weight $g(p)=1/p$ on primes $p\in[P_j,Q_j]$
+  and $g(p)=0$ otherwise,
+  \[
+    \sum_{d\le D_0}\lambda_d^+\,g(d)
+      \le \prod_{P_j\le p\le Q_j}\Bigl(1-\frac1p\Bigr)
+          \bigl(1+C_0 e^{-\log D_0/\log z_1}\bigr).
+  \]
+  Summing the pointwise inequality over $1\le n\le X$, interchanging sums
+  ($\sum_{n\le X}\sum_{d\mid n}\lambda_d^+
+    =\sum_{d\le D_0}\lambda_d^+\lfloor X/d\rfloor$), and using $|\lambda_d^+|\le1$
+  gives
+  \[
+    \#A_j \le X\prod_{P_j\le p\le Q_j}\Bigl(1-\frac1p\Bigr)(1+C_0) + 2\sqrt X ,
+  \]
+  where the factor $2\sqrt X$ collects the two floor/integration errors ($D_0=\sqrt X$).
+
+\item \textbf{Mertens' third theorem.}  The private lemma
+  \texttt{mertens\_prod\_interval\_le} derives from
+  \texttt{Selberg.SieveDensity.mertens\_third\_log\_bound} the interval estimate
+  \[
+    \prod_{P\le p\le Q}\Bigl(1-\frac1p\Bigr)\le C_1\,\frac{\log P}{\log Q}
+    \qquad(10<P<Q).
+  \]
+  The proof splits at $\lceil P\rceil$ and $\lfloor Q\rfloor$, writes the product as
+  the exponential of $\sum_{P\le p\le Q}-\log(1-1/p)=F(\lfloor Q\rfloor)-F(\lceil P\rceil-1)$,
+  and applies the Mertens bound to both endpoints.  For $10<P<Q$ the ratio of the
+  logarithms at the rounded endpoints differs from $\log Q/\log P$ by a factor
+  bounded below by $4/5$, which only changes the constant.
+
+\item \textbf{Summing over $j$.}  By construction of the interval endpoints,
+  \[
+    \frac{\log P_j}{\log Q_j}
+      =\frac{j^{4j}(\log Q_1)^{j-1}\log P_1}{j^{4j+2}(\log Q_1)^j}
+      =\frac1{j^2}\,\frac{\log P_1}{\log Q_1}
+      \qquad(1\le j\le J),
+  \]
+  and $\sum_{j=1}^J j^{-2}\le2$ (proved by the private lemma
+  \texttt{sum\_inv\_sq\_Icc\_le\_two}).  Moreover
+  $Q_1\le Q_J\le\exp(\sqrt{\log X_0})\le\exp(\sqrt{\log X})$, so the sieve bound
+  applies uniformly in $j$, while $\sqrt X\le X\,\log P_1/\log Q_1$ for large $X$
+  (using $Q_1\le\exp(\sqrt{\log X})$ and $\log P_1\ge1$).  Combining these yields
+  \[
+    \#\bigl\{1\le n\le X : n\notin\mathcal S_{P_1,Q_1,X_0,X}\bigr\}
+      \le (2C_1(1+C_0)+2)\,\frac{\log P_1}{\log Q_1}\,X .
+  \]
+\end{enumerate}
+
+\section*{Formalization notes}
+
+The dependency \texttt{SelbergSieve} (upstream project \texttt{selberg-sieve}) is
+imported for the fundamental lemma of sieve theory
+(\texttt{Selberg.fundamental\_lemma\_sieve}), the shifted-prime dimension condition
+(\texttt{Selberg.SieveDensity.shifted\_prime\_dimension\_condition}) and Mertens'
+third theorem in logarithmic-product form
+(\texttt{Selberg.SieveDensity.mertens\_third\_log\_bound}).
+No theorem statement of the upstream project is modified; the present card only
+instantiates the upstream lemmas with the interval weight $g$ supported on
+$[P_j,Q_j]$ and assembles the union bound.
+
+The threshold $X_1$ and the constant $C$ in \texttt{TypicalDensityStatement} are
+existential and depend only on the constants extracted from the fundamental lemma
+and Mertens' third theorem; in particular they do not depend on $P_1,Q_1,X_0$.
+
+\end{document}

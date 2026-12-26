@@ -1,0 +1,21 @@
+% Notes for card M02B2
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02B2: the M\"obius factor}
+Step 2 of Proposition 2.2 of Tao, \emph{The logarithmically averaged Chowla and Elliott
+conjectures for two-point correlations} (arXiv:1509.05422v4).  Set
+$h = (\mu\cdot\tilde g) * g$, where $\tilde g$ is the completely multiplicative extension of
+$g|_{\text{primes}}$ (\texttt{cmExt}).  Since $\tilde g$ is completely multiplicative,
+$\mu\cdot\tilde g$ is its Dirichlet inverse, so $g = \tilde g * h$ on positive integers.
+
+Properties (Lean names in \texttt{CMReduction.Factorization}):
+\texttt{fac\_conv} ($g=\tilde g*h$); \texttt{fac\_apply\_one} ($h(1)=1$ if $g(1)=1$);
+\texttt{fac\_prime\_pow} ($h(p^{j+1}) = g(p^{j+1}) - g(p)g(p^j)$); \texttt{fac\_prime}
+($h(p)=0$ if $g(1)=1$); \texttt{fac\_norm\_prime\_pow} ($|h(p^j)|\le 2$ for $j\ge 2$ and
+unimodular $g$); \texttt{fac\_norm\_le} ($|h(n)|\le n$ for unimodular $g$);
+\texttt{fac\_mult} ($h$ multiplicative if $g$ is).
+
+The hypothesis $g(1)=1$ in the second and third clauses is the correction of FIX\_M02B2 and is
+necessary.
+\end{document}

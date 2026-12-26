@@ -1,0 +1,38 @@
+\section*{M04D: good residue classes and the estimate (4.4)}
+
+Reference: T.~Tao, \emph{The Erd\H{o}s discrepancy problem}, arXiv:1509.05363, \S4,
+estimate (4.4). Lean: \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.jock} in
+\texttt{Impl/BorweinChoiCoons/GoodClasses.lean}. The definitions \texttt{Wsum},
+\texttt{classSum}, \texttt{GoodClass} are those of \texttt{Basic.lean}.
+
+Put $r=q^k$, $s=1+1/\log X$ and $w(n)=n^{-s}$ with $w(0)=0$. The hypothesis
+$16Hr\le\log X$ gives $r+1\le\log X$.
+
+\subsection*{Periodicity}
+If $N\equiv M\pmod{q^k}$ and no $p^k$ with $p\mid q$ divides $M$, set $d=(M,q^k)$.
+Comparing exponents gives $dq\mid q^k$. Then $d\mid N$, $N/d\equiv M/d\pmod q$, and
+$(M/d,q)=(N/d,q)=1$. Since $\tilde\chi=\chi$ on integers coprime to $q$, complete
+multiplicativity gives $\tilde\chi(N)=\tilde\chi(M)$. Hence on a good class $a$ one has
+$\tilde\chi(n+m)=\tilde\chi(a+m)$ for $n\equiv a\pmod r$ and $1\le m\le 2H$.
+
+\subsection*{Cauchy--Schwarz}
+$\sum_{n\equiv a}w(n)\le 1+(1+\log X)/r\le 2\log X/r$, using
+$\sum_n w(n)\le 1+\int_1^\infty x^{-s}\,dx=1+\log X$. With
+$G(n)=\sum_{m\le H'}\tilde\chi(a+m)h(n+m)$ this gives
+$\bigl|\sum_{n\equiv a}w(n)G(n)\bigr|^2\le\frac{2\log X}{r}\sum_{n\equiv a}w(n)|G(n)|^2$,
+and on the class $|G(n)|=\bigl|\sum_{m\le H'}(\tilde\chi h)(n+m)\bigr|$.
+
+\subsection*{The shift}
+For $1\le m\le 2r$ the difference between $\mathrm{classSum}(a+m)$ and
+$\sum_{n\equiv a}h(n+m)w(n)$ is bounded by $8$: the terms $u<m$ contribute at most $2$, and
+$|w(n)-w(n+m)|\le w(n)-w(n+2r)+2\cdot 1_{n=0}$, whose sum over the class telescopes to at
+most $4$. Since $H\le r$, this applies to all $m\le H'\le 2H$.
+
+\subsection*{Conclusion}
+The classes $a\in[1,r]$ are disjoint, so summing over good $a$ gives
+\[
+ \sum_{a}\Bigl|\sum_{m\le H'}\tilde\chi(a+m)\,\mathrm{classSum}(a+m)\Bigr|^2
+ \le\frac{4\log X}{r}\,W(H')+512H^2r .
+\]
+Averaging over $H<H'\le 2H$ and using $512H^2r\le 4\log^2X/r$ gives
+$(4K+4)\log^2X/r$.

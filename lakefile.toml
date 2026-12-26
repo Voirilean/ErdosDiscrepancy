@@ -1,0 +1,27 @@
+name = "erdos_discrepancy"
+version = "0.1.0"
+defaultTargets = ["ErdosDiscrepancy"]
+
+[leanOptions]
+pp.unicode.fun = true
+relaxedAutoImplicit = false
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.16.0"
+
+[[lean_lib]]
+name = "ErdosDiscrepancy"
+srcDir = "src"
+
+[[lean_lib]]
+name = "Targets"
+srcDir = "src"
+
+# BEGIN VOIRILEAN INTERNAL DEPS (managed by platform - do not edit)
+[[require]]
+name = "selberg_sieve"
+path = ".voirilean-deps/selberg-sieve"
+
+# END VOIRILEAN INTERNAL DEPS

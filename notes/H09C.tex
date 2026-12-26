@@ -1,0 +1,14 @@
+\section*{H09C: Granville--Soundararajan, Theorem 1 for $L\le 1$}
+
+\texttt{TheoremOneAux/SmallL.lean} proves \texttt{halaszTheoremOneSmallL}. With $L=|F(1)|/\log x$,
+note $|F(1)|=\sum\tilde f(n)/n\ge 1$, so $L\log x\ge1$ and $\alpha_0=1/(L\log x)\in(0,1]$.
+Split the integral of Proposition 1 at $\alpha_0$, with $P(\alpha)=(1-x^{-2\alpha})/(2\alpha)$.
+\begin{itemize}
+\item On $[0,\alpha_0]$ use (4.2); after $y=2\alpha\log x$ this gives
+$L\,\mathrm{Ein}(2/L)+O(1/T)$.
+\item On $[\alpha_0,1]$ use $|F(1+\alpha)|\le 1+1/\alpha$; this gives
+$2\int_{2/L}^{2\log x}(1-e^{-y})y^{-2}dy+\log(L\log x)/\log x$.
+\end{itemize}
+Extending the last integral to $\infty$ and using
+$\mathrm{Ein}(Y)=\log Y+\gamma+E_1(Y)$, the two remaining exponential integrals combine into the
+tail bounded by $L/(8e^2)$, and $1+\log2+1/(8e^2)\le 12/7$.

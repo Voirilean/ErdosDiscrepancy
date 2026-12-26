@@ -1,0 +1,13 @@
+% Notes for card M02B3
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02B3: the Euler product bound}
+For unimodular multiplicative $g$ the M\"obius factor $h$ (card M02B2) is multiplicative with
+$h(1)=1$, $h(p)=0$ and $|h(p^j)|\le 2$.  With $r=p^{-2/3}\le 2/3$ the local factor is
+\[\sum_{j\ge 0}\frac{|h(p^j)|}{p^{2j/3}}\le 1+\frac{2r^2}{1-r}\le 1+6p^{-4/3}\le
+\exp(6p^{-4/3}).\]
+Since every $d\le N$ is $(N{+}1)$-smooth, the sum over $d\le N$ is at most the Euler product over
+primes $p\le N$, hence at most $\exp\bigl(6\sum_n n^{-4/3}\bigr)$.  Lean:
+\texttt{CMReduction.EulerBound.euler\_bound}.
+\end{document}

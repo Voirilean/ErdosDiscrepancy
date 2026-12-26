@@ -1,0 +1,65 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{M02I: Lemma 3.6 (circle method estimate)}
+
+Source: T.~Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for two-point
+correlations}, arXiv:1509.05422v4, Lemma 3.6, estimate (3.19).
+
+Lean file: \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/CircleMethod.lean}.
+
+\begin{theorem}
+Let $a\ge1$, $h\in\mathbb Z$, $0<\varepsilon$, let $H\ge\max(2,4/\varepsilon^4)$ with $a\mid H$,
+let $|c_p|=1$ and $r_p\in\mathbb Z$ for $p\in\mathcal P_H$, and let $|x_1(j)|,|x_2(j)|\le1$.
+Let $\Xi\subset\mathbb Z/H\mathbb Z$ be such that for all $\xi\notin\Xi$ and $\eta\in\mathbb Z/a\mathbb Z$
+\[
+  \Big|\sum_{p\in\mathcal P_H}\frac{c_p}{p}\,
+     e\Big(-\frac{(r_p+hp)\eta}{a}-\frac{hp\xi}{H}\Big)\Big|\le\frac{\varepsilon^2}{\log H}.
+\]
+Then
+\[
+ \Big|\sum_{p\in\mathcal P_H}\frac{c_p}{p}
+   \sum_{\substack{j:\,j,\,j+ph\in[1,H]\\ j\equiv r_p\ (a)}} x_1(j)x_2(j+ph)\Big|
+ \le C_h\Big(\varepsilon^2+\frac1H\sum_{\xi\in\Xi}\Big|\sum_{j=1}^H x_1(j)e(-j\xi/H)\Big|\Big)
+   \frac{H}{\log H},
+\]
+with $C_h=2|h|\log4+4\log4+1$.
+\end{theorem}
+(\texttt{circle\_method\_general}.)
+
+\begin{proof}
+\emph{Primes.} The product of the primes in $\mathcal P_H$ divides into the primorial of
+$\lfloor\varepsilon^2H\rfloor$, which is at most $4^{\varepsilon^2H}$, and each
+$p\in\mathcal P_H$ satisfies $p\ge\varepsilon^2H/2\ge\sqrt H$. Hence
+$|\mathcal P_H|\log H\le 2\log4\,\varepsilon^2H$ and
+$\sum_{p\in\mathcal P_H}1/p\le 4\log4/\log H$.
+
+\emph{Periodisation.} Extend $x_1,x_2$ to $f_1,f_2$ on $\mathbb Z/H\mathbb Z$ through the
+representatives in $[1,H]$. Dropping the condition $j+ph\in[1,H]$ changes the inner sum by at
+most $p|h|$, hence the whole expression by at most $|h|\,|\mathcal P_H|$.
+
+\emph{Fourier expansion.} With $G_i(\xi)=H^{-1}\sum_m f_i(m)e(-\xi m/H)$, detecting
+$j\equiv r_p\ (a)$ by additive characters and expanding $f_1$ gives
+\[
+ \sum_{j\equiv r_p\,(a)} f_1(j)f_2(j+ph)
+ =\frac Ha\sum_{\eta}\sum_{\xi}G_1(\xi)G_2\big(-\xi-\tfrac{H\eta}{a}\big)
+   e\Big(-\frac{(r_p+hp)\eta}{a}-\frac{hp\xi}{H}\Big).
+\]
+Summing against $c_p/p$ produces exactly the exponential sum in the hypothesis. For
+$\xi\notin\Xi$ use its bound $\varepsilon^2/\log H$ together with
+$\sum_\xi|G_1(\xi)||G_2(-\xi-H\eta/a)|\le1$ (Plancherel). For $\xi\in\Xi$ use
+$|G_2|\le1$ and the bound $4\log4/\log H$ for the exponential sum.
+\end{proof}
+
+\paragraph{The two residue classes.}
+For $r_p=pb$ one has $c_p/p$ summed against $e\big((-(b+h)\eta/a-h\xi/H)p\big)$, so
+$\Xi=\Xi_H(a,b,h)$, the set of the paper (\texttt{circle\_method\_dilated}).
+For $r_p=b$ the phase $e(-b\eta/a)$ does not depend on $p$ and $\Xi=\Xi_H(a,0,h)$
+(\texttt{circle\_method\_fixed\_residue}).
+
+\paragraph{The card statement.}
+\texttt{circle\_method : CircleMethodStatement} is the case $r_p=pb$, $c_p=g_1(p)g_2(p)$,
+$\Xi=\Xi_H(a,b,h)$. In the paper $c_p=\overline{g_1(p)g_2(p)}$; this is obtained by applying the
+statement to $\overline{g_1},\overline{g_2}$.
+\end{document}

@@ -1,0 +1,101 @@
+% Notes for card M02C: normalisation to Theorem 2.3 of arXiv:1509.05422v4.
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{Card M02C: Normalisation to Theorem 2.3}
+
+\paragraph{Paper source.}
+Terence Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures
+for two-point correlations}, arXiv:1509.05422v4, end of \S2 (p.~11, paragraph
+after Proposition~2.2 and before Theorem~2.3).
+
+\paragraph{Lean declaration.}
+The file \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/Normalization.lean}
+implements
+\begin{verbatim}
+ErdosDiscrepancy.Impl.LogAveragedElliott.normalization :
+  Theorem23Statement -> ElliottCompletelyMultiplicativeStatement
+\end{verbatim}
+and is exported through \texttt{src/Targets/M02C.lean} as
+\texttt{verify\_m02c\_normalization}.
+
+\paragraph{Step 1: affine reduction.}
+Let $g_1,g_2:\mathbb N\to\mathbb C$ be completely multiplicative and unimodular
+on positive integers, and let $a_1,a_2\ge 1$ and $b_1,b_2\in\mathbb Z$ with
+\[
+  \Delta:=a_1b_2-a_2b_1\ne 0.
+\]
+Set
+\[
+  a:=a_1a_2,\qquad b:=a_2b_1,\qquad h:=\Delta=a_1b_2-a_2b_1\ne 0.
+\]
+For every positive integer $n$, writing $k_1=a_1n+b_1$ and $k_2=a_2n+b_2$,
+complete multiplicativity gives
+\[
+  g_1(a_2k_1)=g_1(a_2)g_1(k_1),\qquad
+  g_2(a_1k_2)=g_2(a_1)g_2(k_2).
+\]
+Since $|g_i(1)|$-values on positive arguments have modulus $1$,
+$\overline{g_1(a_2)}g_1(a_2)=1$ and $\overline{g_2(a_1)}g_2(a_1)=1$, hence
+\[
+  g_1(a_1n+b_1)g_2(a_2n+b_2)
+  =\overline{g_1(a_2)}\,\overline{g_2(a_1)}
+    \,g_1(an+b)\,g_2(an+b+h).
+\]
+The same identity holds after applying the convention
+$\operatorname{evalPos}(g,k)=0$ for $k\le 0$, because $a_2\ge1$ and $a_1\ge1$
+preserve the sign of $k_1$ and $k_2$. Thus the original correlation sum over
+$x/\omega<n\le x$ equals a unimodular factor times the normalised sum with
+parameters $(a,b,h)$. The non-pretentiousness hypothesis for $g_1$ is unchanged.
+
+\paragraph{Step 2: strengthening $\omega\le x$ to $\omega\le x/\log x$.}
+Let $A_0>1$ be the threshold supplied by Theorem~2.3 at parameters
+$(a,b,h,\varepsilon/2)$. Choose $A$ large enough that, for $\omega\ge A$,
+\[
+  \frac{x}{\log x}\ge A_0 \quad (x\ge \omega),\qquad
+  4\le \log\omega,\qquad
+  64/\varepsilon^2\le\log\omega .
+\]
+(Explicitly one may take $A=\max\{(2M)^2,e^4,e^B\}$ with
+$M=\max\{A_0,4\}$ and $B=\max\{4,64/\varepsilon^2\}$.)
+
+If $\omega\le x/\log x$, Theorem~2.3 with $\varepsilon/2$ applies directly to
+the normalised sum, giving the required $\varepsilon\log\omega$ bound.
+
+If $\omega>x/\log x$, write $y:=\log x$ and $L:=\log\omega$. Then
+$x/\omega<y$, and split the summation interval at $K=\lfloor y\rfloor$:
+\[
+  \sum_{x/\omega<n\le x}
+  =\sum_{x/\omega<n\le y}+\sum_{y<n\le x}.
+\]
+The second sum is exactly the interval of Theorem~2.3 with
+$\omega':=x/\log x$. We have $A_0\le\omega'\le x$ and
+$\log\omega'<\log\omega$, so Theorem~2.3 at $\omega'$ (with $\varepsilon/2$)
+bounds its norm by $\frac{\varepsilon}{2}L$.
+
+For the short block $x/\omega<n\le y$, complete multiplicativity and unimodularity
+give the termwise bound $|g_1(an+b)g_2(an+b+h)|/n\le 1/n$, so its norm is at
+most
+\[
+  \sum_{x/\omega<n\le\log x}\frac1n
+  \le \sum_{n\le\log x}\frac1n
+  \le 1+\log\log x .
+\]
+Since $\omega>x/\log x$, we have $x<\omega\log x$; taking logarithms gives
+$y<L+\log y$. For $y\ge4$, $\log y\le y/2$, so $y<2L$ and hence
+$\log y\le\log(2L)$. Elementary bounds on the primes $L\ge64/\varepsilon^2$ and
+$L\ge4$ imply
+\[
+  1+\log\log x \le 1+\log(2L) \le \frac{\varepsilon}{2}L .
+\]
+Adding the two blocks gives norm at most $\varepsilon\log\omega$.
+
+\paragraph{Conclusion.}
+Together with the affine identity, this proves
+\[
+  \text{Theorem 2.3} \Longrightarrow
+  \text{ElliottCompletelyMultiplicativeStatement}
+\]
+which is precisely the card M02C target.
+\end{document}

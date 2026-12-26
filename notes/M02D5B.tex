@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+
+\title{M02D5B: prime reciprocal estimate for MRT Lemma A.7 (p.~25)}
+\author{Voirilean card M02D5B}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+
+\begin{itemize}
+\item K.~Matom\"aki, M.~Radziwi\l{}l{}l, T.~Tao, \emph{An averaged form of Chowla's
+  conjecture}, arXiv:1503.05121v3, Appendix A, pp.~24--25: the prime-sum
+  estimate inside the proof of Lemma~A.7, equation~(A.8).
+\item A.~Granville, K.~Soundararajan, \emph{Decay of mean values of multiplicative
+  functions}, arXiv:math/9911246, Lemma~7.1 and the proof of Corollary~3
+  (the inequality $\abs{1-z}\le\sqrt{2-2\Re z}$ on the unit disc and
+  Cauchy--Schwarz).
+\item K.~Matom\"aki, M.~Radziwi\l{}l{}l, \emph{Multiplicative functions in short
+  intervals}, arXiv:1501.04585v4, Lemma~5 (the factor $g_I$).
+\end{itemize}
+
+\section*{Formalized declarations}
+
+The file
+\verb|src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/LowFreqBound/PrimeSum.lean|
+extends the namespace
+\verb|ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound|
+and contains:
+
+\begin{itemize}
+\item \verb|PrimeSumBoundStatement|: the statement
+  \[
+    \exists C>0,\ \forall \eta,X_0,X,t_1,P,Q,J,f,I,\ 
+    \text{ValidIntervals}\ \eta\ X_0\ P\ Q\ J \to \sqrt X\le X_0\le X \to
+  \]
+  \[
+    \text{$f$ completely multiplicative, } \abs{f(n)}\le 1\ (n\ge 1),\ 
+    -X\le t_1\le X,\ 
+    M(f;X)=\text{primeDist}\ f\ t_1\ X < \tfrac18\log\log X,\
+    I\subseteq\{1,\dots,J\}
+  \]
+  \[
+    \implies\quad
+    \sum_{p\le X}\frac{\abs{1-f(p)\,p^{-it_1}\,g_I(p)}}{p}
+      \le \frac78\log\log X + C .
+  \]
+  Formally the left-hand side is
+  \verb|∑ p ∈ (Finset.Icc 2 ⌊X⌋₊).filter Nat.Prime, ‖1 - f p * (p:ℂ)^(-(t₁:ℂ)*I) * gSubset P Q I p‖ / (p:ℝ)|.
+\item \verb|primeSumBound : PrimeSumBoundStatement|: the proof.
+\item Auxiliary lemmas used in the proof and available downstream:
+  \verb|norm_prime_cpow_neg_I| ($\norm{p^{-it}}=1$),
+  \verb|re_le_norm_complex| ($\Re z\le\norm z$),
+  \verb|norm_one_sub_le_sqrt| ($\norm{1-z}\le\sqrt{2-2\Re z}$ for $\norm z\le1$),
+  \verb|sum_norm_one_sub_div_le| (the Cauchy--Schwarz step),
+  \verb|prime_recip_sum_Iic_le| and \verb|prime_recip_sum_Icc_le|
+  (Mertens' second theorem, imported from the upstream
+  \texttt{selberg-sieve} project, at a real scale $y\ge2$),
+  \verb|Q_mono| (monotonicity of the right endpoints $Q_j$),
+  \verb|primeDist_nonneg|, \verb|combine_step| (the elementary final step).
+\end{itemize}
+
+\section*{Proof}
+
+Let $X\ge0$ (this follows from $\sqrt X\le X_0\le X$) and let $g_I=g$ be the
+completely multiplicative factor of MR Lemma~5 (\verb|gSubset|), so that for a
+prime $p$,
+\[
+  g_I(p)=0 \iff \exists j\in I:\ P_j\le p\le Q_j .
+\]
+Write $M=M(f;X)=\sum_{p\le X}\bigl(1-\Re(f(p)p^{-it_1})\bigr)/p\ge0$; here and
+below $\sum_{p\le X}$ denotes the sum over primes $p\le X$.
+
+\medskip
+\noindent\textbf{Step 0 (small $X$).}
+If $X\le1$ the sum is empty and the right-hand side is positive (when
+$\log\log X\ge0$) or the hypothesis $M<\tfrac18\log\log X$ contradicts $M\ge0$.
+If $1<X\le e$, then $0<\log X\le1$, hence $\log\log X\le0$ and again the
+hypothesis contradicts $M\ge0$. Thus we may assume $X>e$, so $\log X>1$ and
+$\log\log X\ge0$.
+
+Let $L=\log\log X\ge0$.
+
+\medskip
+\noindent\textbf{Step 1 (splitting the primes).}
+Let $A=\{p\le X:\ p\in\bigcup_{j\in I}[P_j,Q_j]\}$ and $B$ its complement in
+the primes $\le X$. By inclusion of the interval union and the definitions,
+\[
+  \sum_{p\le X}\frac{\abs{1-f(p)p^{-it_1}g_I(p)}}{p}
+   = \beta + \sum_{p\in B}\frac{\abs{1-f(p)p^{-it_1}}}{p},
+  \qquad \beta:=\sum_{p\in A}\frac1p .
+\]
+
+\medskip
+\noindent\textbf{Step 2 (prime mass in the intervals via Mertens).}
+For $j\le J$ one has $Q_j\le Q_J$ (\verb|Q_mono|: use
+$Q_j<P_{j+1}<Q_{j+1}$ from the axioms of \verb|ValidIntervals|), and
+\[
+  Q_J\le \exp\bigl(\sqrt{\log X_0}\bigr)\le \exp\bigl(\sqrt{\log X}\bigr)
+\]
+because $X_0\le X$. Hence every $p\in A$ satisfies $p\le
+\exp(\sqrt{\log X})$, so by Mertens' second theorem (upper bound)
+$\sum_{p\le y}1/p\le\log\log y+K$ ($y\ge2$, constant $K\ge0$ from the upstream
+project \texttt{selberg-sieve}, \verb|Selberg.HarmonicWeightsAux.prime_recip_sum_le|)
+\[
+  \beta \le \log\log\exp(\sqrt{\log X})+K
+        = \log\sqrt{\log X}+K
+        = \tfrac12 L + K .
+\]
+
+\medskip
+\noindent\textbf{Step 3 (Cauchy--Schwarz on the complement).}
+For $\abs z\le1$ one has $\abs{1-z}\le\sqrt{2-2\Re z}$ (MRT p.~25); indeed
+$\abs{1-z}^2=1-2\Re z+\abs z^2\le2-2\Re z$. Applying this to
+$z=f(p)p^{-it_1}$ (of modulus $\le1$) and Cauchy--Schwarz,
+\[
+  \sum_{p\in B}\frac{\abs{1-f(p)p^{-it_1}}}{p}
+  \le \Bigl(\sum_{p\in B}\frac1p\Bigr)^{1/2}
+      \Bigl(\sum_{p\in B}\frac{2-2\Re(f(p)p^{-it_1})}{p}\Bigr)^{1/2}
+  \le \sqrt{\gamma\cdot 2M},
+\]
+where $\gamma=\sum_{p\in B}1/p$ and we used
+$\sum_{p\in B}\bigl(2-2\Re(f(p)p^{-it_1})\bigr)/p\le 2M$.
+Since $M<\tfrac18L$ and $\beta+\gamma=\sum_{p\le X}1/p\le L+K$ (Mertens again,
+now at scale $X$), we get
+\[
+  \sum_{p\le X}\frac{\abs{1-f(p)p^{-it_1}g_I(p)}}{p}
+  \le \beta+\sqrt{(L+K-\beta)\,L}\,/2 .
+\]
+
+\medskip
+\noindent\textbf{Step 4 (elementary endpoint).}
+Fix $0\le L$ and $\beta\le\tfrac12L+K$, and set
+$s=\tfrac12L+K-\beta\ge0$. Then $L+K-\beta=\tfrac12L+s$ and
+\[
+  \beta+\sqrt{\tfrac14 L\bigl(\tfrac12L+s\bigr)}
+   = \tfrac12L+K-s+\sqrt{\tfrac14 L\bigl(\tfrac12L+s\bigr)} .
+\]
+The elementary inequality
+$\sqrt{\tfrac14 L(\tfrac12L+s)}\le\tfrac38L+s$ holds because both sides are
+nonnegative and, after squaring,
+\[
+  \Bigl(\tfrac38L+s\Bigr)^2-\tfrac14L\Bigl(\tfrac12L+s\Bigr)
+   = \tfrac1{64}L^2+\tfrac12Ls+s^2\ \ge\ 0 .
+\]
+Hence
+\[
+  \beta+\sqrt{\tfrac14 L\bigl(\tfrac12L+s\bigr)}
+  \le \tfrac12L+K-s+\tfrac38L+s = \tfrac78L+K .
+\]
+This is \verb|combine_step|\ .
+
+\medskip
+\noindent\textbf{Step 5 (small logarithmic range).}
+If $0\le L\le1$ we use the crude bound
+$\abs{1-f(p)p^{-it_1}g_I(p)}\le1+\abs{f(p)}\abs{g_I(p)}\le2$ together with
+Mertens' theorem at scale $X$:
+\[
+  \sum_{p\le X}\frac{\abs{1-f(p)p^{-it_1}g_I(p)}}{p}
+   \le 2\sum_{p\le X}\frac1p \le 2(L+K)\le 2K+2\le \tfrac78L+(2K+2) .
+\]
+
+Combining Steps~0--5 gives the statement with $C=2K+2$, where $K$ is the
+Mertens constant of the upstream lemma. There are no \verb|sorry|,
+\verb|axiom| or \verb|native_decide| uses; the file never imports
+\verb|Targets.*|.
+
+\section*{Relation to neighbouring cards}
+
+This estimate is the hypothesis ``$ \sum_{p\le X}\abs{1-f(p)p^{-it_1}g_I(p)}/p
+\le\frac78\log\log X+C$'' used in the proof of MRT Lemma~A.7 (card \texttt{M02D5C}),
+where it bounds the exponential factor
+$\exp\bigl(\sum_{p\le X}\abs{1-f(p)p^{-it_1}g_I(p)}/p\bigr)
+  \ll(\log X)^{7/8}$
+in the Granville--Soundararajan renormalisation. It is stated for arbitrary
+$I\subseteq\{1,\dots,J\}$, since the inclusion--exclusion over
+$I\subseteq\{1,\dots,J\}$ in \verb|LowFreqDefsStatement| requires it for each $I$.
+
+\end{document}

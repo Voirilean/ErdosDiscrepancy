@@ -1,0 +1,13 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D3C1: tube volume bound}
+Lean: \texttt{tube\_volume : TubeVolumeStatement} in
+\texttt{Impl/LogAveragedElliott/ShortSumsAux/MinorArc/TubeVolume.lean}.
+Source: Matom\"aki--Radziwi\l\l--Tao, arXiv:1503.05121v3, \S3, p.~13.
+
+For $1\le p_1\le p_2\le p_3\le p_4\le 2p_1$ and $H,X\ge1$, the set of $x\in[0,X]^4$ admitting $m\in\mathbb N$ with
+$x_i\in[mp_i-H,mp_i]$ has volume at most $216\,XH^3$. Since $p_i/p_1\in[1,2]$, such a point satisfies
+$x_i-(p_i/p_1)x_1\in[-H,2H]$ for $i=2,3,4$. So the set lies in
+$\{x_1\in[0,X],\ |x_i-(p_i/p_1)x_1|\le 3H\}$, whose volume is $X(6H)^3$ by Fubini.
+\end{document}

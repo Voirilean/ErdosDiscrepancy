@@ -1,0 +1,13 @@
+\section*{H09B: Granville--Soundararajan \S4, estimates (4.1)--(4.2)}
+
+\texttt{TheoremOneAux/PointwiseBounds.lean} proves \texttt{gsPointwiseBounds}. With
+$F(s)=\prod_{p\le x}(1+\sum_{k\ge1}f(p^k)p^{-ks})$ and $0\le f\le 1$:
+\begin{enumerate}
+\item $|F(1+\alpha)|\le 1+1/\alpha$ for $\alpha>0$ (Dirichlet series of the truncation and
+$\sum n^{-1-\alpha}\le 1+1/\alpha$);
+\item $|F(1+\alpha)|\le |F(1)|+C(\alpha/T)\log x$ for $x\ge3$, $T\ge1$, $0\le\alpha\le1$;
+\item $|F(1)|\le C\log x$ for $x\ge 3$.
+\end{enumerate}
+The coefficients are nonnegative, so $|F(1)|=\sum_n \tilde f(n)/n$, which bounds the sup norm on
+$\Re s=1$. Then (2) follows from the maximum principle
+(\texttt{halaszMaximumPrinciple}) and (3); (3) follows from the Mertens product bound.

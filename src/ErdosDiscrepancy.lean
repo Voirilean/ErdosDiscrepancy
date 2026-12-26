@@ -61,6 +61,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.Merte
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.MontgomeryVaughan
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.PNTError
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.TheoremOneAux.IntegralBounds
+import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.TheoremOneAux.PointwiseBounds
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Preliminaries
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.RandomRounding
 import ErdosDiscrepancy.Impl.VanDerCorput.Basic

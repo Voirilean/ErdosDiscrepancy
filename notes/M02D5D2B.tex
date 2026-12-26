@@ -1,0 +1,10 @@
+\section*{M02D5D2B: elementary prime sums for Shiu's bound}
+
+\texttt{HalaszProp/Shiu/PrimeAux.lean} proves (in namespace \texttt{ShiuAux}):
+\begin{itemize}
+\item[A1] $\sum_{p\le y}\log p/p\le C\log y$, from \texttt{Selberg.SieveDensity.mertens\_first};
+\item[A2] $\sum_{p\le y}1/\log p\le Cy/(\log y)^2$: split at $\sqrt y$. Primes $p\le\sqrt y$ give
+at most $\sqrt y/\log2\le 16y/(\log2\,(\log y)^2)$, since $\log y\le 4y^{1/4}$. For $p>\sqrt y$
+one has $1/\log p\le 4\log p/(\log y)^2$, and Chebyshev's $\theta(y)\le y\log4$ applies;
+\item[A3--A5] telescoping $1/n^2\le 1/(n-1)-1/n$.
+\end{itemize}

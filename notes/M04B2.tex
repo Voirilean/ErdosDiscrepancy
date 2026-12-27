@@ -1,0 +1,41 @@
+\section*{Card M04B2: Twisted Perron Contour Shift and Mertens Assembly (MR Lemma 2)}
+
+\subsection*{Target}
+We prove \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.prime\_sum\_lower\_of\_vk} in
+\texttt{src/ErdosDiscrepancy/Impl/BorweinChoiCoons/PrimeSums/PerronTwist.lean}, establishing that
+under the Vinogradov--Korobov zero-free region and log-derivative bound for $L(s,\psi)$ modulo $r$,
+for any $0 < \delta \le 1/2$ and $0 < \varepsilon < 1/3$, there exist constants $c > 0$ and
+$X_0 \ge 3$ such that for all $Z \ge X_0$, all Dirichlet characters $\psi \pmod r$, and all
+$Z^\delta \le |\tau| \le Z$,
+\[
+  c \log\log Z \;\le\; \sum_{\exp((\log Z)^{2/3+\varepsilon}) < p \le Z^\delta}
+    \frac{1 - \operatorname{Re}\bigl(\psi(p)\,p^{-i\tau}\bigr)}{p}.
+\]
+
+\subsection*{Literature Alignment}
+This directly formalizes Lemma~2 of Matom\"aki--Radziwi\l\l{} (2015) and Lemma~4.1 of Tao (2015),
+assembling the three completed subcards \texttt{M04B2A}, \texttt{M04B2B}, and \texttt{M04B2C}
+together with the upstream Mertens interval estimate \texttt{Selberg.mertens\_prime\_reciprocal\_interval}.
+
+\subsection*{Proof Summary}
+Let $a = \exp((\log Z)^{2/3+\varepsilon})$, $b = Z^\delta$, $A = \lfloor a \rfloor$, and
+$B = \lfloor b \rfloor$.
+\begin{enumerate}
+  \item \textbf{Uniform twisted Chebyshev bound:} For every $A \le X \le B$, apply the twisted
+    truncated Perron formula (\texttt{M04B2A}) with $T = \sqrt{X}$ and the Vinogradov--Korobov
+    rectangular contour-shift bound (\texttt{M04B2B}). Using the elementary bound
+    $\log x \le 16\,x^{1/16}$ for $x > 0$, the Perron truncation error
+    $C_1(X (\log(X\sqrt{X}))^2 / \sqrt{X} + \log X)$ is at most $X / (2 (\log X)^2)$ once
+    $X \ge \max(16, (8(C_1+1)\cdot 16^4)^4)$. Combining both halves gives
+    $\bigl|\sum_{1 \le n \le X} \Lambda(n)\psi(n)n^{-i\tau}\bigr| \le X / (\log X)^2$.
+  \item \textbf{Twisted prime reciprocal sum:} Applying Abel summation and prime-power removal
+    (\texttt{M04B2C}) yields a uniform constant $C_2 \ge 0$ with
+    $\bigl|\sum_{A < p \le B} \psi(p)p^{-1-i\tau}\bigr| \le C_2$, hence the real part is at most $C_2$.
+  \item \textbf{Mertens assembly:} By \texttt{Selberg.mertens\_prime\_reciprocal\_interval},
+    \[
+      \sum_{A < p \le B} \frac{1}{p} \ge \log\!\left(\frac{\log b}{\log a}\right) - \frac{C_3}{\log a}
+      \ge \log\delta + \left(\tfrac13 - \varepsilon\right)\log\log Z - C_3.
+    \]
+    Choosing $c = (\tfrac13 - \varepsilon)/2 > 0$ and $X_0$ large enough that
+    $\tfrac12(\tfrac13 - \varepsilon)\log\log Z \ge C_2 + C_3 - \log\delta$ completes the proof.
+\end{enumerate}

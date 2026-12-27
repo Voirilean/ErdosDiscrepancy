@@ -197,3 +197,4 @@ import ErdosDiscrepancy.Impl.VanDerCorput.MeasureHelpers
 import ErdosDiscrepancy.Impl.VanDerCorput.Stochastic
 import ErdosDiscrepancy.Specs.LogAveragedElliott
 import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Specs.VKReduction

@@ -1,0 +1,26 @@
+\section{Card \texttt{M02D6C2A1CD\_WEIGHT}: Product Bound for Ford Lemma 5.1 Weights}
+
+We prove \texttt{vk\_big\_weight : VKBigWeightStatement}, corresponding to equations (5.10)--(5.11) of Ford (arXiv:1910.08209, p.~45).
+
+\subsection{Single-factor estimate}
+For $j \in [h, g]$ with $1 \le h \le g$, $N \ge 2$, $t = N^{\lambda}$, $M_1 = N^{1/4}$, $M_2 = N^{1/5}$, $M = \lfloor M_1 \rfloor$, $s \le 2^g$, $r \ge 13g$, and $M_2 \le M$, set
+\[
+  e_j = \min\!\bigl(j\mu_2,\; j - \lambda,\; \lambda - j(1 - \mu_1 - \mu_2)\bigr), \qquad
+  B_j = M_2^j N^{-e_j} = N^{j\mu_2 - e_j}.
+\]
+Because $N \ge 1$, the definition of $e_j$ directly yields $1 \le B_j$, $t M_2^j / N^j \le B_j$, and $N^j / (t M_1^j) \le B_j$.
+Bounding \texttt{VKWeight} by the second argument of $\min$:
+\begin{enumerate}
+  \item $2 s M_2^j / (r M^j) \le 2^g \le 2^{2g} B_j$ using $M_2 \le M$, $s \le 2^g$, and $r \ge 2$;
+  \item $s t M_2^j / (\pi j N^j) \le 2^g (t M_2^j / N^j) \le 2^{2g} B_j$ using $\pi j \ge 1$;
+  \item $4 \pi j (2N)^j / (r t M^j) \le 2^{2j} N^j / (t M_1^j) \le 2^{2g} B_j$ using $4\pi j < 13 g \le r$ and $M \ge M_1 / 2$ (from $M_1 \ge 1$);
+  \item $2 \le 2^{2g} B_j$ since $g \ge 1$.
+\end{enumerate}
+Summing these four bounds gives $W_j \le 4 \cdot 2^{2g} B_j = 2^{2g+2} M_2^j N^{-e_j}$.
+
+\subsection{Product over $j \in [h, g]$}
+When $h \le g$, multiplying over $j \in [h, g]$ (at most $g$ factors since $h \ge 1$) and using $(2g+2)(g+1-h) \le (2g+2)g \le 4g^2$ for $g \ge 1$ gives
+\[
+  \prod_{j=h}^g W_j \le 2^{4g^2} M_2^{\sum_{j=h}^g j} N^{-H(\lambda)}.
+\]
+When $g < h$, the product and sums are empty and $1 \le 2^{4g^2}$ holds trivially.

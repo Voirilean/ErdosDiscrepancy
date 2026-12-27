@@ -68,11 +68,13 @@ satisfies `1 ≤ T ≤ P^d ≤ 2P^d`.
 
 ## 2. How to finish `M02D6C2A1CAE` once the two missing cards land
 
-**Update 2026-12-27 12:00 UTC (session `d2b30ae7-4d36-4539-89c2-20b5d536049e`).**
-`FIX_M02D6C2A1CAE_CB2`, `…_WOO`, `…_GLUE`, `…_DEFS`, `…_PD`, `…_S46P` are now
-**COMPLETED** (their modules are in mainline); only `FIX_M02D6C2A1CAE_S34C`
-(`Lemma32Aux/S3ToS4.lean`) and `FIX_M02D6C2A1CAE_S6L` (`Lemma32Aux/S6ToL.lean`)
-are still open (both ACTIVE).
+**Update 2026-12-27 13:05 UTC (session `d2b30ae7-4d36-4539-89c2-20b5d536049e`).**
+All step cards are now **COMPLETED** and their modules are in mainline:
+`…_DEFS`, `…_GLUE`, `…_PHI`, `…_CB2`, `…_PD`, `…_S34C`, `…_S46P`, `…_WOO`,
+`…_S6L_TR` (layer A, `Lemma32Aux/S6ToLTransform.lean`), `…_S6L_BD` (layer B,
+`Lemma32Aux/S6ToLBStar.lean`) and `…_S6L` (`Lemma32Aux/S6ToL.lean`).
+`M02D6C2A1CAE` itself is delivered by that session (module below, `check --kind LEAN`
+on both the module and `src/Targets/M02D6C2A1CAE.lean` = PASSED).
 
 The **complete, ready-to-paste final module** is
 
@@ -137,9 +139,9 @@ card `FIX_M02D6C2A1CAE_GLUE` puts `AssemblyGlue.lean` into mainline.
 | — | `FIX_M02D6C2A1CAE_PHI` | `Section3Defs.lean` (`q^{j-ℓ}` fix) | COMPLETED |
 | 1 | `FIX_M02D6C2A1CAE_CB2` | `Lemma32Aux/CollisionBound.lean` | COMPLETED |
 | 2 | `FIX_M02D6C2A1CAE_PD` | `Lemma32Aux/PrimeDivisibility.lean` | COMPLETED |
-| 3 | `FIX_M02D6C2A1CAE_S34C` | `Lemma32Aux/S3ToS4.lean` | **ACTIVE** |
+| 3 | `FIX_M02D6C2A1CAE_S34C` | `Lemma32Aux/S3ToS4.lean` | COMPLETED |
 | 4 | `FIX_M02D6C2A1CAE_S46P` | `Lemma32Aux/S4VsS6.lean` | COMPLETED |
-| 5 | `FIX_M02D6C2A1CAE_S6L` | `Lemma32Aux/S6ToL.lean` | **ACTIVE** |
+| 5 | `FIX_M02D6C2A1CAE_S6L` | `Lemma32Aux/S6ToL.lean` | COMPLETED (layers `…_S6L_TR`, `…_S6L_BD`) |
 | — | `FIX_M02D6C2A1CAE_WOO` | `VKIntegralAux/WooleyLemma.lean` | COMPLETED |
 
 Note that `FIX_M02D6C2A1CAE_S34`/`…_S34B` (statements false: missing `1 ≤ q`

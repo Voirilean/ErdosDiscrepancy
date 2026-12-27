@@ -38,6 +38,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.Normalization
 import ErdosDiscrepancy.Impl.LogAveragedElliott.PrimeAveraging
 import ErdosDiscrepancy.Impl.LogAveragedElliott.RestrictionPrimes
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.ComplexHalaszAux.Corollary
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.ComplexHalaszAux.DerivativeMeanSquare
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.ComplexHalaszAux.KeyProposition
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.CosineSegment

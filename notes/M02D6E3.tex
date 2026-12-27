@@ -1,0 +1,57 @@
+\section{Card M02D6E3: Complex Granville--Soundararajan Theorem 1 and Corollary 1}
+
+\subsection*{Reference}
+Andrew Granville and K.\ Soundararajan, \emph{Decay of mean-values of multiplicative functions},
+\texttt{arXiv:math/9911246v1} (\texttt{docs/shared/papers/GranvilleSoundararajan1999-DecayMeanValues.pdf}),
+\S4 (pp.~19--20), Theorem~1 and Corollary~1.
+
+\subsection*{Main Declarations}
+In \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/ComplexHalaszAux/Corollary.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}):
+\begin{itemize}
+  \item \texttt{ComplexHalaszStatement}: For any completely multiplicative $1$-bounded $f : \mathbb{N} \to \mathbb{C}$,
+        $x \ge 3$, $T \ge 1$, and $M_0 \ge 0$ with $M_0 \le \mathrm{primeDist}(f, y, x)$ for all $|y| \le 2T$,
+        \[
+          \left\|\sum_{1 \le n \le x} f(n)\right\|
+          \le C x \left((M_0 + 1) e^{-M_0} + \frac{1}{T} + \frac{\log\log x}{\log x}\right)
+        \]
+        for an absolute constant $C > 0$.
+  \item \texttt{complex\_halasz : ComplexHalaszStatement}: Proof of the statement above.
+\end{itemize}
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Euler-product bound on $\operatorname{Re} s = 1$}
+        (\texttt{halaszLocalFactor\_eq\_inv\_one\_sub}, \texttt{norm\_local\_factor\_le\_complex},
+        \texttt{exists\_eulerProduct\_line\_bound}):
+        Because $f$ is completely multiplicative and $1$-bounded, each local Euler factor at $s = 1 + iy$
+        sums as a geometric series $(1 - f(p)p^{-(1+iy)})^{-1}$. Writing $w = f(p)p^{-iy}$ with $|w| \le 1$,
+        $r = \operatorname{Re} w \in [-1, 1]$, and $\delta = (1 - r)/p \in [0, 2/p]$, we have
+        \[
+          |1 - w/p|^{-1} \le (1 - r/p)^{-1}
+          \le (1 - 1/p)^{-1}(1 + \delta)^{-1}
+          \le (1 - 1/p)^{-1} \exp\!\left(-\frac{\delta}{1+\delta}\right)
+          \le (1 - 1/p)^{-1} \exp(4/p^2) e^{-\delta}.
+        \]
+        Multiplying over primes $p \le x$ and applying \texttt{halaszMertensProduct} yields
+        $\|F(1+iy)\| \le C_E (\log x) \exp(-\mathrm{primeDist}(f, y, x))$ with an absolute constant $C_E > 1$.
+  \item \textbf{Pointwise bounds (4.1)--(4.2)}
+        (\texttt{supNorm\_eulerProduct\_le\_one\_add\_inv}, \texttt{exists\_supNorm\_eulerProduct\_max\_bound}):
+        Direct Dirichlet-series comparison with $\sum_{n \ge 1} n^{-(1+\alpha)} \le 1 + 1/\alpha$ gives
+        $\sup_{|y| \le T} \|F(1+\alpha+iy)\| \le 1 + 1/\alpha$. Applying Montgomery's maximum principle
+        (\texttt{halaszMaximumPrinciple}, Lemma~2.2) with $\sum_{n \ge 1} \|\tilde{f}(n)\|/n \le \prod_{p \le x} (1 - 1/p)^{-1} \ll \log x$
+        and the hypothesis $M_0 \le \mathrm{primeDist}(f, y, x)$ on $|y| \le 2T$ gives
+        $\sup_{|y| \le T} \|F(1+\alpha+iy)\| \le C_E (\log x) e^{-M_0} + C_2 (\alpha/T) \log x$.
+  \item \textbf{Splitting the $\alpha$-integral} (\texttt{complex\_halasz}):
+        Set $L := C_E e^{-M_0}$. If $L > 1$, the trivial bound $\|\sum_{n \le x} f(n)\| \le x$ suffices since
+        $1 < C_E (M_0 + 1) e^{-M_0}$. Otherwise $L \le 1$, and we feed the pointwise bounds into
+        \texttt{complex\_key\_proposition} (Proposition~1, M02D6E2).
+        \begin{itemize}
+          \item If $L \log x \le 1$, splitting $[0, 1]$ at $\beta = 1/\log x$ and applying (4.2) gives
+                $(2/\log x)\int_0^1 \le 2L + L\log\log x + C_2/T \le 3C_E(M_0+1)e^{-M_0} + C_2/T + \log\log x/\log x$.
+          \item If $L \log x > 1$, splitting $[0, 1]$ at $\beta = 1/\log x$ and $\alpha_0 = 1/(L\log x) \in [\beta, 1)$,
+                using (4.2) on $[0, \alpha_0]$ and (4.1) on $[\alpha_0, 1]$, yields
+                $(2/\log x)\int_0^1 \le 3L + L\log(1/L) + C_2/T + \log\log x/\log x$.
+                Since $C_E > 1$, $\log(1/L) = M_0 - \log C_E \le M_0$, giving the target bound.
+        \end{itemize}
+\end{enumerate}

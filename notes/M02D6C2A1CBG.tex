@@ -1,0 +1,28 @@
+\section{Card \texttt{M02D6C2A1CBG}: H\"older Interpolation for $J_{s,k,h}(B)$ (Ford (4.19))}
+
+\subsection{Target Statement}
+We prove \texttt{VKIncompleteCountInterpStatement} (\texttt{vk\_incompleteCount\_interp}) in
+\texttt{SmoothSystemAux/HolderInterp.lean}, matching Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function}, Proc.\ London Math.\ Soc.\ (3) 85 (2002), \S4 eq.\ (4.19) (p.~41): for $h \le k$, $1 \le a < b$, and $a \le s \le b$,
+\[
+  J_{s,k,h}(B) \le J_{a,k,h}(B)^{\frac{b-s}{b-a}} \cdot J_{b,k,h}(B)^{\frac{s-a}{b-a}}.
+\]
+
+\subsection{Proof Outline}
+\begin{enumerate}
+  \item The boundary cases $s = a$ and $s = b$ reduce immediately via $x^1 = x$ and $x^0 = 1$ (valid in $\mathbb{R}$ even when $B = \emptyset$).
+  \item For $a < s < b$, set $M = \max_{x \in B} (x+1)^k$ and $N = b M + 1 > 0$. For every $r \le b$, every $r$-tuple $x \in B^r$, and every $j \in [h, k]$, we have $\sum_{i=1}^r x_i^j \le r M \le b M < N$.
+  \item For $\xi : [h, k] \to \mathrm{Fin}\, N$, define the exponential sum
+  \[
+    F(\xi) = \sum_{x \in B} \exp\!\left(\frac{2\pi i}{N} \sum_{j=h}^k x^j \xi_j\right).
+  \]
+  By 1D discrete Fourier orthogonality on $\mathrm{Fin}\, N$ and Fubini's theorem over $[h,k]$,
+  \[
+    \sum_{\xi} |F(\xi)|^{2r} = J_{r,k,h}(B) \cdot N^{|[h,k]|}
+    \qquad (r \in \{a, s, b\}).
+  \]
+  \item Setting $\theta = \frac{b-s}{b-a}$ and $\eta = \frac{s-a}{b-a}$, we have $\theta, \eta > 0$, $\theta + \eta = 1$, and $\theta a + \eta b = s$. Applying finite H\"older's inequality (\texttt{Real.inner\_le\_Lp\_mul\_Lq}) with conjugate exponents $1/\theta$ and $1/\eta$ to $c(\xi) = |F(\xi)|^2 \ge 0$ gives
+  \[
+    \sum_\xi c(\xi)^s \le \left(\sum_\xi c(\xi)^a\right)^\theta \left(\sum_\xi c(\xi)^b\right)^\eta.
+  \]
+  Dividing both sides by $N^{|[h,k]|} = (N^{|[h,k]|})^\theta (N^{|[h,k]|})^\eta$ yields the inequality.
+\end{enumerate}

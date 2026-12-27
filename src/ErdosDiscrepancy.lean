@@ -22,6 +22,7 @@ import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.ArithJ
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.CauchySchwarz
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Convolution
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Defs
+import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.GSUM
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Param
 import ErdosDiscrepancy.Impl.FourierReduction.CMFSpace
 import ErdosDiscrepancy.Impl.FourierReduction.Compactness

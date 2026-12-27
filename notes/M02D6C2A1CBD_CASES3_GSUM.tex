@@ -1,0 +1,27 @@
+\section*{M02D6C2A1CBD\_CASES3\_GSUM: Double-Counting Bound on $\sum_{g} L_g$}
+
+For $t < s$, we identify pairs of split tuples
+$((X_1, u_1), (X_2, u_2)) \in (B^t \times B^{s-t-1})^2$
+solving the incomplete Vinogradov system
+\[
+\sum_{i=1}^t X_{1,i}^j + \sum_{i=1}^{s-t-1} u_{1,i}^j
+= \sum_{i=1}^t X_{2,i}^j + \sum_{i=1}^{s-t-1} u_{2,i}^j
+\qquad (h \le j \le k)
+\]
+with solutions of the $(s-1)$-variable incomplete Vinogradov system on $B$,
+so the solution set $S$ has cardinality $|S| = J_{s-1,k,h}(B)$.
+
+For each $g \in \mathrm{gset}$, dropping the Jacobian condition on $X_2$ gives
+\[
+L_g \le \sum_{((X_1,u_1),(X_2,u_2)) \in S} \mathbf{1}_{\{J(X_1) \neq 0 \;\wedge\; g \mid J(X_1)\}}.
+\]
+Summing over $g \in \mathrm{gset}$ and exchanging the order of summation yields
+\[
+\sum_{g \in \mathrm{gset}} L_g
+\le \sum_{((X_1,u_1),(X_2,u_2)) \in S}
+  \sum_{g \in \mathrm{gset}} \mathbf{1}_{\{J(X_1) \neq 0 \;\wedge\; g \mid J(X_1)\}}.
+\]
+For each term in $S$, the inner sum is $0 \le N$ if $J(X_1) = 0$, and at most $N$ by the divisor-count hypothesis if $J(X_1) \neq 0$. Hence
+\[
+\sum_{g \in \mathrm{gset}} L_g \le |S| \cdot N = J_{s-1,k,h}(B) \cdot N.
+\]

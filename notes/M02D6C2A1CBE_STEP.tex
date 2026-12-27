@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Ford Lemma 4.2 induction step (card \texttt{M02D6C2A1CBE\_STEP})}
+\author{Voirilean session \texttt{2aea4edd-35b4-43e5-8d23-cd94dd0836b6}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference and scope}
+Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633, proof of Lemma~4.2,
+pp.~37--38, equations (4.13)--(4.15).  This card follows the split plan
+\texttt{docs/shared/notes/M02D6C2A1CBE-split-plan.md}, \S3.5 (STEP).
+
+The module
+\texttt{SmoothSystemAux/Lemma42Aux/Step.lean}
+exports the theorem \texttt{vk42\_step}.  It also contains the private auxiliary
+lemmas \texttt{smooth\_card\_le\_nu} (Lemma~2.3 rewritten in terms of
+$\nu=\log R/\log M$), \texttt{E\_range}, \texttt{E\_j\_formula},
+\texttt{E\_j\_sub\_f}, \texttt{pred\_mul\_alpha}, \texttt{E\_jm1\_eq},
+\texttt{B\_M\_exponent} and \texttt{B\_pow\_generic}.
+
+\section*{Statement}
+Let $k,h,t,L\in\mathbb N$ and $\eta,P,R\in\mathbb R$ satisfy the hypotheses of
+Lemma~4.2:
+\[
+  60\le k,\quad h\le k,\quad t+h=k+1,\quad 6t\le k,\quad 1\le L\le h/2,
+\]
+\[
+  0<\eta\le \frac{2}{3h},\quad 0<P,\quad R=P^\eta,\quad (2/\eta)^3\le R,
+\]
+and the cardinality lower bound $|C(Q,R)|\ge Q^{1/2}$ for
+$P^{1/3}\le Q\le P$.  Put $\alpha=1-1/h$, $P_j=P^{\alpha^{L-j}}$,
+$M_j=P^{\alpha^{L-j}}R^{-h(1-\alpha^{L-j})}$,
+$\eta_1=\log R/\log M_1$ and $C_L=C_L(k,h,L,t,\eta,P)$ as in
+\texttt{SmoothSystemAux/Defs.lean}.  For $2\le j\le L$ and
+$M\in[M_j,P_j]$, \texttt{vk42\_step} proves that the bound (4.13) at $j-1$,
+for all $M'\in[M_{j-1},P_{j-1}]$, implies (4.13) at $j$:
+\[
+  J_{tj,k,h}(C(M,R)) \le
+  (10\eta)^{\frac{tj}{\eta_1}}\, C_L\, (e^2 R)^{\frac t2 j(j-1)}
+  \, M^{\,2jt-\frac t2(h+k)+\Delta_j}.
+\]
+
+\section*{Proof}
+\paragraph{Setup.}
+Calling \texttt{vk42\_setup} gives $51\le h$, $1<P<R$,
+$\log R=\eta\log P$, $\alpha\in(0,1)$, $\alpha^{L-j}\in[3/5,1]$,
+$1<M_j\le P_j\le P\le M_j^3$, $(8jt)^{20}<M_j$, $0<\eta_1$,
+$\eta\le\eta_1\le3\eta$, the two ratio cases, the identities
+$(P_j)^\alpha=P_{j-1}$ and $(M_j)^\alpha/R=M_{j-1}$, the bounds
+$e^{t\,VKE(k,h,L,j)}\le C_L$ and $0\le f_j\le j(j-1)/(2h)$ for
+$f_j=j-(j-1)/h-h(1-\alpha^j)$.
+
+\paragraph{Applying Lemma 4.1.}
+Fix $j\in[2,L]$ and $M\in[M_j,P_j]$, and let $\nu=\log R/\log M$.  Since
+$M\in[M_j,P_j]$, we have $\nu\in[\eta,\eta_1]$ and $\eta/\alpha^{L-j}\le\nu$
+(the latter follows from $M\le P_j=P^{\alpha^{L-j}}$).  The hypotheses of
+\texttt{vk\_lemma41} hold with $s=tj$, $r=h$, $\eta=\nu$, $P=M$:
+$(8tj)^{20}<M$ and $|C(M,R)|\ge M^{1/2}$ from the hypotheses,
+$R=M^\nu$ by definition of $\nu$.  Hence
+\[
+  J_{tj,k,h}(C(M,R))\le \max(A,B).
+\]
+Using Lemma~2.3 (\texttt{vk\_smooth\_card\_upper}) with
+$u=\log M/\log R=1/\nu$ gives
+$|C(M,R)|\le M(2\nu)^{1/\nu}$; this is the lemma
+\texttt{smooth\_card\_le\_nu}.
+
+\paragraph{The $A$-branch.}
+With $s=tj$ and $r=h$, the $A$-term of Lemma~4.1 is
+\[
+  A=\Big((8tj)^2(8et^2)^{2/\nu}M^{1/h}\Big)^{t(j-1)}k^t|C(M,R)|^{tj}.
+\]
+The numerical inequality \texttt{keyA\_const} gives
+$(8tj)^2(8et^2)^{2/\nu}\le k^{4/\nu-1}$, while \texttt{keyB\_general}
+(with the ratio cases from the Setup) implies
+$4k^{2t(1/(h\nu)+1)}(2\nu)^{t/\nu}\le(10\eta)^{t/\eta_1}$, in particular
+$(2\nu)^{t/\nu}\le(10\eta)^{t/\eta_1}$.  Raising to the $j$-th power,
+and using the identity $M\le P^{\alpha^{L-j}}$ to get
+$1/\nu\le\alpha^{L-j}/\eta$, yields
+\[
+  A\le (10\eta)^{tj/\eta_1}\,
+      k^{4t(j-1)\alpha^{L-j}/\eta}\,
+      M^{tj+t(j-1)/h}.
+\]
+The exponent identity $tj+t(j-1)/h=E_j-tf_j$ (proved in
+\texttt{E\_j\_sub\_f}) splits the $M$-power into $M^{E_j}M^{-tf_j}$.  Since
+$M\ge M_j>1$ and $tf_j\ge0$,
+\[
+  M^{-tf_j}\le M_j^{-tf_j}
+  = P^{-tf_j\alpha^{L-j}}R^{htf_j(1-\alpha^{L-j})}
+  \le P^{-tf_j\alpha^{L-j}}R^{\frac t2 j(j-1)},
+\]
+using $f_j\le j(j-1)/(2h)$.  Finally
+\[
+  k^{4t(j-1)\alpha^{L-j}/\eta}P^{-tf_j\alpha^{L-j}}
+  = e^{t\,VKE(k,h,L,j)}\le C_L,
+\]
+and $R^{t j(j-1)/2}\le(e^2R)^{tj(j-1)/2}$, which completes the $A$-bound.
+
+\paragraph{The $B$-branch.}
+Here
+\[
+  B=4k^{2t(1/(h\nu)+1)}|C(M,R)|^t
+    \Big(\sum_{\lfloor M^{1/h}\rfloor<q\le\lfloor M^{1/h}R\rfloor}
+      J_{t(j-1),k,h}(C(M/q,R))^{\frac1{2t(j-1)}}\Big)^{2t(j-1)} .
+\]
+For $q$ in the summation range one has $M^{1/h}<q\le M^{1/h}R$.  Using
+$M\ge M_j$ and the identities $(M_j)^\alpha/R=M_{j-1}$,
+$(P_j)^\alpha=P_{j-1}$ from the Setup, one checks
+\[
+  M_{j-1}=\frac{(M_j)^\alpha}{R}
+  \le\frac{M^\alpha}{R}=\frac{M}{M^{1/h}R}
+  \le\frac Mq \le\frac{M}{M^{1/h}}=M^\alpha
+  \le(P_j)^\alpha=P_{j-1}.
+\]
+The induction hypothesis therefore applies to every $M'=M/q$.  Raising it
+to the power $1/(2t(j-1))$ and setting
+\[
+  E=-1+\frac{h(1-\alpha^{j-1})}{2(j-1)}
+\]
+(so that $E_{j-1}=-2t(j-1)E$, proved in \texttt{E\_jm1\_eq}), one gets
+\[
+  J_{t(j-1),k,h}(C(M/q,R))^{\frac1{2t(j-1)}}
+  \le (10\eta)^{\frac1{2\eta_1}} C_L^{\frac1{2t(j-1)}}
+     (e^2R)^{\frac{j-2}{4}}\, e\, R^{1/2} M^{-E} q^E .
+\]
+From \texttt{pow\_le\_one\_sub\_add\_sq} and \texttt{one\_sub\_inv\_le\_pow}
+(and $j-1\le h/2$) one obtains $-5/8\le E\le-1/2$; this is
+\texttt{E\_range}.  Hence the finite-sum estimate \texttt{vk42\_sum} gives
+\[
+  \sum_{\lfloor M^{1/h}\rfloor<q\le\lfloor M^{1/h}R\rfloor}q^E
+  \le e\,R^{1/2}M^{(E+1)/h}.
+\]
+Multiplying by the $|C(M,R)|^t$ bound, using \texttt{keyB\_general} for
+$4k^{2t(1/(h\nu)+1)}(2\nu)^{t/\nu}\le(10\eta)^{t/\eta_1}$, and collecting
+the exponents with $(h-1)\alpha^{j-1}=h\alpha^j$ (proved in
+\texttt{B\_M\_exponent} and \texttt{B\_pow\_generic}) yields
+\[
+  B\le (10\eta)^{tj/\eta_1} C_L (e^2R)^{\frac t2 j(j-1)}M^{E_j}.
+\]
+Combining the two branches gives (4.13) at $j$ and completes the induction
+step.
+
+\section*{Verification}
+The Lean~4 module compiles with no \texttt{sorry} or extra axioms;
+\texttt{vl.sh check --kind SOURCE}, \texttt{--kind LEAN} and
+\texttt{--kind CHECK} (axiom audit) all pass.
+
+\end{document}

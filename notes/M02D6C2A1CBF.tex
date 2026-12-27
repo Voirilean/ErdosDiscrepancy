@@ -1,0 +1,49 @@
+\section*{M02D6C2A1CBF: Ford Lemma 4.3 (Maximum Bound for $E_j$)}
+
+\subsection*{Declarations and Literature Alignment}
+This module implements
+\begin{itemize}
+  \item \texttt{VKLemma43Statement} and \texttt{vk\_lemma43} in
+  \texttt{SmoothSystemAux/Lemma43.lean},
+\end{itemize}
+formalizing Lemma 4.3 (pp.~38--40) of Kevin Ford,
+\emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) 85 (2002), 565--633 (arXiv:1910.08209).
+
+For integers $h \ge 2$, $k \ge 2$, $2 \le j \le L$ and reals $\eta > 0$, $A > 0$, $P \ge 1$
+with $\log P \ge A$ and $x := \frac{4\log k}{A\eta\alpha} < 1$ (where $\alpha = 1 - 1/h$),
+we prove
+\[
+  E_j \le \frac{4\log k}{\eta}\left(1 + h\left(1 + \frac{(1-x)\log(1-x)}{x}\right)\right).
+\]
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Nonnegativity of the $\log P$ coefficient.}
+  For $g(j) := j - \frac{j-1}{h} - h + h\alpha^j$, we have $g(2) = 0$ and
+  $g(j+1) - g(j) = \alpha(1 - \alpha^{j-1}) \ge 0$ for all $j \ge 2$, hence $g(j) \ge 0$
+  by induction. Since $\log P \ge A$, replacing $\log P$ by $A$ gives
+  $E_j \le \alpha^{L-j} F(j)$ where
+  $F(z) = A(h - 1/h - \alpha x + \alpha(x-1)z - h\alpha^z)$.
+
+  \item \textbf{Dropping $\alpha^{L-j}$.}
+  Applying $\log(1/(1-x)) \le \frac{1}{1-x} - 1$ yields $(1-x)\log(1-x) \ge -x$,
+  so the target right-hand side $R$ satisfies $R \ge \frac{4\log k}{\eta} > 0$.
+  Since $0 < \alpha^{L-j} \le 1$, it suffices to show $F(j) \le R$.
+
+  \item \textbf{Concave upper bound on $F(j)$.}
+  Set $c := -h\log\alpha > 0$. By convexity of $e^u \ge 1 + u$:
+  \begin{itemize}
+    \item If $c\alpha \le 1-x$ (stationary point $y \le 2$), expanding at $z_0 = 2$ gives
+    $F(j) \le F(2) = \frac{4\log k}{\eta} \le R$.
+    \item If $1-x < c\alpha$ ($y > 2$), expanding at $y = \frac{\log(\alpha(1-x)/c)}{\log\alpha}$
+    gives $F(j) \le F(y)$. Factoring out $A\alpha > 0$, using $1 \le c \le 1/\alpha$,
+    $(1-x)\log(1-x) \ge -x$, and $\log c \ge 1 - 1/c$, we reduce $R - F(y) \ge 0$
+    to $c^2\alpha \le 1$.
+  \end{itemize}
+
+  \item \textbf{Verification of $c^2\alpha \le 1$.}
+  Setting $t = \sqrt{1/\alpha} \ge 1$, the inequality $c^2\alpha \le 1$ is equivalent to
+  $2\log t \le t - t^{-1}$, which follows from
+  $\frac{d}{dt}(t - t^{-1} - 2\log t) = (1 - t^{-1})^2 \ge 0$.
+\end{enumerate}

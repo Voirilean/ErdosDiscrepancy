@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\title{M02D6C2A1BA: Kusmin--Landau first derivative test and one-step Weyl differencing}
+\author{Erd\H{o}s discrepancy project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Formal declarations}
+The module
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumMidLambdaAux.KusminLandau}
+defines the phase conventions
+\begin{itemize}
+  \item \texttt{expPhase} $x := e(x) = \exp(2\pi i x)$,
+  \item \texttt{delta} $h\,g\,x := g(x+h)-g(x)$,
+  \item \texttt{iterDelta} $hs\,g$ (iterated forward differences along the list $hs$),
+  \item \texttt{shiftProd} $hs := \prod_{h\in hs} h$,
+  \item \texttt{KLPhase} $g\,A\,B\,\rho$: $\rho>0$, $g\in C^1([A,B])$,
+        $|g'|$ is monotone (either nondecreasing or nonincreasing) on $[A,B]$,
+        and $\rho\le |g'(x)|\le \frac12$ for $x\in[A,B]$.
+\end{itemize}
+It proves
+\[
+  \texttt{KusminLandauStatement}:\qquad
+  \left\|\sum_{n\in\mathrm{Ioc}(A,B)} e(g(n))\right\|\le \frac{16}{\rho},
+\]
+and
+\[
+  \texttt{WeylDifferencingStatement}:\qquad
+  \left\|\sum_{n\in\mathrm{Ioc}(A,B)} a(n)\right\|^2
+  \le \frac{2(B-A)}{H}
+  \left((B-A)+2\sum_{d=1}^{H-1}
+  \left\|\sum_{n\in\mathrm{Ioc}(A,B-d)}a(n+d)\overline{a(n)}\right\|\right),
+\]
+for $1\le H\le B-A$ and $\|a(n)\|\le 1$ on $\mathrm{Ioc}(A,B)$.
+The conjunction is exported as \texttt{vdC\_building\_blocks}.
+
+\section*{Kusmin--Landau first derivative test}
+Put $\delta_n=g(n+1)-g(n)$ for $n=A,\dots,B-1$.
+By the mean value theorem, $\delta_n=g'(\xi_n)$ for some
+$\xi_n\in(n,n+1)$; hence
+$\rho\le |\delta_n|\le \frac12$, and $|\delta_n|$ is monotone because
+$|g'|$ is monotone on $[A,B]$.  Moreover $g'$ is continuous on the open
+interval $(A,B)$ and has no zeros there (as $|g'|\ge\rho>0$); the
+intermediate value theorem therefore shows that the signs of
+$\delta_n$ and $\delta_{n+1}$ agree.
+
+Writing $E_n=e(g(n))$ and $w_n=(e(\delta_n)-1)^{-1}$, one has
+$E_{n+1}-E_n=E_n(e(\delta_n)-1)$ and hence
+$E_n=w_n(E_{n+1}-E_n)$.  Abel summation in the form
+\texttt{Finset.sum\_range\_by\_parts} gives
+\[
+  \left|\sum_{n=A}^{B-1}E_n\right|
+  \le 2|w_{B-1}| + 2\sum_{n=A}^{B-2}|w_{n+1}-w_n|.
+\]
+For $|x|\le \frac12$,
+\[
+  |e(x)-1|=2|\sin(\pi x)|\ge 4|x|
+\]
+(using $\sin y\ge 2y/\pi$ for $0\le y\le\pi/2$), and
+$|e(x)-e(y)|\le 2\pi |x-y|$.  Consequently
+\[
+  |w_n|\le \frac{1}{4\rho},\qquad
+  |w_{n+1}-w_n|
+  \le \frac{\pi}{8}
+  \left|\frac{1}{|\delta_n|}-\frac{1}{|\delta_{n+1}|}\right|.
+\]
+Since $|\delta_n|$ is monotone, the last absolute differences telescope to
+at most $1/\rho$, yielding
+\[
+  \left|\sum_{n\in\mathrm{Ioc}(A,B)}E_n\right|
+  \le \frac{1}{2\rho}+\frac{\pi}{4\rho}
+  < \frac{16}{\rho}.
+\]
+The same argument proves the sharper constant
+$(1/2+\pi/4)/\rho$; the formal statement uses the pinned constant $16/\rho$.
+
+\section*{One-step Weyl differencing}
+Let $M=B-A$, $J=\mathrm{Ioc}(A,B+H-1)$ and extend $a$ by zero outside
+$\mathrm{Ioc}(A,B)$, denoted $b(n)$.  Put
+\[
+  Y_m=\sum_{h=0}^{H-1} b(m-h),\qquad m\in J.
+\]
+Every $b(n)$ with $n\in\mathrm{Ioc}(A,B)$ is counted exactly $H$ times in
+$\sum_{m\in J}Y_m$, so $\sum_{m\in J}Y_m=H\sum_{n\in\mathrm{Ioc}(A,B)}a(n)$.
+Cauchy--Schwarz gives
+\[
+  H^2\left\|\sum_{n\in\mathrm{Ioc}(A,B)}a(n)\right\|^2
+  \le |J|\sum_{m\in J}\|Y_m\|^2.
+\]
+Expanding the last square as a double sum over $h,k\in[0,H-1]$ and grouping
+terms with $h=k$ and $h\ne k$ yields
+\[
+  \sum_{m\in J}\|Y_m\|^2
+  \le H\sum_{n\in\mathrm{Ioc}(A,B)}\|a(n)\|^2
+  + 2H\sum_{d=1}^{H-1}
+    \left\|\sum_{n\in\mathrm{Ioc}(A,B-d)}a(n+d)\overline{a(n)}\right\|.
+\]
+The diagonal part is at most $HM$ because $\|a(n)\|\le 1$ and
+$|\mathrm{Ioc}(A,B)|=M$.  The off-diagonal term for a fixed difference
+$d$ is the autocorrelation sum appearing in the statement, and each
+ordered pair $(h,k)$ with $|h-k|=d$ contributes the same norm.  Finally
+$|J|=M+H-1\le 2M$, since $H\le M$, and cancelling $H^2$ gives the
+asserted inequality with the factor $2M/H$.
+
+\section*{References and alignment}
+The route follows the standard Kusmin--Landau first derivative test and
+one-step Weyl differencing as recorded in
+\texttt{docs/shared/notes/M02D6C2A1B-vdc-split-plan.md}, \S1.1, and in
+H.~L. Montgomery, \emph{Ten Lectures on the Interface between Analytic
+Number Theory and Harmonic Analysis}, Ch.~8; K.~Ford, \emph{Vinogradov's
+integral and bounds for the Riemann zeta function}, Proc. London Math.
+Soc. (3) 85 (2002), Theorem~2 and \S6.
+
+\end{document}

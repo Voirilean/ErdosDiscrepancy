@@ -1,0 +1,29 @@
+\section{FIX\_M02D6C2A1CBB\_UPPER: Upper Bound for Smooth Numbers (Ford Lemma 2.3)}
+
+\subsection{Formalized Declarations}
+Module: \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.SmoothSystemAux.SmoothCountAux.Upper}.
+\begin{itemize}
+  \item \texttt{VKSmoothCardUpperStatement}: pinned Prop matching Ford, arXiv:1910.08209, Lemma 2.3 (p.\ 11):
+  \[
+    \forall R, u \in \mathbb{R},\; (2u)^3 \le R,\; 90000 \le (2u)^3,\; 0 < u \implies
+    |C(R^u, R)| \le R^u (2/u)^u.
+  \]
+  \item \texttt{vk\_smooth\_card\_upper : VKSmoothCardUpperStatement}.
+\end{itemize}
+
+\subsection{Proof Outline}
+Set $z = 2u \ge 44.8$, $L = \log R$, $t = \log z \ge 3.7$, and $\beta = 1 - t/L \in [2/3, 1)$, so $R^{1-\beta} = z$.
+Let $S = \{p \in (\lfloor \sqrt{R} \rfloor, \lfloor R \rfloor] : p \text{ prime}\}$ and $A = \sum_{p \in S} p^{-\beta}$.
+\begin{enumerate}
+  \item \textbf{Rankin's trick and finite Euler product:} Every $n \in C(R^u, R)$ satisfies $1 \le n \le \lfloor R^u \rfloor$ and has all prime factors in $S$. Embedding $C(R^u, R)$ into $S \to \mathrm{Fin}(\lfloor R^u \rfloor + 1)$ via \texttt{Nat.factorization} and applying \texttt{Fintype.prod\_sum} and geometric series gives
+  \[
+    |C(R^u, R)| \le R^{u\beta} \sum_{n \in C(R^u, R)} n^{-\beta} \le R^{u\beta} \prod_{p \in S} (1 - p^{-\beta})^{-1}.
+  \]
+  \item \textbf{Tail bound:} Since $p > 300$ and $\beta \ge 2/3$, we have $p^{-\beta} \le 300^{-2/3} \le 1/40$, hence $(1 - p^{-\beta})^{-1} \le \exp(p^{-\beta} + \frac{40}{39} p^{-2\beta})$. Using an elementary MVT sum-to-power comparison (\texttt{sum\_Ioc\_rpow\_le}) for $n^{-4/3}$ over $n > 300$, we obtain $\sum_{p \in S} p^{-2\beta} \le 3 \cdot 300^{-1/3} \le 1/2$, giving $\prod_{p \in S} (1 - p^{-\beta})^{-1} \le \exp(A + 20/39)$.
+  \item \textbf{Abel summation and two-block estimate:} Applying \texttt{abel\_theta} with $g(x) = x^{-\beta}/\log x$, Chebyshev's bound $\theta(N) \le N \log 4$ (from \texttt{Selberg.SieveDensity.chebyshevTheta\_le}), and the MVT bound \texttt{gfun\_diff\_le} reduces $A$ to a boundary term $\le (\log 4)\, z/(L - \log 2)$ plus a sum over $\lfloor \sqrt{R}\rfloor \le n < \lfloor R \rfloor$. Splitting at $N_0 = \lceil R^{1/2}\rceil$, $N_1 = \lceil R^{3/4}\rceil$, $N_2 = \lceil R \rceil$ and bounding each block via \texttt{sum\_Ioc\_rpow\_le} yields
+  \[
+    A + \frac{20}{39} \le (\log 4)\left(\frac{z}{L - \log 2} + \frac{7\beta z}{5t} + \frac{21 z}{10 Lt} + \frac{39}{100}\right),
+  \]
+  using the global quadratic bounds $F(y) \le 7/5$ and $G(y) \le 21/10$ for $y = z^{-1/4}$.
+  \item \textbf{Numerical closure:} Splitting into $L \le 5t$ ($\beta \le 4/5$) and $L > 5t$ ($\beta < 1$) with $t \ge 3.7$, $z \ge 44.8$, and $\log 2 < 0.7$ verifies $A + 20/39 \le (\log 4)\, z / 2 = u \log 4$. Finally, $R^{u\beta} \cdot 4^u = R^u (2/u)^u$.
+\end{enumerate}

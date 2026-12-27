@@ -1,0 +1,14 @@
+\section*{M02D6C2A1CBD\_S4MOD: Modular Counting Bound for $\max_m B(m)$}
+
+This note accompanies \texttt{src/ErdosDiscrepancy/Impl/S4CaseAux/ModularCount.lean}, which proves \texttt{vk\_lemma41\_s4\_mod : VKLemma41S4ModStatement} (Ford, Proc.\ LMS~85 (2002), p.~35): for every $q \in \mathcal{C}(QR, R)$ with $q > Q = P^{1/r}$,
+\[
+  \max_m B(m) \le k^{2t\left(\frac{1}{r\eta} + 1\right)} \, q^{\frac{(r-h)(r-h+1)}{2}}.
+\]
+
+\subsection*{Proof Summary}
+\begin{enumerate}
+  \item \textbf{Lifting to $\bmod\, q^r$ (\texttt{VKModMaxB\_le\_lift})}: Since $q > P^{1/r}$ implies $\lfloor P \rfloor < q^r$, projecting the moment sums of $x \in [1, \lfloor P \rfloor]^t$ modulo $q^r$ yields $q^{r - (h+j)}$ compatible residue lifts for $h + j \le r$ and $1$ lift for $h + j > r$, whose product is $q^{(r-h)(r-h+1)/2}$. Thus $\max_m B(m) \le q^{(r-h)(r-h+1)/2} \max_n B'(n; q^r)$.
+  \item \textbf{Chinese Remainder Theorem (\texttt{VKModCountMod\_mul\_coprime}, \texttt{VKModCountMod\_prod\_primes})}: Reducing coordinatewise modulo coprime factors $A, B$ gives $B'(n; AB) \le B'(n; A) B'(n; B)$ (with Jacobian coprimality preserved via \texttt{VKJac41\_coprime\_congr}), hence $B'(n; q^r) \le \prod_{p^\ell \parallel q} B'(n; p^{\ell r})$.
+  \item \textbf{Prime-power bound via Lemma~2.4 (\texttt{VKModCountMod\_prime\_pow\_le})}: Applying \texttt{vk\_non\_singular\_assembled} to $f_j(X) = \sum_{i < t} X_i^{h+j} - n_j$ (total degree $\le h + j \le k$, Jacobian equal to \texttt{VKJac41}) after shifting $x_i \mapsto (x_i + p^m - 1) \bmod p^m$ yields $B'(n; p^{\ell r}) \le \prod_{j < t}(h + j) \le k^t$.
+  \item \textbf{Prime-factor count}: Every $p \mid q$ exceeds $\sqrt{R} = P^{\eta/2}$ and $\prod_{p \mid q} p \le q \le QR = P^{1/r + \eta}$, so $\omega(q) \le 2(1/(r\eta) + 1)$, giving $(k^t)^{\omega(q)} \le k^{2t(1/(r\eta) + 1)}$.
+\end{enumerate}

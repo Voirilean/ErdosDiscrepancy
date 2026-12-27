@@ -1,0 +1,9 @@
+\section*{M02D6C2A1CBD\_CASES3\_CS: Symmetry and Cauchy--Schwarz Bound $S_0 \le (8s)^2 I_2$}
+
+We prove four results for the $S_3$ case of Ford's Lemma~4.1:
+\begin{enumerate}
+  \item \texttt{vk\_case3\_TH\_eq}: swapping two coordinates $i, i_0 \ge t$ fixes the prefix $(x_0,\dots,x_{t-1})$ and preserves all power sums, giving $T_H(i) = T_H(i_0)$.
+  \item \texttt{vk\_case3\_S3\_le\_TH}: outside $S_2$, the prefix Jacobian $J(x)$ is nonvanishing by \texttt{VKJac41\_ne\_zero}, so $(x,y)$-symmetry and coordinate symmetry over $t \le i < s$ yield $S_3 \le 2(s-t) T_H(t)$.
+  \item \texttt{vk\_case3\_TH\_sq\_le}: grouping $s$-tuples by their power-sum vector in $\mathbb{N}^{[h,k]}$ and applying Cauchy--Schwarz gives $T_H(i_0)^2 \le I_2(i_0)\,S_0$.
+  \item \texttt{vk\_case3\_S0\_le\_I2}: combining $S_0 \le 4 S_3 \le 8 s T_H(t)$ with $T_H(t)^2 \le I_2(t) S_0$ yields $S_0 \le (8s)^2 I_2(t)$.
+\end{enumerate}

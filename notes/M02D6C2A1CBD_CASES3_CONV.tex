@@ -1,0 +1,7 @@
+\section*{M02D6C2A1CBD\_CASES3\_CONV: Convolution, Young, and Cauchy--Schwarz Bound for $N_2$}
+
+We prove \texttt{vk\_case3\_N2\_le}:
+\[
+  N_2 \le \Bigl(\sum_{g \in \mathrm{Gset}} \#_g^2\Bigr)\Bigl(\sum_{g \in \mathrm{Gset}} L_g\Bigr).
+\]
+Grouping valid parametrized tuples $(g, X, u, d, w)$ by their power-sum vector $v \in \mathbb{Z}^{[h,k]}$ expresses $N_2 = \sum_v a(v)^2$ with $a(v) = \sum_{g \in \mathrm{Gset}} c_g(v)$ and $c_g(v) = \sum_{(d,w) \in \mathrm{DW}_g} F_g(v - \varphi(dw))$. Applying Cauchy--Schwarz in $(d,w)$ and translation invariance of $v \mapsto v - \varphi(dw)$ yields $\sum_v c_g(v)^2 \le \#_g^2 L_g$. Finally, the discrete $\ell^2$ triangle inequality followed by Cauchy--Schwarz over $g \in \mathrm{Gset}$ gives $N_2 \le (\sum_g \#_g^2)(\sum_g L_g)$ without Fourier analysis.

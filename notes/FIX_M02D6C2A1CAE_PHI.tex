@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\title{Maintenance note: restoring the factor $q^{\,j-\ell}$ in the\\
+binomial-transform coefficients of Ford's Lemma 3.2\\
+(\texttt{VKPhiCoef} / \texttt{VKPhiFromPsi})}
+\author{Voirilean maintenance session \texttt{FIX\_M02D6C2A1CAE\_PHI}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Reference and the defect}
+
+\begin{itemize}
+  \item K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+    function}, Proc.~London Math.~Soc.~(3) \textbf{85} (2002), 565--633,
+    arXiv:1910.08209; \texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf}.
+    Lemma~3.2 occupies pp.~14--18; the differencing step is the passage from
+    (3.5) to (3.6) on pp.~16--17.
+  \item The printed display on p.~17 defining the new system reads
+    \[
+      \Phi_j(z)=\sum_{\ell=0}^{j}\binom{j}{\ell}\Psi_\ell(z)\,c^{\,j-\ell},
+    \]
+    \emph{without} the factor $q^{\,j-\ell}$.  As recorded in the shared split
+    plan \texttt{docs/shared/notes/M02D6C2A1CAE-split-plan.md}, \S2, the
+    printed formula is correct only for $q=1$.
+  \item In the mainline module
+    \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/\\
+    VKZeroFreeAux/ExpSumLargeLambdaAux/VKIntegralAux/Section3Defs.lean}
+    the (unused) declaration \texttt{VKPhiCoef} carried the printed, $q$-less
+    formula, and no corrected transform was available to the children
+    \texttt{M02D6C2A1CAEA}--\texttt{M02D6C2A1CAEG} of the Lemma~3.2 card
+    \texttt{M02D6C2A1CAE} (nor to the later iteration card
+    \texttt{M02D6C2A1CAG}).
+\end{itemize}
+
+\section*{Why the factor $q^{\,j-\ell}$ is forced}
+
+Write $x_i=pu_i-c$, $y_i=pv_i-c$ and $A_m=\sum_{i=1}^{s}(u_i^m-v_i^m)$, so that
+$A_0=0$.  Expanding with the binomial theorem,
+\[
+  q^{j}\sum_{i=1}^{s}\bigl(x_i^{j}-y_i^{j}\bigr)
+  =\sum_{\ell=0}^{j}\binom{j}{\ell}q^{j}p^{\ell}(-c)^{\,j-\ell}A_\ell
+  =(pq)^{j}A_j+\sum_{\ell=1}^{j-1}\binom{j}{\ell}q^{j}p^{\ell}(-c)^{\,j-\ell}A_\ell .
+\]
+Hence the equations (3.5) read
+\[
+  \sum_{i=1}^{k}\bigl(\Psi_j(z_i)-\Psi_j(w_i)\bigr)
+  =-(pq)^{j}A_j-\sum_{\ell=1}^{j-1}\binom{j}{\ell}q^{j}p^{\ell}(-c)^{\,j-\ell}A_\ell .
+\]
+To reach (3.6) one must eliminate the unknowns $A_m$ with $m<j$, i.e.\ take a
+triangular combination $\Phi_j=\sum_{\ell=1}^{j}\alpha_{j,\ell}\Psi_\ell$ with
+$\alpha_{j,j}=1$ and, for every $m<j$,
+\[
+  \sum_{\ell=m}^{j}\alpha_{j,\ell}\binom{\ell}{m}q^{\ell}p^{m}(-c)^{\,\ell-m}=0 .
+\]
+The choice $\alpha_{j,\ell}=\binom{j}{\ell}(qc)^{\,j-\ell}$ does the job, since
+\[
+  \sum_{\ell=m}^{j}\binom{j}{\ell}\binom{\ell}{m}(-1)^{\ell-m}
+  =\binom{j}{m}\sum_{t=0}^{j-m}\binom{j-m}{t}(-1)^{t}
+  =\binom{j}{m}(1-1)^{\,j-m}=0
+\]
+for $m<j$ (using $\binom{j}{\ell}\binom{\ell}{m}=\binom{j}{m}\binom{j-m}{\ell-m}$),
+while for $m=j$ the coefficient is $\alpha_{j,j}\binom{j}{j}q^{j}p^{j}=(pq)^{j}$.
+Therefore
+\[
+  \boxed{\;\Phi_j(z)=\sum_{\ell=1}^{j}\binom{j}{\ell}(qc)^{\,j-\ell}\Psi_\ell(z)\;}
+\]
+is the transform that turns (3.5) into (3.6).  For $q=1$ it reduces to the
+printed formula.
+
+\subsection*{The printed formula fails already at $j=2$}
+
+Take the printed $\Phi_2=2c\,\Psi_1+\Psi_2$.  From (3.5),
+\[
+  \sum_i\bigl(\Psi_1(z_i)-\Psi_1(w_i)\bigr)=-qp\,A_1,\qquad
+  \sum_i\bigl(\Psi_2(z_i)-\Psi_2(w_i)\bigr)=-q^{2}p^{2}A_2+2pcq^{2}A_1 .
+\]
+The left-hand side of (3.6) for $j=2$ then equals
+\[
+  2c(-qpA_1)+(-q^{2}p^{2}A_2+2pcq^{2}A_1)+(pq)^{2}A_2
+  =2pcq(q-1)A_1,
+\]
+which is $\ne 0$ as soon as $q>1$ and $A_1\ne 0$ (e.g.\ $s=1$, $u_1\ne v_1$):
+the discrepancy is exactly $2pcq(q-1)(u_1-v_1)$.  With the corrected
+$\Phi_2=2qc\,\Psi_1+\Psi_2$ the residual is $0$.
+
+\section*{What was changed in Lean}
+
+Only the file \texttt{Section3Defs.lean} was touched, and no existing
+declaration was altered (in particular \texttt{VKPhiCoef} keeps its name, type
+and body; only its documentation was corrected).
+
+\begin{itemize}
+  \item \texttt{VKPhiCoef c j l = binom(j,l) c\^(j-l)} is now documented as the
+    $q=1$ instance, and the module header lists the corrected objects.
+  \item New definition
+    \texttt{VKPhiCoefQ (q c : Int) (j l : Nat) : Int := (Nat.choose j l : Int) * (q * c) \^ (j - l)},
+    i.e.\ $\binom{j}{\ell}(qc)^{j-\ell}$, with a full docstring recording the
+    derivation above and the $j=2$ discrepancy.
+  \item New definition
+    \texttt{VKPhiFromPsi (k q : Nat) (Psi : Fin k -> Polynomial Int) (c : Int)}:
+    \[
+      \texttt{VKPhiFromPsi k q Psi c j}
+      =\sum_{l\in\texttt{Fin}(j+1)}
+        \texttt\{C (VKPhiCoefQ q c (j+1) (l+1)) * Psi (Fin.castLE \_ l)\},
+    \]
+    i.e.\ $\Phi_j(z)=\sum_{\ell=1}^{j}\binom{j}{\ell}(qc)^{j-\ell}\Psi_\ell(z)$
+    with the $1$-based convention of \texttt{VKPolyType}.
+  \item New lemmas: \texttt{VKPhiCoefQ\_one} (the bridge
+    \texttt{VKPhiCoefQ 1 c j l = VKPhiCoef c j l}), \texttt{VKPhiCoefQ\_self}
+    ($\binom{j}{j}(qc)^0=1$), \texttt{VKPhiCoefQ\_eq\_zero\_of\_lt}
+    (triangularity), \texttt{VKPhiCoefQ\_pow\_mul}
+    ($\texttt{VKPhiCoefQ q c j l}=q^{j-l}\,\texttt{VKPhiCoef c j l}$),
+    \texttt{VKPhiFromPsi\_eq\_zero\_of\_le} ($\Phi_j=0$ for $j+1\le d$).
+  \item New theorem \texttt{VKPhiFromPsi\_polyType}:
+    \[
+      \texttt{VKPolyType k d T Psi}\;\Longrightarrow\;
+      \texttt{VKPolyType k d T (VKPhiFromPsi k q Psi c)},
+    \]
+    formalising the sentence of p.~17 ``The leading coefficients of $\Phi_j$ and
+    $\Psi_j$ are equal, hence $\Phi$ is also of type $(d,T)$ (with the same value
+    of $m$)''; consequently $J_{k-d}(z;\Phi)=J_{k-d}(z;\Psi)$, so the coprimality
+    condition in (3.6) is inherited from (3.5).
+\end{itemize}
+
+\section*{Proof of \texttt{VKPhiFromPsi\_polyType}}
+
+Fix $j$ and put $n=j+1$.  Two private helpers are used.
+
+\begin{itemize}
+  \item \texttt{coeff\_finset\_sum}: $\bigl(\sum_{i\in s}f_i\bigr).\texttt{coeff}\,n
+    =\sum_{i\in s}(f_i).\texttt{coeff}\,n$ (induction over the finset).
+  \item \texttt{natDegree\_sum\_eq\_of\_unique\_max}: if $i_0\in s$,
+    $f_{i_0}\ne0$ and every other summand has strictly smaller \texttt{natDegree},
+    then $\sum_{i\in s}f_i$ has the same \texttt{natDegree} and
+    \texttt{leadingCoeff} as $f_{i_0}$.  (Upper bound by
+    \texttt{natDegree\_sum\_le\_of\_forall\_le}; lower bound and the leading
+    coefficient from
+    \texttt{le\_natDegree\_of\_ne\_zero} + \texttt{coeff\_eq\_zero\_of\_natDegree\_lt},
+    using \texttt{Finset.sum\_eq\_single}.)
+\end{itemize}
+
+For $n\le d$ every index $\ell+1\le n\le d$ has $\Psi_\ell=0$, so
+$\Phi_j=0$ (\texttt{VKPhiFromPsi\_eq\_zero\_of\_le}).  For $d<n$ the top term
+$\ell=j$ is $\texttt{C\ 1}*\Psi_j=\Psi_j$, of degree $n-d\ge1$ (hence nonzero),
+while every other term has degree at most $\ell+1-d<n-d$ (either it vanishes, or
+\texttt{natDegree\_mul\_le} bounds it by $0+(\ell+1-d)$).  The helper therefore
+gives $\texttt{natDegree}\,\Phi_j=n-d$ and
+$\texttt{leadingCoeff}\,\Phi_j=\texttt{leadingCoeff}\,\Psi_j
+=\bigl(n!/(n-d)!\bigr)2^mT$, with the same exponent $m$ as for $\Psi$.
+
+\section*{Verification}
+
+\begin{itemize}
+  \item \texttt{lake lean} on \texttt{Section3Defs.lean}: \texttt{PASSED}.
+  \item Whole-project check (\texttt{check --kind CHECK}): build
+    \texttt{completed successfully}, \texttt{Axiom audit passed: 3156 declarations}.
+  \item A downstream smoke test importing \texttt{Section3Defs} and
+    \texttt{VandermondeLemma} confirms that all new declarations are exported and
+    that $\texttt{VKPhiFromPsi 1 q Psi c 0 = Psi 0}$ (the identity at the first
+    index).
+  \item No \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/
+    \texttt{implemented\_by}/\texttt{unsafe} occurs in the delivered file.
+\end{itemize}
+
+\section*{Consequences for the split}
+
+The children of \texttt{M02D6C2A1CAE} can now import
+\texttt{VKPhiCoefQ}/\texttt{VKPhiFromPsi} instead of redefining the transform,
+and the type-preservation clause of \texttt{VKLemma32DefsStatement} (card
+\texttt{M02D6C2A1CAEA}) is available as \texttt{VKPhiFromPsi\_polyType}.  The
+pinned statement of \texttt{M02D6C2A1CAE} is unaffected, since it only asserts
+the existence of \emph{some} $\Phi$ of type $(d,T')$.
+
+\end{document}

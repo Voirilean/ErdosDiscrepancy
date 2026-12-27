@@ -30,8 +30,13 @@ counting lemmas of `VKSection3BasicStatement` used by the later cards of the
 * `VKCountK k s P Q Ψ q` — `K_s(P,Q;Ψ;q)` of (3.1);
 * `VKCountL k s P Q Ψ p q r` — `L_s(P,Q;Ψ;p,q,r)` of (3.2);
 * `VKPi x` — the prime counting function `π(x)`;
-* `VKPhiCoef c j l` — the binomial coefficients `binom(j,l) c^{j-l}` of the
-  transformation `Φ_j(z) = ∑_l binom(j,l) Ψ_l(z) c^{j-l}`;
+* `VKPhiCoef c j l` — the binomial coefficients `binom(j,l) c^{j-l}`, i.e. the
+  `q = 1` instance of `binom(j,l) (qc)^{j-l}`;
+* `VKPhiCoefQ q c j l` — the binomial coefficients `binom(j,l) (qc)^{j-l}` of the
+  transformation `Φ_j(z) = ∑_l binom(j,l) Ψ_l(z) (qc)^{j-l}` of Ford Lemma 3.2
+  (the printed display on p. 17 suppresses the factor `q^{j-l}`);
+* `VKPhiFromPsi k q Ψ c` — the binomial transform `Ψ ↦ Φ` of Ford Lemma 3.2,
+  which preserves the type `(d,T)` (`VKPhiFromPsi_polyType`);
 * `VKPhiRec k r Δ j` — the recursion of Ford Lemma 3.4 for the `φ_J`
   (`VKPhiRec k r Δ j (j-i) = φ_i`);
 * `VKJ k r Δ` — the maximal `j ≤ 9r/10` satisfying (3.8);
@@ -43,6 +48,11 @@ counting lemmas of `VKSection3BasicStatement` used by the later cards of the
 
 `vk_section3_basic : VKSection3BasicStatement` bundles the eight elementary
 counting lemmas of the split plan.
+
+`VKPhiFromPsi_polyType` shows that the binomial transform `Ψ ↦ Φ` of Ford
+Lemma 3.2 preserves the type `(d,T)` (same value of `m`), so that
+`J_{k-d}(z;Φ) = J_{k-d}(z;Ψ)` and the coprimality condition of (3.6) is
+inherited from (3.5).
 -/
 
 /-! ### Ford's `J_{s,k}(P)` -/
@@ -138,10 +148,217 @@ def VKCountL (k s : ℕ) (P Q : ℝ) (Ψ : Fin k → Polynomial ℤ) (p q r : �
 /-- The prime counting function `π(x)` (evaluated at `⌊x⌋₊`). -/
 def VKPi (x : ℝ) : ℕ := Nat.primeCounting ⌊x⌋₊
 
-/-- The binomial coefficients `binom(j,l) c^{j-l}` appearing in the
-transformation `Φ_j(z) = ∑_{l=0}^j binom(j,l) Ψ_l(z) c^{j-l}` of Ford Lemma
-3.2. -/
+/-- The binomial coefficients `binom(j,l) c^{j-l}`: the `q = 1` instance of the
+coefficients `binom(j,l) (qc)^{j-l}` of the transformation `Φ_j(z) =
+∑_{l=0}^j binom(j,l) Ψ_l(z) (qc)^{j-l}` of Ford Lemma 3.2.  Ford's printed
+display on p. 17 omits the factor `q^{j-l}`, which is legitimate only when
+`q = 1`; the corrected coefficients are `VKPhiCoefQ`, and `VKPhiCoefQ_one`
+reduces them to `VKPhiCoef` for `q = 1`. -/
 def VKPhiCoef (c : ℤ) (j l : ℕ) : ℤ := (Nat.choose j l : ℤ) * c ^ (j - l)
+
+/-! ### The binomial transform `Ψ ↦ Φ` of Ford Lemma 3.2 -/
+
+/-- The binomial coefficients `binom(j,l) (qc)^{j-l}` of the transformation
+`Φ_j(z) = ∑_{l=0}^j binom(j,l) Ψ_l(z) (qc)^{j-l}` of Ford Lemma 3.2 (p. 17).
+
+Ford's printed display reads `Φ_j(z) = ∑_{l=0}^j binom(j,l) Ψ_l(z) c^{j-l}`, that
+is, it suppresses the factor `q^{j-l}`; the printed formula is correct only for
+`q = 1`.  Indeed, substituting `x_i = p u_i - c`, `y_i = p v_i - c` into (3.5)
+and expanding with the binomial theorem gives
+
+`q^j ∑_i (x_i^j - y_i^j) = (pq)^j ∑_i (u_i^j - v_i^j)
+  + ∑_{l=1}^{j-1} binom(j,l) q^j p^l (-c)^{j-l} ∑_i (u_i^l - v_i^l)`,
+
+so passing from (3.5) to (3.6) requires eliminating the equations with index
+`l < j`; multiplying the `l`-th equation by `binom(j,l) q^{j-l}` kills every term
+with index `m < j`, because
+
+`∑_{l=m}^{j} binom(j,l) binom(l,m) (-1)^{l-m} = binom(j,m) (1-1)^{j-m} = 0`
+for `m < j`,
+
+while the term with `m = j` picks up the factor `binom(j,j) q^{j-j} = 1`.
+Hence the correct triangular transform is
+`Φ_j(z) = ∑_{l=1}^j binom(j,l) (qc)^{j-l} Ψ_l(z)`.  With the printed `q`-less
+formula, (3.5) and (3.6) already disagree at `j = 2`. -/
+def VKPhiCoefQ (q c : ℤ) (j l : ℕ) : ℤ := (Nat.choose j l : ℤ) * (q * c) ^ (j - l)
+
+/-- The binomial transform of Ford Lemma 3.2:
+`Φ_j(z) = ∑_{l=1}^{j} binom(j,l) (qc)^{j-l} Ψ_l(z)`.
+
+The index `j : Fin k` represents the polynomial `Φ_{j.val+1}`, exactly as in
+`VKPolyType`; the sum ranges over `l : Fin (j.val+1)`, i.e. over the polynomials
+`Ψ_{l.val+1}` with `1 ≤ l.val+1 ≤ j.val+1`.  Since `Ψ_0 = 0` is understood in
+Ford, the sum may as well start at `l = 0`.  The coefficient of the top term
+`l.val = j.val` is `binom(j+1,j+1) (qc)^0 = 1`, so `Φ_j` and `Ψ_j` have the same
+leading coefficient and `Φ` is of type `(d,T)` whenever `Ψ` is; see
+`VKPhiFromPsi_polyType`. -/
+def VKPhiFromPsi (k q : ℕ) (Ψ : Fin k → Polynomial ℤ) (c : ℤ) :
+    Fin k → Polynomial ℤ :=
+  fun j => ∑ l : Fin (j.val + 1),
+    Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1) (l.val + 1)) *
+      Ψ (Fin.castLE (Nat.succ_le_of_lt j.isLt) l)
+
+/-- Coefficients commute with finite sums. -/
+private lemma coeff_finset_sum {ι : Type*} (s : Finset ι) (f : ι → Polynomial ℤ)
+    (n : ℕ) : (∑ i ∈ s, f i).coeff n = ∑ i ∈ s, (f i).coeff n := by
+  classical
+  induction s using Finset.induction_on with
+  | empty => simp
+  | @insert a s ha ih =>
+      rw [Finset.sum_insert ha, Finset.sum_insert ha, Polynomial.coeff_add, ih]
+
+/-- If among the summands `f i`, `i ∈ s`, the one indexed by `i₀` has strictly
+largest degree, then the sum has the same degree and leading coefficient as
+`f i₀`. -/
+private lemma natDegree_sum_eq_of_unique_max {ι : Type*} (s : Finset ι)
+    (f : ι → Polynomial ℤ) (i₀ : ι) (hmem : i₀ ∈ s) (hne : f i₀ ≠ 0)
+    (hlt : ∀ i ∈ s, i ≠ i₀ → (f i).natDegree < (f i₀).natDegree) :
+    (∑ i ∈ s, f i).natDegree = (f i₀).natDegree ∧
+      (∑ i ∈ s, f i).leadingCoeff = (f i₀).leadingCoeff := by
+  have hle : (∑ i ∈ s, f i).natDegree ≤ (f i₀).natDegree := by
+    refine Polynomial.natDegree_sum_le_of_forall_le s f ?_
+    intro i hi
+    rcases eq_or_ne i i₀ with rfl | hne'
+    · exact le_rfl
+    · exact (hlt i hi hne').le
+  have hcoeff : (∑ i ∈ s, f i).coeff ((f i₀).natDegree) = (f i₀).leadingCoeff := by
+    rw [coeff_finset_sum, Finset.sum_eq_single i₀]
+    · rfl
+    · intro b hb hne'
+      exact Polynomial.coeff_eq_zero_of_natDegree_lt (hlt b hb hne')
+    · intro h
+      exact absurd hmem h
+  have hge : (f i₀).natDegree ≤ (∑ i ∈ s, f i).natDegree := by
+    refine Polynomial.le_natDegree_of_ne_zero ?_
+    rw [hcoeff]
+    exact Polynomial.leadingCoeff_ne_zero.mpr hne
+  refine ⟨le_antisymm hle hge, ?_⟩
+  unfold Polynomial.leadingCoeff
+  rw [le_antisymm hle hge]
+  exact hcoeff
+
+/-- `VKPhiCoef` is exactly the `q = 1` instance of `VKPhiCoefQ`. -/
+theorem VKPhiCoefQ_one (c : ℤ) (j l : ℕ) : VKPhiCoefQ 1 c j l = VKPhiCoef c j l := by
+  simp [VKPhiCoefQ, VKPhiCoef, one_mul]
+
+/-- The diagonal coefficient `binom(j,j) (qc)^0` equals `1`: the top term of the
+transform `Ψ ↦ Φ` is `Ψ_j` itself. -/
+theorem VKPhiCoefQ_self (q c : ℤ) (j : ℕ) : VKPhiCoefQ q c j j = 1 := by
+  simp [VKPhiCoefQ]
+
+/-- The transform is triangular: `VKPhiCoefQ q c j l = 0` for `l > j`. -/
+theorem VKPhiCoefQ_eq_zero_of_lt (q c : ℤ) {j l : ℕ} (h : j < l) :
+    VKPhiCoefQ q c j l = 0 := by
+  simp [VKPhiCoefQ, Nat.choose_eq_zero_of_lt h]
+
+/-- The corrected coefficient is `q^{j-l}` times the printed one. -/
+theorem VKPhiCoefQ_pow_mul (q c : ℤ) (j l : ℕ) :
+    VKPhiCoefQ q c j l = q ^ (j - l) * VKPhiCoef c j l := by
+  simp [VKPhiCoefQ, VKPhiCoef, mul_pow]
+  ring
+
+/-- `Φ_j = 0` for `j + 1 ≤ d` as soon as `Ψ_i = 0` for `i + 1 ≤ d`. -/
+theorem VKPhiFromPsi_eq_zero_of_le {k d q : ℕ} {Ψ : Fin k → Polynomial ℤ} {c : ℤ}
+    (hΨ : ∀ i : Fin k, i.val + 1 ≤ d → Ψ i = 0) {j : Fin k} (hj : j.val + 1 ≤ d) :
+    VKPhiFromPsi k q Ψ c j = 0 := by
+  unfold VKPhiFromPsi
+  refine Finset.sum_eq_zero fun l _ => ?_
+  have h1 : l.val + 1 ≤ d := by have := l.isLt; omega
+  rw [show Ψ (Fin.castLE (Nat.succ_le_of_lt j.isLt) l) = 0 from hΨ _ (by exact h1)]
+  simp
+
+/-- Ford Lemma 3.2 (p. 17): the leading coefficients of `Φ_j` and `Ψ_j` are
+equal, hence `Φ = VKPhiFromPsi k q Ψ c` is of type `(d,T)` (with the same value
+of `m`) whenever `Ψ` is.  Consequently `J_{k-d}(z;Φ) = J_{k-d}(z;Ψ)` and the
+non-singularity condition in (3.6) is inherited from (3.5). -/
+theorem VKPhiFromPsi_polyType {k d q : ℕ} {T : ℤ} {Ψ : Fin k → Polynomial ℤ} {c : ℤ}
+    (hΨ : VKPolyType k d T Ψ) : VKPolyType k d T (VKPhiFromPsi k q Ψ c) := by
+  obtain ⟨m, hm⟩ := hΨ
+  refine ⟨m, fun j => ?_⟩
+  have hjk : j.val + 1 ≤ k := Nat.succ_le_of_lt j.isLt
+  have hterm : ∀ l : Fin (j.val + 1),
+      ((l.val + 1 ≤ d → Ψ (Fin.castLE hjk l) = 0) ∧
+        (d < l.val + 1 → (Ψ (Fin.castLE hjk l)).natDegree = l.val + 1 - d ∧
+          (Ψ (Fin.castLE hjk l)).leadingCoeff =
+            ((Nat.factorial (l.val + 1) / Nat.factorial (l.val + 1 - d) : ℕ) : ℤ) * 2 ^ m * T)) :=
+    fun l => hm (Fin.castLE hjk l)
+  have hunfold : VKPhiFromPsi k q Ψ c j =
+      ∑ l : Fin (j.val + 1),
+        Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1) (l.val + 1)) * Ψ (Fin.castLE hjk l) := rfl
+  by_cases hnd : j.val + 1 ≤ d
+  · exact ⟨fun _ => VKPhiFromPsi_eq_zero_of_le (q := q) (c := c)
+        (fun i hi => (hm i).1 hi) hnd, fun h => absurd h (by omega)⟩
+  · have hdlt : d < j.val + 1 := by omega
+    refine ⟨fun h => absurd h (by omega), fun _ => ?_⟩
+    have hlastdeg :
+        (Ψ (Fin.castLE hjk (⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1)))).natDegree
+          = j.val + 1 - d :=
+      ((hterm ⟨j.val, Nat.lt_succ_self j.val⟩).2 hdlt).1
+    have hlastne :
+        Ψ (Fin.castLE hjk (⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1))) ≠ 0 := by
+      intro h0
+      rw [h0] at hlastdeg
+      simp at hlastdeg
+      omega
+    have hcoef : VKPhiCoefQ (q : ℤ) c (j.val + 1) (j.val + 1) = 1 := by
+      simp [VKPhiCoefQ]
+    have htop :
+        (Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1)
+            ((⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1)).val + 1)) *
+          Ψ (Fin.castLE hjk (⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1)))) =
+        Ψ (Fin.castLE hjk (⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1))) := by
+      simp only [Fin.val_mk]
+      rw [hcoef]
+      simp
+    have htermb : ∀ l : Fin (j.val + 1),
+        (Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1) (l.val + 1)) *
+            Ψ (Fin.castLE hjk l)).natDegree ≤ l.val + 1 - d := by
+      intro l
+      by_cases hle : l.val + 1 ≤ d
+      · rw [(hterm l).1 hle]
+        simp
+      · have h1 := ((hterm l).2 (by omega)).1
+        calc (Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1) (l.val + 1)) *
+                Ψ (Fin.castLE hjk l)).natDegree
+            ≤ (Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1) (l.val + 1))).natDegree +
+                (Ψ (Fin.castLE hjk l)).natDegree := Polynomial.natDegree_mul_le
+          _ = 0 + (l.val + 1 - d) := by rw [Polynomial.natDegree_C, h1]
+          _ = l.val + 1 - d := by ring
+    have hunique : ∀ l ∈ (Finset.univ : Finset (Fin (j.val + 1))),
+        l ≠ (⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1)) →
+        (Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1) (l.val + 1)) *
+            Ψ (Fin.castLE hjk l)).natDegree <
+          (Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1)
+              ((⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1)).val + 1)) *
+            Ψ (Fin.castLE hjk (⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1)))).natDegree := by
+      intro l _ hne
+      have hlt : l.val < j.val := by
+        have h2 : l.val ≠ j.val := fun h => hne (Fin.ext h)
+        have := l.isLt
+        omega
+      rw [htop, hlastdeg]
+      have := htermb l
+      omega
+    have htopne :
+        (Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1)
+            ((⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1)).val + 1)) *
+          Ψ (Fin.castLE hjk (⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1)))) ≠ 0 := by
+      rw [htop]
+      exact hlastne
+    obtain ⟨hdeg, hlc⟩ :=
+      natDegree_sum_eq_of_unique_max Finset.univ
+        (fun l => Polynomial.C (VKPhiCoefQ (q : ℤ) c (j.val + 1) (l.val + 1)) *
+          Ψ (Fin.castLE hjk l))
+        (⟨j.val, Nat.lt_succ_self j.val⟩ : Fin (j.val + 1)) (Finset.mem_univ _) htopne hunique
+    rw [hunfold]
+    refine ⟨?_, ?_⟩
+    · rw [hdeg]
+      simp only [Fin.val_mk]
+      rw [htop, hlastdeg]
+    · rw [hlc]
+      simp only [Fin.val_mk]
+      rw [htop]
+      exact ((hterm ⟨j.val, Nat.lt_succ_self j.val⟩).2 hdlt).2
 
 /-- The recursion of Ford Lemma 3.4 for the exponents `φ_J`:
 `φ_j = 1/r` and

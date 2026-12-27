@@ -1,0 +1,52 @@
+\section*{M04B2C: Abel Summation and Prime-Power Removal from a Twisted Chebyshev Bound}
+
+\subsection*{Declarations and Literature Alignment}
+This module implements
+\begin{itemize}
+  \item \texttt{twisted\_prime\_reciprocal\_sum\_le\_of\_chebyshev} in
+  \texttt{BorweinChoiCoons/PrimeSums/PerronTwist/AbelPrimeSum.lean},
+\end{itemize}
+corresponding to the partial-summation and prime-power-removal step in
+Matom\"aki--Radziwi\l\l{} (2015), Lemma~2, and Tao (2015), \S 4 Lemma~4.1.
+
+Given $4 \le A \le B$, a Dirichlet character $\psi \pmod r$, $\tau \in \mathbb{R}$,
+and the twisted Chebyshev bound
+\[
+  \Bigl\|\sum_{1 \le n \le X} \Lambda(n)\psi(n)n^{-i\tau}\Bigr\| \le \frac{X}{(\log X)^2}
+  \qquad (A \le X \le B),
+\]
+we prove the uniform bound
+\[
+  \Bigl\|\sum_{\substack{A < p \le B \\ p \text{ prime}}} \frac{\psi(p)p^{-i\tau}}{p}\Bigr\| \le 7.
+\]
+
+\subsection*{Proof Outline}
+Let $a(n) := \Lambda(n)\psi(n)n^{-i\tau}$ and $w(n) := \frac{1}{n\log n}$.
+\begin{enumerate}
+  \item \textbf{Prime-power removal.}
+  Splitting $\sum_{A < n \le B} a(n)w(n)$ into primes and non-primes, each prime term equals
+  $\psi(p)p^{-i\tau}/p$, while every non-prime term with $\Lambda(n) \ne 0$ is a higher prime
+  power $n = p^k$ ($k \ge 2$) contributing at most
+  $\frac{\log p}{p^k \cdot k\log p} \le \frac{1}{p^k}$. Mapping $n \mapsto (p,k)$ injectively
+  into $[2,B]^2$ and evaluating two finite telescoping sums yields a tail bound of at most
+  $\sum_{p=2}^{B} \frac{1}{p(p-1)} = 1 - \frac{1}{B} \le 1$.
+
+  \item \textbf{Finite Abel summation.}
+  For $A < B$, summation by parts gives
+  \[
+    \sum_{n=A+1}^{B} a(n)w(n)
+    = S(B)w(B) - S(A)w(A+1) + \sum_{n=A+1}^{B-1} S(n)\bigl(w(n)-w(n+1)\bigr),
+  \]
+  where $S(X) := \sum_{n=1}^{X} a(n)$. Since $\log 4 > 1$, the two boundary terms are each
+  bounded by $(\log A)^{-3} \le 1$ and $(\log B)^{-3} \le 1$.
+
+  \item \textbf{Telescoping bound on the middle sum.}
+  For $n \ge 4$, using $\frac{1}{n+1} \le \log(n+1) - \log n \le \frac{1}{n}$ gives
+  \[
+    \frac{n}{(\log n)^2}\bigl(w(n)-w(n+1)\bigr)
+    \le \frac{2}{(n+1)(\log n)^3}
+    \le 4\left(\frac{1}{(\log n)^2} - \frac{1}{(\log(n+1))^2}\right),
+  \]
+  whose sum over $A+1 \le n \le B-1$ telescopes to at most $\frac{4}{(\log(A+1))^2} \le 4$.
+  Combining all terms yields the uniform constant $C = 1 + 1 + 1 + 4 = 7$.
+\end{enumerate}

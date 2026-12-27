@@ -1,0 +1,159 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+
+\title{Card \texttt{M02D6C2A1CAF}: One Difference Step $L_s \to K_s$ (Ford, Lemma 3.3)}
+\author{Formalization Notes}
+\date{}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+
+\begin{document}
+\maketitle
+
+\section{Overview and Literature Alignment}
+
+This note documents the Lean 4 formalization of card \texttt{M02D6C2A1CAF}
+(\texttt{Targets.M02D6C2A1CAF}, theorem \texttt{verify\_m02d6c2a1caf : VKLemma33Statement}),
+implemented by \texttt{vk\_lemma33\_differencing} in
+\texttt{ErdosDiscrepancy/.../VKIntegralAux/Lemma33Differencing.lean}.
+
+The statement and proof follow K.~Ford, \emph{Vinogradov's integral and bounds for the
+Riemann zeta function}, Proc.\ London Math.\ Soc.\ (3) 85 (2002), 565--633
+(\texttt{arXiv:1910.08209}), Lemma~3.3 (pp.~18--19).
+
+\section{Statement}
+
+Let $k, s, d, r, p, q \in \mathbb{N}$ with $d \le s$, $2 \le r \le k$, $d + 2 \le k$,
+$q \ge 1$, and $p$ prime. Let $T \in \mathbb{Z}$ with $T \ge 1$, let $P \ge 1$ and $Q \ge 0$
+be real numbers, and let $\Phi = (\Phi_1, \dots, \Phi_k) \in (\mathbb{Z}[X])^k$ satisfy
+$\mathrm{VKPolyType}(k, d, T, \Phi)$, meaning:
+\begin{itemize}
+  \item $\Phi_j = 0$ for $1 \le j \le d$,
+  \item $\deg(\Phi_j) = j - d$ for $d + 1 \le j \le k$,
+  \item $\mathrm{lc}(\Phi_j) = T \cdot \frac{j!}{(j-d)!}$ for $d + 1 \le j \le k$.
+\end{itemize}
+Then there exist $T' \in \mathbb{Z}$ with $1 \le T \le T' \le P T$ and a polynomial family
+$\Upsilon = (\Upsilon_1, \dots, \Upsilon_k) \in (\mathbb{Z}[X])^k$ satisfying
+$\mathrm{VKPolyType}(k, d + 1, T', \Upsilon)$ such that
+\[
+  L_s(P, Q; \Phi, p, q, r)
+  \;\le\;
+  (2P)^k \max\!\Bigl(
+    k^k J_s(k; \lfloor Q \rfloor),\;
+    2 p^{-rk} \sqrt{J_s(k; \lfloor Q \rfloor)\, K_s(P, Q; \Upsilon, pq)}
+  \Bigr).
+\]
+Here $N = \lfloor P \rfloor$, $Q_n = \lfloor Q \rfloor$, $J_s(k; Q_n) = \mathrm{VKCompleteCount}(s, k, Q_n)$,
+$L_s = \mathrm{VKCountL}(k, s, P, Q, \Phi, p, q, r)$ counts tuples
+$(z, w, x, y) \in \{1,\dots,N\}^{2k} \times \{1,\dots,Q_n\}^{2s}$ with
+$z_i \equiv w_i \pmod{p^r}$ ($1 \le i \le k$) and
+\[
+  \sum_{i=1}^k \bigl(\Phi_j(z_i) - \Phi_j(w_i)\bigr)
+  + (pq)^j \sum_{i=1}^s \bigl(x_i^j - y_i^j\bigr) = 0
+  \qquad (1 \le j \le k),
+\]
+and $K_s = \mathrm{VKCountK}(k, s, P, Q, \Upsilon, pq)$ counts tuples without the congruence
+restriction.
+
+\section{Proof Architecture}
+
+\subsection{Polynomial Shift-Differencing}
+
+For any integer shift $c \ge 1$, define
+\[
+  \Upsilon_j(X) =
+  \begin{cases}
+    0, & 1 \le j \le d + 1,\\
+    \Phi_j(X + c) - \Phi_j(X), & d + 2 \le j \le k.
+  \end{cases}
+\]
+By the binomial expansion of $(X + c)^m - X^m$, any polynomial $P \in \mathbb{Z}[X]$ with
+$\deg P = m \ge 1$ satisfies $\deg(P(X+c) - P(X)) = m - 1$ and
+$\mathrm{lc}(P(X+c) - P(X)) = m c \cdot \mathrm{lc}(P)$.
+For $j \ge d + 2$, since $\deg \Phi_j = j - d \ge 2$ and
+$\mathrm{lc}(\Phi_j) = T \cdot j!/(j-d)!$, we obtain
+$\deg \Upsilon_j = j - (d + 1)$ and
+\[
+  \mathrm{lc}(\Upsilon_j)
+  = (j - d) c \cdot T \frac{j!}{(j-d)!}
+  = (c T) \frac{j!}{(j - (d+1))!}.
+\]
+Hence $\Upsilon$ satisfies $\mathrm{VKPolyType}(k, d + 1, cT, \Upsilon)$.
+Also $\Phi_{d+1}(z + c) - \Phi_{d+1}(z) = c \cdot \mathrm{lc}(\Phi_{d+1})$ is independent of $z$.
+
+\subsection{Discrete Fourier Orthogonality}
+
+Rather than integrating over $[0,1]^k$, we choose a sufficiently large modulus
+$M = 2 \cdot \mathrm{vkModulus}(k, s, N, Q_n, p, q, \Phi)$ strictly exceeding the absolute
+value of every coordinate of the Diophantine systems for both $\Phi$ and $\Upsilon$.
+Using the discrete additive characters
+$e_M(\alpha \cdot v) = \prod_{j=1}^k \exp(2\pi i \, (\alpha_j v_j \bmod M)/M)$
+on $(\mathbb{Z}/M\mathbb{Z})^k$, orthogonality gives exact finite-sum identities:
+\[
+  M^k J_s(k; Q_n) = \sum_{\alpha} |f(\alpha)|^{2s},
+  \qquad
+  M^k L_s = \sum_{\alpha} I(\alpha)^k |f(\alpha)|^{2s},
+\]
+where
+\[
+  f(\alpha) = \sum_{x=1}^{Q_n} e_M\!\bigl(\alpha \cdot ((pq)^j x^j)_{j=1}^k\bigr),
+  \qquad
+  I(\alpha) = \sum_{b \bmod p^r} \Bigl|\sum_{\substack{1 \le z \le N \\ z \equiv b \pmod{p^r}}} e_M(\alpha \cdot \Phi(z))\Bigr|^2 \ge 0.
+\]
+
+\subsection{Splitting $L_s = U_0 + U_1$ and Case Analysis}
+
+Partition the solutions counted by $L_s$ into $U_0$ (those with $z_i = w_i$ for some $i$)
+and $U_1$ (those with $z_i \neq w_i$ for all $i$), so $L_s = U_0 + U_1$.
+
+\paragraph{Case 1: $U_0 \ge U_1$.}
+Then $L_s \le 2 U_0$. Taking the shift $c = 1$ gives $T' = T$ (satisfying
+$1 \le T \le T' \le P T$ since $P \ge 1$) and $\mathrm{VKPolyType}(k, d+1, T', \Upsilon)$.
+By the union bound over $i_0 \in \{1,\dots,k\}$ and discrete Fourier orthogonality,
+\[
+  M^k U_0 \le k N \sum_{\alpha} I(\alpha)^{k-1} |f(\alpha)|^{2s}.
+\]
+Applying finite H\"older's inequality with exponents $\frac{k}{k-1}$ and $k$ to
+$I(\alpha)^{k-1} |f(\alpha)|^{2s} = (I(\alpha)^k |f(\alpha)|^{2s})^{(k-1)/k} (|f(\alpha)|^{2s})^{1/k}$
+yields
+\[
+  M^k U_0 \le k N (M^k L_s)^{1 - 1/k} (M^k J_s(k; Q_n))^{1/k}.
+\]
+Canceling $M^k$ and using $L_s \le 2 U_0$ gives $L_s \le (2 k N)^k J_s(k; Q_n) \le (2P)^k k^k J_s(k; Q_n)$.
+
+\paragraph{Case 2: $U_1 > U_0$.}
+Then $L_s \le 2 U_1$ and $U_1 \ge 1$, which forces $H := \lfloor N / p^r \rfloor \ge 1$.
+For each $h \in \{1,\dots,H\}$, define
+\[
+  g^*(\alpha, h) = \sum_{1 \le z \le N - h p^r} e_M\!\bigl(\alpha \cdot (\Phi(z + h p^r) - \Phi(z))\bigr).
+\]
+Splitting off-diagonal pairs $(z, w)$ with $z \equiv w \pmod{p^r}$ into $z > w$ and $z < w$
+expresses the off-diagonal sum as $D(\alpha) = \sum_{h=1}^H (g^*(\alpha, h) + g^*(-\alpha, h))$,
+so $M^k U_1 = \sum_\alpha D(\alpha)^k |f(\alpha)|^{2s}$.
+Using $\|g^*(-\alpha, h)\| = \|g^*(\alpha, h)\|$ and the power-mean inequality
+$(\sum_{h=1}^H a_h)^k \le H^{k-1} \sum_{h=1}^H a_h^k$, we get
+\[
+  M^k U_1 \le 2^k H^{k-1} \sum_{h=1}^H \sum_{\alpha} \|g^*(\alpha, h)\|^k |f(\alpha)|^{2s}.
+\]
+Selecting $h_0 \in \{1,\dots,H\}$ maximizing $\sum_\alpha \|g^*(\alpha, h)\|^k |f(\alpha)|^{2s}$
+and setting $c = h_0 p^r \in [1, N]$, we have $T' = c T \le P T$ and
+$\mathrm{VKPolyType}(k, d+1, T', \Upsilon)$.
+Because $\Phi_j(z+c) - \Phi_j(z) = 0$ for $j \le d$ and is constant in $z$ for $j = d + 1$,
+factoring out this unit-modulus constant phase gives $\|g^*(\alpha, h_0)\| = \|g_\Upsilon(\alpha)\|$,
+where $g_\Upsilon(\alpha) = \sum_{1 \le z \le N - c} e_M(\alpha \cdot \Upsilon(z))$.
+Finally, weighted Cauchy--Schwarz with weight $|f(\alpha)|^{2s}$ gives
+\[
+  \sum_{\alpha} \|g_\Upsilon(\alpha)\|^k |f(\alpha)|^{2s}
+  \le \sqrt{\Bigl(\sum_{\alpha} |f(\alpha)|^{2s}\Bigr)
+            \Bigl(\sum_{\alpha} \|g_\Upsilon(\alpha)\|^{2k} |f(\alpha)|^{2s}\Bigr)}
+  \le M^k \sqrt{J_s(k; Q_n)\, K_s(P, Q; \Upsilon, pq)},
+\]
+since $\sum_\alpha \|g_\Upsilon(\alpha)\|^{2k} |f(\alpha)|^{2s}$ counts the subset of solutions
+in $K_s(P, Q; \Upsilon, pq)$ with $z_i, w_i \le N - c$.
+Combining with $H \le N / p^r \le P / p^r$ and $L_s \le 2 U_1$ yields
+\[
+  L_s \le 2 (2 H)^k \sqrt{J_s(k; Q_n)\, K_s(P, Q; \Upsilon, pq)}
+      \le (2P)^k \cdot 2 p^{-rk} \sqrt{J_s(k; Q_n)\, K_s(P, Q; \Upsilon, pq)}.
+\]
+\end{document}

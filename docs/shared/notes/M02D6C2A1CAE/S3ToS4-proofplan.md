@@ -110,3 +110,13 @@ Once `_NEWTON` and `_FOURIER` are in mainline, `S3ToS4.lean` only has to
 (`Fintype.card` manipulations: partition by the fibre, then by `T`),
 (2) prove the factorisation `∑_T n_c(T)·e(τT/N) = R(τ)·∏_i G_{c_i}(τ)` used in Step 3,
 (3) run Step 5.
+
+
+## 6. Reference implementation available
+
+A **complete and compiling** implementation of the module requested by
+`FIX_M02D6C2A1CAE_S34B_FOURIER` (`Lemma32Aux/DiscreteFourier.lean`) is in
+`docs/shared/notes/M02D6C2A1CAE/DiscreteFourier-reference.lean`; it can be pasted
+verbatim into the card's `ownedPaths` file (it imports only `Mathlib`, contains no
+`sorry`/`axiom`/`native_decide`, and provides exactly the API listed in that card's
+description, so its target `verify_*` theorems go through unchanged).

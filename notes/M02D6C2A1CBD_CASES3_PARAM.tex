@@ -1,0 +1,7 @@
+\section*{M02D6C2A1CBD\_CASES3\_PARAM: Parametrisation $I_2 \le N_2$}
+
+We prove \texttt{vk\_case3\_I2\_le\_N2}: for $B \subseteq C(P,R)$ and $t < s$,
+\[
+  I_2(t) = \mathrm{VKCase3I2}(k,h,t,s,r,P,B,\langle t\rangle) \le \mathrm{VKCase3N2}(k,h,t,s,r,P,R,B) = N_2.
+\]
+For each $s$-tuple $x \in B^s$ with $J(x_0,\dots,x_{t-1}) \neq 0$ and $x_t \mathrel{D(P^{1/r})} J(x_0,\dots,x_{t-1})$, we split $x$ via the equivalence $\mathrm{Fin}\,t \oplus \mathrm{Fin}(s-t-1) \oplus \mathrm{Unit} \simeq \mathrm{Fin}\,s$ into $(X, u, x_t)$, choose a witness divisor $d \mid x_t$ with $d \le P^{1/r}$ and $s_0(x_t/d) \mid s_0(J(X))$, and set $w = x_t/d$ and $g = s_0(w) \in \mathrm{VKCase3Gset}(P,R)$. Because $(X, u, dw)$ uniquely recovers $x$ and preserves every power sum $\sum_i x_i^j$, the pair map $(x,y) \mapsto (\mathrm{toParam}(x), \mathrm{toParam}(y))$ is injective into the $N_2$ solution set.

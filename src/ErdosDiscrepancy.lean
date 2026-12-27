@@ -18,6 +18,7 @@ import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.ContourShift
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.TwistedPerron
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.TwistedPerron.Aux
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Defs
+import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Param
 import ErdosDiscrepancy.Impl.FourierReduction.CMFSpace
 import ErdosDiscrepancy.Impl.FourierReduction.Compactness
 import ErdosDiscrepancy.Impl.FourierReduction.Complexification

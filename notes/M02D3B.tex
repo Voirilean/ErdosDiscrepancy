@@ -1,0 +1,21 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D3B: reduction of the minor arc integral to dyadic block sums}
+Target \texttt{DyadicReductionStatement} (MRT, arXiv:1503.05121v3, \S3), proved
+with $C=2$.
+\begin{itemize}
+\item Terms of the short sum outside $1\le n\le X$ vanish, so
+$\int\theta(x)\sum_{x\le n\le x+H}c_n\,dx=\sum_{n\le X}c_n\Theta(n)$,
+$\Theta(y)=\int_{y-H}^{y}\theta$.
+\item Apply the corrected Ramar\'e identity (3.2), substitute $n=mp$, and split
+the primes of $[P_1,Q_1]$ into the blocks $[2^j,2^{j+1}]$, which are disjoint on
+primes.
+\item In a block, replace the denominator $1_{p\nmid m}+\#$ by $1+\#$. Only
+$p\mid m$ contributes, each term by at most $H$, and there are at most $2X/P$
+such pairs.
+\item For $p\le Q_1<P_i$ ($i\ge2$), the condition $mp\in S'$ depends only on
+$m$, so the main term is $\sum_m c'_mB_m$ with $|c'_m|\le1$, hence at most
+$T_P$.
+\end{itemize}
+\end{document}

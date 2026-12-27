@@ -53,6 +53,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.Halasz
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.PrimeSum
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.Defs
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.PrimePairUpper
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.ReduceToDyadic
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.TubeVolume
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.Vinogradov
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux.Core

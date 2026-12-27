@@ -1,0 +1,52 @@
+\section*{M02D5D: Granville--Harper--Soundararajan Proposition 2.1 ($\kappa=1$)}
+
+Lean wrapper: \texttt{ShortSumsAux/LowFreqBound/HalaszProp.lean}, theorem
+\texttt{ghsProp21 : GHSProp21Statement}, proved by \texttt{ghsMain}.
+
+\paragraph{Source.} A. Granville, A. J. Harper, K. Soundararajan, \emph{A new proof of
+Hal\'asz's theorem, and its consequences}, arXiv:1706.03749, \S 2, Proposition 2.1
+(equations (2.1)--(2.2)), with the specialization to completely multiplicative
+$f:\mathbb N\to\mathbb C$ satisfying $\lVert f(n)\rVert\le1$ for all $n\ge1$
+(equivalently $\lvert\Lambda_f(n)\rvert\le\Lambda(n)$), i.e.\ $\kappa=1$.
+
+\paragraph{Definitions.} In \texttt{HalaszProp/Defs.lean} (card \texttt{M02D5D1}) we define
+the $y$-smooth and $y$-rough factors \texttt{ghsSmall}, \texttt{ghsLarge}, the von Mangoldt
+function $\Lambda_\ell$ (\texttt{lambdaEll}), the finite Euler product
+$S(s)=\prod_{p\le y}(1-f(p)p^{-s})^{-1}$ (\texttt{ghsS}), the rough Dirichlet series
+$L(s)=\sum_{p(n)>y}f(n)n^{-s}$ (\texttt{ghsL}), the truncated logarithmic-derivative sum
+$M_{y,x}(s)=\sum_{y<m<x/y}\Lambda_\ell(m)m^{-s}$ (\texttt{ghsLambdaSum}), the GHS
+triple integral \texttt{ghsTripleIntegral} with $\eta=1/\log y$ and
+$c_0=1+1/\log x$, and the proposition \texttt{GHSProp21Statement}: there is an absolute
+constant $C>0$ such that for $10\le y$, $y^2\le x$, $1\le T\le x^{9/10}$,
+completely multiplicative $f$, and $\lVert f(n)\rVert\le1$ for $n\ge1$,
+\[
+\left\lVert \frac{1}{\pi i}\int_0^\eta\int_0^\eta\int_{c_0-iT}^{c_0+iT}
+ S(s-\alpha-\beta)L(s+\beta)M_{y,x}(s-\beta)M_{y,x}(s+\beta)
+ \frac{x^{s-\alpha-\beta}}{s-\alpha-\beta}\,ds\,d\beta\,d\alpha
+ -\sum_{n\le x}f(n)\right\rVert
+ \le C\left(\frac{x\log y}{\log x}+\frac{x\log x}{T}\right).
+\]
+
+\paragraph{Proof structure.} The child cards follow the paper route:
+\begin{itemize}
+\item \texttt{M02D5D1}: elementary setup, \texttt{ghsDefs} (complete multiplicativity of
+$s$ and $\ell$, convolution $f=s*\ell$, $\lVert\Lambda_\ell(n)\rVert\le\Lambda(n)$,
+Dirichlet-series identities and nonvanishing of $S$ for $\Re s>0$).
+\item \texttt{M02D5D2}: GHS Lemma 2.3, Shiu's Brun--Titchmarsh inequality for completely
+multiplicative $0\le g\le1$ at $q=1$ (\texttt{ghsShiu}).
+\item \texttt{M02D5D3}: quantitative truncated Perron formula
+(\texttt{ghsQuantitativePerron}).
+\item \texttt{M02D5D4}: Lemma 2.2, identity (2.3)=(2.4), in both the full $L'/L$ form
+(\texttt{ghsLemma22}) and the finite-$M_{y,x}$ form (\texttt{ghsLemma22\_trunc}).
+\item \texttt{M02D5D5}: Lemma 2.4, the two error sums are $\ll x\log y/\log x$
+(\texttt{ghsLemma24}).
+\item \texttt{M02D5D6}: Lemma 2.5, the tail $T\le|t|\le U$ is $\ll x\log x/T$ uniformly in
+$U$, and equation (2.6) (\texttt{ghsLemma25}, \texttt{ghsEq26}).
+\item \texttt{M02D5D7}: assembly \texttt{ghsMain : GHSProp21Statement} in
+\texttt{HalaszProp/Main.lean}. For non-integer $x$, identity (2.3) on $\Re s=2$ is shifted
+by Cauchy's theorem to $\Re s=c_0-\alpha-\beta/2$, then substituted into the (2.5)
+integral on $\Re w=c_0$, split at $|t|=T$ and bounded by Lemma 2.5; the substitution
+$\beta=2\beta'$ yields the normalization $1/(\pi i)$ of (2.1). Integer $x$ follows by a
+left limit $x'\to x^-$ (the case $x=y^2$ has $M_{y,x}\equiv0$).
+\end{itemize}
+The present card only exposes the final wrapper \texttt{ghsProp21 := ghsMain}.

@@ -66,9 +66,14 @@ def VKCase3ACount (k h t s r : ℕ) (P : ℝ) (B : Finset ℕ) (i : Fin s)
     VKDvdRel (P ^ ((1 : ℝ) / (r : ℝ))) (x i : ℕ)
       (VKJac41 h k t (VKPrefix s t (fun a => (x a : ℕ)))) }
 
-/-- `I₂ = ∑_v a(v)^2` (the Cauchy–Schwarz loss in Ford p. 31). -/
+/-- `I₂ = ∑_v a(v)^2` (the Cauchy–Schwarz loss in Ford p. 31).
+For `t ≥ s` the quantity is never used (both `PARAM` and `CS` assume
+`t < s` via `VKLemma41Hyp`); we set it to `0` there so that all definitions
+are total and the unguarded statements of the sibling cards remain true. -/
 def VKCase3I2 (k h t s r : ℕ) (P : ℝ) (B : Finset ℕ) (i : Fin s) : ℕ :=
-  ∑ v ∈ VKCase3ValFinset t s k P B, (VKCase3ACount k h t s r P B i v) ^ 2
+  if t < s then
+    ∑ v ∈ VKCase3ValFinset t s k P B, (VKCase3ACount k h t s r P B i v) ^ 2
+  else 0
 
 /-- Parametrised tuples `(X, u, d, w)` of Ford p. 32: `X ∈ B^t`, `u ∈ B^{s-t-1}`,
 `d ∈ C(P^{1/r}, R)` and `w ∈ C(P/d, R)`. -/
@@ -90,9 +95,14 @@ def VKCase3N2Count (k h t s r : ℕ) (P R : ℝ) (B : Finset ℕ)
         (∑ a : Fin (s - t - 1), ((τ.2.1 a : ℕ) ^ (h + (j : ℕ)))) +
         ((((τ.2.2.1 : ℕ) * (τ.2.2.2 : ℕ))) ^ (h + (j : ℕ))) = v j }
 
-/-- `N₂ = ∑_v a'(v)^2`. -/
+/-- `N₂ = ∑_v a'(v)^2`.  For `t ≥ s` the quantity is set to `0`: the `CONV`
+target has no `t < s` hypothesis, and with `t ≥ s` the `s-1`-tuples of `L_g`
+no longer match the `t`-tuples of `N₂` (the inequality fails for unguarded
+`N₂`, e.g. `t = s = 2`, `h = 1`). -/
 def VKCase3N2 (k h t s r : ℕ) (P R : ℝ) (B : Finset ℕ) : ℕ :=
-  ∑ v ∈ VKCase3ValFinset t s k P B, (VKCase3N2Count k h t s r P R B v) ^ 2
+  if t < s then
+    ∑ v ∈ VKCase3ValFinset t s k P B, (VKCase3N2Count k h t s r P R B v) ^ 2
+  else 0
 
 /-! ## Elementary consequences of `VKLemma41Hyp` -/
 

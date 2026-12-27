@@ -1,0 +1,52 @@
+\section*{H09: Granville--Soundararajan, Theorem 1 (nonnegative real case)}
+
+\paragraph{Target.}
+\texttt{src/Targets/H09.lean} asks for
+\[
+  \texttt{verify\_h09} :
+  \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.HalaszTheoremOneStatement}
+  := \texttt{halaszTheoremOne}.
+\]
+The statement was pinned in \texttt{docs/shared/notes/statement-pins/H09.md}:
+\[
+  \exists C>0,\ \forall f:\mathbb N\to\mathbb R\ \text{multiplicative},\
+  0\le f\le 1,\ \forall x,T,\ 3\le x,\ 1\le T,
+\]
+with \(L=\|F(1)\|/\log x\) and \(F(s)=\prod_{p\le x}\bigl(1+\sum_{k\ge1}f(p^k)p^{-ks}\bigr)\),
+\[
+  \frac1x\Bigl|\sum_{n\le x} f(n)\Bigr|
+  \le L\Bigl(\log\frac{e^\gamma}{L}+\frac{12}{7}\Bigr)
+     + C\Bigl(\frac1T+\frac{\log\log x}{\log x}\Bigr).
+\]
+Both the definition and its proof live in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/HalaszAux/TheoremOne.lean}.
+
+\paragraph{Paper reference.}
+A.~Granville and K.~Soundararajan, \emph{Decay of mean-values of multiplicative
+functions}, arXiv:math/9911246 (Canad.\ J.\ Math.\ 55 (2003), 1191--1230),
+Theorem 1 (nonnegative real case, all \(L\)); see also the roadmap
+\texttt{docs/shared/notes/halasz-gs-references.md}.
+
+\paragraph{Proof architecture (all already in main).}
+\begin{itemize}
+\item For \(L\le 1\): \texttt{TheoremOneAux.halaszTheoremOneSmallL} (card H09C),
+  obtained from Proposition 1 (H08) together with the pointwise bounds (4.1)--(4.2)
+  (H09B) and the elementary integral bounds of \S4 (4.3)--(4.4) (H09A).
+\item For \(L>1\): the left-hand side is at most \(1\), since
+  \(|\sum_{n\le x}f(n)|\le\lfloor x\rfloor_{\!+}\le x\).
+  The function \(\varphi(L)=L(\gamma+12/7-\log L)\) satisfies \(\varphi(L)\ge1\)
+  on \([1,8]\) (splitting at \(e\) and \(4\), and using concavity of \(\log\)
+  at \(8\)). The sharp Mertens-type bound
+  \(\|F(1)\|\le\prod_{p\le x}(1-1/p)^{-1}\) together with H02
+  (\texttt{halaszMertensProduct}) yields \(L\le e^\gamma+C_M/\log x\).
+  If \(\log x\ge C_M/(8-e^\gamma)\) then \(L\le8\) and the main term dominates;
+  otherwise \(\log\log x/\log x\) is bounded below by a positive constant while
+  \(L\le B:=e^\gamma+C_M/\log3\), and \(\varphi(L)\ge -B\log B\) on \([1,B]\),
+  so a sufficiently large constant \(C\ge C_1\) absorbs the left-hand side.
+\end{itemize}
+
+\paragraph{Integrity.}
+No \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/
+\texttt{implemented\_by}/\texttt{unsafe}; no \texttt{Targets.*} imports in
+\texttt{Impl}. Verified by \texttt{check --kind SOURCE}, \texttt{check --kind LEAN}
+and \texttt{check --kind CHECK} (axiom audit passed).

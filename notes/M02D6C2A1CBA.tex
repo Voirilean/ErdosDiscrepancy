@@ -1,0 +1,188 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref,geometry}
+\geometry{margin=1in}
+
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+
+\title{Card \texttt{M02D6C2A1CBA}: Ford \S4 definitions moved to
+  \texttt{SmoothSystemAux/Defs.lean} and elementary counting}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Scope of the card}
+
+This card is the root of the single-sink DAG into which card \texttt{M02D6C2A1CB}
+(Ford's Theorem 4, incomplete Vinogradov systems over $C(P,P^\eta)$) was split; the split
+plan is \texttt{docs/shared/notes/M02D6C2A1CB-ford4-split-plan.md}.  Its purpose is
+purely structural:
+
+\begin{enumerate}
+\item move the three definitions \texttt{VKSmoothSet}, \texttt{VKIncompleteCount} and
+  \texttt{VKSmoothSystemStatement} \emph{verbatim} from the parent file
+  \texttt{SmoothSystemBound.lean} into the new module
+  \texttt{.../VKZeroFreeAux/ExpSumLargeLambdaAux/SmoothSystemAux/Defs.lean}, so that all
+  sibling modules of the DAG can import them without creating an import cycle;
+\item rewrite \texttt{SmoothSystemBound.lean} to the single line
+  \texttt{import ...SmoothSystemAux.Defs} (no declaration is left in that file, hence no
+  duplicate names occur in the project build);
+\item add the \S4 auxiliary constants $\alpha,\ \Delta_j,\ E_j,\ C_\ell$ of Ford's paper;
+\item prove the elementary properties of these objects that are used freely throughout
+  \S4, collected in the structure \texttt{VKSmoothBasicStatement}.
+\end{enumerate}
+
+All references are to Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann
+zeta function}, Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633,
+arXiv:1910.08209 (PDF: \texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf}).
+
+\section*{Locked target}
+
+\begin{verbatim}
+theorem verify_m02d6c2a1cba : VKSmoothBasicStatement := vk_smooth_basic
+\end{verbatim}
+
+\section*{The definitions (Ford \S2 and \S4)}
+
+\begin{definition}[Ford \S2, p.~8]
+$C(P,R)$ is the set of positive integers $n \le P$ all of whose prime factors lie in
+$(\sqrt R, R]$:
+\begin{equation*}
+  C(P,R)=\{\,n\le P : p \mid n,\ p \text{ prime} \implies \sqrt R < p \le R \,\}.
+\end{equation*}
+\end{definition}
+
+In Lean the bounded quantification over prime divisors is phrased with the (equivalent)
+range $1 \le p \le \lfloor P\rfloor$:
+\begin{verbatim}
+def VKSmoothSet (P R : ℝ) : Finset ℕ :=
+  (Finset.Icc 1 ⌊P⌋₊).filter (fun n =>
+    ∀ p ∈ Finset.Icc 1 ⌊P⌋₊, p.Prime → p ∣ n → Real.sqrt R < (p : ℝ) ∧ (p : ℝ) ≤ R)
+\end{verbatim}
+
+\begin{definition}[Ford (1.8)]
+$J_{s,k,h}(B)$ is the number of pairs of $s$-tuples of elements of $B$ solving the
+incomplete system of moment equations
+\begin{equation*}
+  \sum_{i=1}^{s} x_i^{j}=\sum_{i=1}^{s} y_i^{j} \qquad (h \le j \le k).
+\end{equation*}
+\end{definition}
+
+\begin{definition}[Ford \S4]
+With $t=k-h+1$ and $\alpha = 1-1/h$ (so that $\alpha^j$ is the damping factor of the
+$j$-th moment),
+\begin{align*}
+  \Delta_j &= \frac{t(t-1)}{2} + h\,t\,\alpha^{j}, \\
+  E_j &= \alpha^{L-j}\Bigl(\frac{4\log k}{\eta}(j-1) -
+     \bigl(j - \tfrac{j-1}{h} - h + h\alpha^{j}\bigr)\log P\Bigr), \\
+  C_\ell &= \begin{cases}
+    k^{t}, & \ell \le 1,\\[2pt]
+    \displaystyle\max_{2 \le j \le \ell} e^{\,t E_j}, & \ell \ge 2.
+  \end{cases}
+\end{align*}
+\end{definition}
+
+These are \texttt{VKDelta}, \texttt{VKE} and \texttt{VKC} respectively; the $C_\ell$
+branch structure is encoded with a dependent \texttt{if} on $\ell \le 1$, the maximum
+being \texttt{Finset.sup'} over \texttt{Finset.Icc 2 $\ell$}.  The parent statement
+\texttt{VKSmoothSystemStatement} is Ford's Theorem 4 with $t=k-h+1$ made explicit, and is
+kept byte-identical to the version locked by the parent card.
+
+\section*{The basic lemma (\texttt{VKSmoothBasicStatement})}
+
+The structure collects exactly the facts that are used without comment in \S4:
+
+\begin{lemma}[membership]\label{lem:mem}
+$n \in C(P,R)$ if and only if $1 \le n \le \lfloor P\rfloor$ and every prime divisor $p$
+of $n$ satisfies $\sqrt R < p \le R$.
+\end{lemma}
+
+\begin{proof}
+The nontrivial direction is that the \emph{bounded} quantification
+$p \le \lfloor P\rfloor$ in the definition of $C(P,R)$ may be dropped.  If $p$ is prime,
+$p \mid n$ and $1 \le n \le \lfloor P\rfloor$, then $p \le n \le \lfloor P\rfloor$
+(\texttt{Nat.le\_of\_dvd}), so $p$ automatically ranges over \texttt{Finset.Icc 1 ⌊P⌋₊}.
+\end{proof}
+
+\begin{lemma}[monotonicity and size]\label{lem:card}
+$P \le P'$ implies $C(P,R) \subseteq C(P',R)$, and $|C(P,R)| \le \lfloor P\rfloor$.
+\end{lemma}
+
+\begin{proof}
+Both follow from Lemma~\ref{lem:mem}: the condition ``every prime divisor of $n$ lies in
+$(\sqrt R,R]$'' does not involve $P$ at all, while $n \le \lfloor P\rfloor$ weakens
+monotonically; the cardinality bound is that of the ambient interval
+$\{1,\dots,\lfloor P\rfloor\}$, whose cardinality is $\lfloor P\rfloor$ by
+\texttt{Nat.card\_Icc}.
+\end{proof}
+
+\begin{lemma}[monotonicity of $J$]\label{lem:Jmono}
+If $B \subseteq B'$ then $J_{s,k,h}(B) \le J_{s,k,h}(B')$.
+\end{lemma}
+
+\begin{proof}
+The coercion $\,\uparrow\!: B \hookrightarrow B'$ is injective; mapping a solution
+$(x,y)$ coordinate-wise to $(\,\uparrow x, \uparrow y\,)$ therefore gives an injection of
+the solution subtype of $B$ into the solution subtype of $B'$ (the moment equations are
+unchanged, since the underlying natural numbers are the same).  The claim is
+\texttt{Fintype.card\_le\_of\_injective}.
+\end{proof}
+
+\begin{lemma}[diagonal solutions, Ford (4.4)]\label{lem:diag}
+$|B|^{s} \le J_{s,k,h}(B)$.
+\end{lemma}
+
+\begin{proof}
+The map $x \mapsto (x,x)$ embeds the $s$-tuples of $B$ into the solutions of the
+incomplete system (all moment equations hold trivially), and the $s$-tuples of $B$ are
+$|B|^{s}$ many.
+\end{proof}
+
+\begin{lemma}[$\alpha$]\label{lem:alpha}
+For $h \ge 2$ one has $0 < \alpha = 1-1/h < 1$.
+\end{lemma}
+
+\begin{proof}
+$0 < 1/h < 1$ for $h \ge 2$ (\texttt{div\_lt\_one}, \texttt{one\_div\_pos}); the claims
+follow by linear arithmetic.
+\end{proof}
+
+\begin{theorem}
+\texttt{vk\_smooth\_basic : VKSmoothBasicStatement}, i.e.\ Lemmas
+\ref{lem:mem}--\ref{lem:alpha} hold simultaneously.
+\end{theorem}
+
+\section*{Implementation notes}
+
+\begin{itemize}
+\item The \texttt{Finset.filter} in \texttt{VKSmoothSet} carries the classical
+  decidability instance (the file opens \texttt{Classical} scope).  Rewriting with
+  \texttt{Finset.mem\_filter} therefore requires the \texttt{classical} tactic, so that
+  instance synthesis reproduces the instance of the definition; with it in place,
+  \texttt{simp only [VKSmoothSet, Finset.mem\_filter, Finset.mem\_Icc]} normalises
+  membership exactly as in Lemma~\ref{lem:mem}.
+\item \texttt{VKSmoothSet\_mono} and \texttt{VKSmoothSet\_card\_le} are derived from
+  Lemma~\ref{lem:mem} rather than from \texttt{Finset.filter\_subset\_filter}, because the
+  predicate of \texttt{VKSmoothSet P R} mentions $\lfloor P\rfloor$ and hence changes
+  with $P$.
+\item In Lemma~\ref{lem:Jmono} the injectivity of the coordinate-wise coercion is proved
+  by \texttt{funext} + \texttt{Subtype.ext}, using
+  \texttt{congrArg (fun z : B' => (z : ℕ))} to pass from an equation in $B'$ to an
+  equation of the underlying natural numbers.
+\item No \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide} is used, no
+  file imports \texttt{Targets.*}, and \texttt{SmoothSystemBound.lean} now consists of a
+  single \texttt{import} line.
+\end{itemize}
+
+\section*{Downstream use}
+
+The siblings of this card import \texttt{...SmoothSystemAux.Defs} and use the constants
+$\alpha,\Delta_j,E_j,C_\ell$ together with
+\texttt{VKIncompleteCount\_diag\_lower} (the diagonal lower bound (4.4), needed in the
+H\"older interpolation step of Lemma 4.1), \texttt{VKIncompleteCount\_mono} and
+\texttt{VKSmoothSet\_mono}/\texttt{VKSmoothSet\_card\_le} (used when enlarging the ranges
+of summation in Lemmas 2.3, 4.1 and 4.2).
+
+\end{document}

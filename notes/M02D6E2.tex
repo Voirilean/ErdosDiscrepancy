@@ -1,0 +1,99 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\begin{document}
+
+\section*{M02D6E2: Complex Granville--Soundararajan Proposition 1}
+
+\paragraph{Target statement.}
+In \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/ComplexHalaszAux/KeyProposition.lean}
+we define
+\[
+\texttt{ComplexKeyPropositionStatement},
+\]
+the complex version of Proposition~1 of Granville and Soundararajan,
+\emph{Decay of mean-values of multiplicative functions}
+(arXiv:math/9911246v1), and prove it as
+\[
+\texttt{complex\_key\_proposition} : \texttt{ComplexKeyPropositionStatement}.
+\]
+For every multiplicative $f:\mathbb N\to\mathbb C$ with $\|f(n)\|\le 1$,
+every $x\ge 3$, and every $T\ge 1$, the theorem gives
+\[
+\frac1x\left\|\sum_{n\le x} f(n)\right\|
+ \le \frac{2}{\log x}\int_0^1 P_x(\alpha)\,
+      \operatorname{halaszSupNormFun}(\operatorname{halaszEulerProduct}f\,x,1+\alpha,T)\,d\alpha
+   + C\left(\frac1T+\frac{\log\log x}{\log x}\right),
+\]
+together with the interval integrability of the integrand, where
+\[
+P_x(\alpha)=\frac{1-x^{-2\alpha}}{2\alpha},\qquad
+m_x(\alpha)=\min\!\left(\log x,\frac1\alpha\right).
+\]
+
+\paragraph{Proof route and declarations.}
+The proof follows Granville--Soundararajan, Section~3b, Proposition~1
+(pp.~15--18), and reuses the complex mean-log lemma
+\texttt{halaszMeanLog} (Lemma~2.1) as well as the complex derivative
+mean-square identities developed in
+\texttt{ComplexHalaszAux.DerivativeMeanSquare}.
+
+\begin{itemize}
+\item \texttt{step\_pointwise\_complex} and
+  \texttt{step\_37\_bound\_complex} implement the averaging identity and
+  bound (3.7)--(3.8), rewriting the integral of the absolute partial sums
+  into a double integral over $y$ and $\alpha$, with an error
+  $2(\log\log x+1)$.
+\item \texttt{finite\_step\_data\_c}, \texttt{plancherel\_step\_identity\_c},
+  and \texttt{deriv\_eq\_tsum\_c} establish the complex Dirichlet-series
+  identities and the Plancherel step used for the derivative integral.
+\item \texttt{cs\_and\_B\_bound\_c} gives the Cauchy--Schwarz and
+  Plancherel estimate (3.9)--(3.10):
+  \[
+  \int_{2}^{x} 2y^{-(2+2\alpha)}
+    \left\|\sum_{n\le y}f(n)\log n\right\|\,dy
+  \le 2\sqrt{P_x(\alpha)}
+     \sqrt{\frac1{2\pi}\int_{\mathbb R}
+       \left\|\frac{F'(1+\alpha+iy)}{1+\alpha+iy}\right\|^2dy}.
+  \]
+\item \texttt{l2\_sharp\_complex} proves the complex sharp mean-square
+  estimate, using the complex derivative formula and the tail estimate
+  controlled by the supremum norm up to $T$:
+  \[
+  \sqrt{P_x(\alpha)}
+   \sqrt{\frac1{2\pi}\int_{\mathbb R}
+     \left\|\frac{F'(1+\alpha+iy)}{1+\alpha+iy}\right\|^2dy}
+  \le M_T(\alpha)P_x(\alpha)
+     + C_2\left(m_x(\alpha)+\frac{m_x(\alpha)^2}{T}\right),
+  \]
+  where $M_T(\alpha)=\operatorname{halaszSupNormFun}(F,1+\alpha,T)$.
+  The proof also supplies the required integrability of the derivative
+  square.
+\item \texttt{aemeasurable\_keyIntegrand} and
+  \texttt{intervalIntegrable\_keyIntegrand} establish measurability and
+  interval integrability of the final $\alpha$-integrand.
+\item \texttt{integral\_m\_sq\_bound} computes the elementary bound
+  \[
+  \int_0^1 m_x(\alpha)^2\,d\alpha\le 2\log x,
+  \]
+  complementing \texttt{KeyProp.integral\_m\_bound},
+  $\int_0^1 m_x(\alpha)\,d\alpha\le 1+\log\log x$.
+\item \texttt{step\_integral\_bound\_complex} integrates the pointwise
+  estimate over $\alpha\in(0,1]$; the integrability of the
+  $\alpha$-inner integral is proved using dominated convergence on
+  $\operatorname{Ioc}(0,1)$.  It yields
+  \[
+  \int_2^x\frac{\|S(y)\|}{y^2}\,dy
+  \le 2\int_0^1 P_x(\alpha)M_T(\alpha)\,d\alpha
+     + C_{\mathrm{step}}\left(\log\log x+1+\frac{\log x}{T}\right).
+  \]
+\item \texttt{complex\_key\_proposition} combines the latter estimate
+  with \texttt{halaszMeanLog}, choosing a global constant absorbing
+  $1/T$ and $(\log\log x+1)/\log x$ into
+  $C(1/T+\log\log x/\log x)$ for all $x\ge 3$.
+\end{itemize}
+
+All required integrability assertions are proved explicitly; the
+final interval-integrability conjunct is supplied by
+\texttt{intervalIntegrable\_keyIntegrand}.
+
+\end{document}

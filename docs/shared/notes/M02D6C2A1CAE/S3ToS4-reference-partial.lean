@@ -1,4 +1,8 @@
 import Mathlib
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.DiscreteFourier
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.NewtonFibre
+
 /-!
 # Partial reference implementation for `S3ToS4.lean` (corrected statement with `d <= k`)
 
@@ -45,10 +49,6 @@ What remains (blueprint in `S3ToS4-proofplan-addendum.md`):
 * `d <= k` is essential (the pinned statement of `FIX_M02D6C2A1CAE_S34B` without it is false;
   see `S3ToS4-counterexample2.lean`).
 -/
-
-import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.Defs
-import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.DiscreteFourier
-import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.NewtonFibre
 
 set_option maxRecDepth 1000000
 set_option maxHeartbeats 3000000

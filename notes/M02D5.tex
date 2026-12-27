@@ -1,0 +1,16 @@
+\section*{M02D5：$T_0$ 上的低频点态界（MRT 附录 A，(A.7)）}
+
+声明：\texttt{LowFreqBound.low\_freq\_pointwise\_bound : LowFreqBoundStatement}
+（文件 \texttt{ShortSumsAux/LowFreqBound.lean}）。
+
+本卡是汇总卡，证明由子卡给出：
+\begin{itemize}
+\item M02D5A：$g_I$ 的定义、容斥恒等式与 Lemma A.8（\texttt{LowFreqBound.Defs}）；
+\item M02D5B、M02D5C：素数倒数和估计与 Lemma A.7 重整化
+  （\texttt{PrimeSum}、\texttt{Renormalization}）；
+\item M02D5D、M02D5E：GHS 型命题与 $t_1$ 处的 Hal\'asz 界
+  （\texttt{HalaszProp}、\texttt{HalaszBound}）；
+\item M02D5F：求和形式的 Lemma A.6（\texttt{LemmaA6}）；
+\item M02D5G：部分求和得到点态界（\texttt{Pointwise}）。
+\end{itemize}
+接口细节（$\sqrt y\le X_0$ 在 $y\in[X,2X]$ 上的处理）见 \texttt{notes/M02D5G.tex}。

@@ -1,0 +1,47 @@
+\section{M02D6C2A1CAC: Vandermonde Determinant Formula for Type $(d, T)$ Systems (Ford Lemma 3.1)}
+
+\subsection*{Literature Reference}
+K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ LMS 85 (2002), arXiv:1910.08209, \S 3, Lemma~3.1 (p.~13).
+
+\subsection*{Formalized Declarations}
+Module: \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.VandermondeLemma}\\
+Target: \texttt{Targets.M02D6C2A1CAC.verify\_m02d6c2a1cac : VKVandermondeStatement}
+
+\begin{itemize}
+  \item \texttt{vk\_jacDet\_formula}: Exact Vandermonde factorization of
+  $J_{k-d}(z; \Psi) = \det(\Psi'_j(z_i))_{1 \le i \le k-d,\, d+1 \le j \le k}$.
+  \item \texttt{vk\_jacDet\_ne\_zero\_iff}: Non-vanishing criterion
+  $J_{k-d}(z; \Psi) \neq 0 \iff z \text{ is injective}$ for $T \ge 1$.
+  \item \texttt{vk\_jacDet\_abs\_le}: Size bound
+  $|J_{k-d}(z; \Psi)| \le (2^m T)^{k-d} (k!)^k (2P)^{(k-d)(k-d-1)/2}$
+  when $|z_i| \le P$ and $T \ge 0$.
+  \item \texttt{VKVandermondeStatement} and \texttt{vk\_vandermonde}:
+  Bundled structure and proof.
+\end{itemize}
+
+\subsection*{Proof Outline}
+Let $n = k - d$ and $Q_\ell = \Psi'_{d+\ell+1}$ for $0 \le \ell < n$.
+Since $\Psi_{d+\ell+1}$ has degree $\ell + 1$ and leading coefficient
+$\frac{(d+\ell+1)!}{(\ell+1)!} 2^m T$, its derivative $Q_\ell$ has degree at most
+$\ell$ and coefficient of $x^\ell$ equal to
+\[
+  (\ell + 1) \cdot \frac{(d+\ell+1)!}{(\ell+1)!} 2^m T
+  = \frac{(\ell+d+1)!}{\ell!} 2^m T.
+\]
+Hence the Jacobian matrix factors as $M = V(z) U$, where
+$V(z)_{i,r} = z_i^r$ is the $n \times n$ Vandermonde matrix and
+$U_{r,\ell} = [x^r] Q_\ell(x)$ is upper triangular with diagonal entries
+$U_{\ell,\ell} = 2^m T \cdot \frac{(\ell+d+1)!}{\ell!}$.
+Taking determinants via $\det(V(z)U) = \det(V(z))\det(U)$ and the standard
+Vandermonde determinant formula yields \texttt{vk\_jacDet\_formula}.
+
+For $T \ge 1$, both $(2^m T)^n$ and every factorial ratio
+$\frac{(\ell+d+1)!}{\ell!}$ are strictly positive, so $J_{k-d}(z;\Psi) \neq 0$
+if and only if all pairwise differences $z_{i'} - z_i$ ($i < i'$) are nonzero,
+i.e., $z$ is injective (\texttt{vk\_jacDet\_ne\_zero\_iff}).
+
+Finally, when $T \ge 0$ and $|z_i| \le P$ for all $i$, each factorial ratio is
+at most $k!$ (giving a product bounded by $(k!)^{k-d} \le (k!)^k$), and each of
+the $\binom{k-d}{2} = (k-d)(k-d-1)/2$ Vandermonde factors satisfies
+$|z_{i'} - z_i| \le |z_{i'}| + |z_i| \le 2P$, giving \texttt{vk\_jacDet\_abs\_le}.

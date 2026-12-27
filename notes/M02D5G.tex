@@ -1,0 +1,27 @@
+\section*{M02D5G：点态低频界（MRT (A.7)）}
+
+声明：\texttt{LowFreqBound.low\_freq\_pointwise\_bound\_assembled : LowFreqBoundStatement}
+（文件 \texttt{ShortSumsAux/LowFreqBound/Pointwise.lean}）。
+
+\subsection*{一个需要处理的接口问题}
+已合并的 Lemma A.6、重整化引理和 Hal\'asz 界都假设 $\sqrt y\le X_0\le y$。
+部分求和需要对 $y\in[X,2X]$ 使用它们，而题设只给 $\sqrt X\le X_0\le X$，
+当 $y>X_0^2$ 时假设不成立。处理办法：
+\begin{itemize}
+\item 素数和：尺度 $X$ 处的 \texttt{primeSumBound} 加上 $(X,y]$ 上的尾项（不超过 $4$），
+  不需要在尺度 $y$ 上的预言距离假设；
+\item 重整化与 Hal\'asz 两个主定理在本文件中按较弱假设重新证明一遍
+  （证明照搬，复用已合并的全部辅助引理）。Hal\'asz 界实际只需要 $y\le 2X_0^2$，
+  由此得 $\log X_0\ge(\log y-1)/2$，仍足以给出 $P_J$ 的下界。
+\end{itemize}
+
+\subsection*{部分求和}
+记 $a_n$ 为典型数指标乘 $f(n)n^{-it}$，$A(n)=\sum_{m\le n}a_m$，$N=\lfloor X\rfloor$，
+$K=\lfloor 2X\rfloor$。则
+\[
+  \sum_{N<n\le K}\frac{a_n}{n}=\frac{A(K)}{K+1}-\frac{A(N)}{N+1}
+  +\sum_{N<n\le K}A(n)\Bigl(\frac1n-\frac1{n+1}\Bigr).
+\]
+对 $n\in[N,K]$ 取 $y=\max(X,n)$，由尺度化的 Lemma A.6 得
+$|A(n)|\le (n+1)\,C\,E$，其中 $E=e^{-M/2}/(1+|t-t_1|)+(\log X)^{-1/16}$。
+首项 $n=N$ 用平凡界 $1/N\le 2(\log X)^{-1/16}$。合计不超过 $(4C+2)E$。

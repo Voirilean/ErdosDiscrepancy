@@ -1,0 +1,7 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.Pointwise
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound
+
+theorem verify_m02d5g_pointwise : LowFreqBoundStatement :=
+  low_freq_pointwise_bound_assembled

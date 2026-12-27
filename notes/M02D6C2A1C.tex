@@ -1,0 +1,55 @@
+\section*{Card M02D6C2A1C: Exponential Sum Bound for $\lambda \ge 87$ (Ford \S5)}
+
+\subsection*{Target and Declarations}
+\begin{itemize}
+  \item Target file: \texttt{src/Targets/M02D6C2A1C.lean}
+        (\texttt{verify\_m02d6c2a1c : VKExpSumLargeLambdaStatement}).
+  \item Implementation file: \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambda.lean}.
+  \item Statement \texttt{VKExpSumLargeLambdaStatement} (namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}):
+  \[
+    \exists C, D > 0,\ \forall N \ge 2,\ \forall t \ge N,\ 87 \le \frac{\log t}{\log N},\
+    \forall N < R \le 2N,\ \forall 0 < u \le 1,
+  \]
+  \[
+    \Bigl\|\sum_{N < n \le R} (n+u)^{-it}\Bigr\| \le C\, N^{1 - 1/(D(\log t / \log N)^2)}.
+  \]
+  \item Main theorem: \texttt{vk\_exp\_sum\_large\_lambda : VKExpSumLargeLambdaStatement}.
+\end{itemize}
+
+\subsection*{Literature Alignment}
+This is Ford's Theorem~2 (K.~Ford, \emph{Vinogradov's integral and bounds for the
+Riemann zeta function}, Proc.~London Math.~Soc.~(3) \textbf{85} (2002), 565--633,
+arXiv:1910.08209, \texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf})
+restricted to the range $\lambda = \log t / \log N \ge 87$, in the
+existential-constant form pinned by the split plan
+\texttt{docs/shared/notes/M02D6C2A1C-ford5-split-plan.md}. No statement is stronger
+than the cited theorem.
+
+\subsection*{Proof Summary}
+Card \texttt{M02D6C2A1C} was split into a single-sink DAG with children
+\texttt{M02D6C2A1CA} (Ford Theorem~3, Vinogradov integral bound),
+\texttt{M02D6C2A1CB} (Ford Theorem~4, incomplete smooth-system bound),
+\texttt{M02D6C2A1CC} (Ford Lemma~5.1), \texttt{M02D6C2A1CD} (Ford Lemma~5.2,
+$\lambda \ge 220$, $\lambda \ge 220$ with $N \ge e^{300\lambda^2}$),
+\texttt{M02D6C2A1CE} (Ford Lemma~5.3, $87 \le \lambda \le 220$), and the sink
+\texttt{M02D6C2A1CF} (final assembly). All children are completed in mainline.
+
+The implementation file only defines \texttt{VKExpSumLargeLambdaStatement}
+verbatim and derives the target from the completed child assembly:
+\[
+  \texttt{vk\_exp\_sum\_large\_lambda}
+  = \texttt{vk\_exp\_sum\_large\_lambda\_aux}
+  : \texttt{VKExpSumLargeLambdaAuxStatement},
+\]
+whose statement is definitionally identical to
+\texttt{VKExpSumLargeLambdaStatement}. The child assembly in
+\texttt{ExpSumLargeLambdaAux/FinalAssembly.lean} combines the large-$\lambda$
+bound \texttt{vk\_exp\_sum\_large\_lambda\_big} (Ford Lemma~5.2, used when
+$N \ge e^{300\lambda^2}$) and the mid-$\lambda$ bound
+\texttt{vk\_exp\_sum\_large\_lambda\_mid} (Ford Lemma~5.3, used when
+$87 \le \lambda \le 220$): set
+$D = \max(D_{\mathrm{mid}}, D_{\mathrm{big}})$ and
+$C = \max(C_{\mathrm{mid}}, \max(C_{\mathrm{big}}, e^{300/D}))$; for
+$\lambda \ge 220$ and $N < e^{300\lambda^2}$, the trivial bound $\|\sum\| \le N$
+together with $N^{1/(D\lambda^2)} < e^{300/D} \le C$ closes the remaining range.
+Unfolding the two verbatim definitions reduces the target to that assembly.

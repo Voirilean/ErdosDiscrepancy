@@ -1,0 +1,40 @@
+\section*{Card \texttt{M02D6C2A1CAG}: Ford Lemma 3.4 (Iteration of $j$ Efficient-Differencing Steps)}
+
+\subsection*{Statement}
+Let $k \ge 26$, $4 \le r \le k$, $k \le s \le k^3$, $C \ge 0$, $\Delta \in \mathbb{R}$, and suppose
+\[
+  J_{s,k}(\lfloor Q \rfloor) \le C\, Q^{2s - \frac{k(k+1)}{2} + \Delta}
+  \qquad (\forall Q \ge 1).
+\]
+Let $j \ge 2$ satisfy $10j \le 9r$ and $(j-1)(j-2) \le 2\Delta - (k-r)(k-r+1)$, and let
+$\varphi_i = \mathrm{VKPhiRec}(k, r, \Delta, j, j - i)$ satisfy $\varphi_i \ge \frac{1}{k+1}$ for $1 \le i \le j$.
+Let $\frac{1}{3\log k} \le \omega \le \frac{1}{2}$, $\eta = 1 + \omega$, $V \ge \max\{\exp(1.5 + 1.5/\omega), (18/\omega) k^3 \log k\}$,
+and assume $\pi(\eta M) - \pi(M) \ge 8k^3$ for all $M \ge V$.
+Then for every $P \ge V^{k+1}$,
+\[
+  J_{s+k,k}(\lfloor P \rfloor)
+  \le k^{3k} \eta^{4s + k^2} C\, P^{2(s+k) - \frac{k(k+1)}{2} + \Delta'},
+\]
+where $\Delta' = \Delta(1 - \varphi_1) - k + \frac{\varphi_1}{2}(k^2 + k + r^2 - r)$.
+
+\subsection*{Proof Overview}
+\begin{enumerate}
+  \item \textbf{Short-interval Lemma 3.2} (\texttt{vk\_lemma32\_short\_interval}):
+  Using the five-step assembly modules of \texttt{Lemma32Aux} directly on $8k^3$ primes extracted from $(M, \eta M]$ (valid since $\eta \le 2$), we obtain a prime $p \in (M, \eta M]$ and a transformed system $\Phi$ of the exact same type $(d, T)$ satisfying the Lemma 3.2 bound.
+
+  \item \textbf{Exponent and parameter bounds} (\texttt{vkPhiRec\_le\_inv\_r}):
+  From $(j-1)(j-2) \le 2\Delta - (k-r)(k-r+1)$, the recurrence coefficient of $\varphi_{J+1}$ is at most $\frac{1}{2}$, yielding $\frac{1}{k+1} \le \varphi_i \le \frac{1}{r}$ for all $1 \le i \le j$. Setting $M_i = P^{\varphi_i}$ and $Q_i = P^{1 - \sum_{t=1}^i \varphi_t}$, we have $M_i \ge V$ and $Q_i \ge P^{1/10} \ge V^2 > 32 s^2$, so $32 s^2 M_{i+1} < Q_i \le P$.
+
+  \item \textbf{Downward induction on $J = j-1, \dots, 0$}:
+  With $\lambda = 2s - \frac{k(k+1)}{2} + \Delta$, $K_0 = \max\{(2k)^k, 2^{2k+8} k^3 k!\}$, and
+  $b_J = 2s + \frac{r^2 - r}{2} + \frac{J^2 + 3J + 4}{2}$, we prove
+  \[
+    L_s(P, Q_{J+1}; \Phi; p, q, r) \le K_0\, \eta^{b_J}\, C\, P^k\, Q_{J+1}^{\lambda}
+  \]
+  for all $\Phi$ of type $(J, T)$ with $1 \le T \le P^J$, $p > M_{J+1}$, and $q \ge 1$.
+  At $J = j - 1$, $p > M_j = P^{1/r}$ forces $p^r > P$, so $z_i \equiv w_i \pmod{p^r}$ implies $z_i = w_i$ and $L_s \le \lfloor P \rfloor^k J_{s,k}(\lfloor Q_j \rfloor)$ (\texttt{vkCountL\_le\_of\_lt\_pow}).
+  For $J \le j - 2$, Lemma 3.3 followed by short-interval Lemma 3.2 and monotonicity $Q_{J+1}/p' \le Q_{J+2}$ yields an exact cancellation of the extra $P$-exponent via the $\varphi$-recurrence and exact halving $(a_{J+1} + b_{J+1})/2 = b_J$ of the $\eta$-exponent.
+
+  \item \textbf{Closing at $J = 0$}:
+  Applying short-interval Lemma 3.2 to $\mathrm{VKIdPoly}\, k$ ($d = 0, T = 1, q = 1$) and combining with $J = 0$ gives the exact target $P$-exponent, the $\eta$-exponent $a_0 + b_0 = 4s + r^2 - r + 2 \le 4s + k^2$, and the constant $64 k^3 k! K_0 \le k^{3k}$ for $k \ge 26$ (\texttt{vk\_lemma34\_const\_bound}).
+\end{enumerate}

@@ -1,0 +1,22 @@
+\section*{M02D6C2A1CD\_PREFACTOR: Uniform Bound for the $\lambda$-Dependent Prefactor}
+
+\subsection*{Target Declaration}
+\begin{itemize}
+  \item \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.vk\_big\_prefactor : VKBigPrefactorStatement}
+  \item File: \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/BigLambdaAux/PrefactorBound.lean}
+  \item Reference: K.\ Ford, \emph{Zero-free regions for the Riemann zeta function} (arXiv:1910.08209), Lemma 5.2, equation (5.18) and final prefactor assembly.
+\end{itemize}
+
+\subsection*{Proof Summary}
+Fix $\rho, \theta > 0$ and let $\lambda \ge 220$, $s = \mathrm{VKBigS}(\lambda)$, and $0.499\,k^2 \le r \le \rho k^2$ with $k = \mathrm{VKBigK}(\lambda)$. From \texttt{vk\_big\_lambda\_params}, we have $1.8\lambda \le k \le 2\lambda$, $293 \le g \le 2\lambda$, $275 \le h \le 2\lambda$, $\lambda/12 \le T \le \lambda$, and $\lambda^2/22 \le s \le \lambda^2$. Hence the exponent denominator satisfies
+\[
+  2 r s \ge 2 \cdot 0.499 \cdot (1.8)^2 \cdot \frac{1}{22}\,\lambda^4 \ge \frac{1}{10}\,\lambda^4.
+\]
+Taking logarithms of the prefactor base $A = (5r)^k k^{\theta k^3} \exp(\mathrm{VKBigLogC2}(\lambda)) 2^{4g^2} > 0$, we bound each term by $O_{\rho,\theta}(\lambda^4)$ using $\log x \le x$ for $x>0$ and $(\log g)^2 \le 4g$ for $g \ge 1$:
+\begin{enumerate}
+  \item $k \log(5r) \le (2\lambda)(\log(20\rho) + 2\log\lambda) \le (40\rho + 4)\lambda^4$;
+  \item $\theta k^3 \log k \le \theta k^4 \le 16\theta\lambda^4$;
+  \item $\mathrm{VKBigLogC2}(\lambda) \le 422\lambda^4$, decomposing into $s^2/T \le 12\lambda^4$, $10.5\,T(\log g)^2/(D g \eta^2) = \frac{63}{5} T (\log g)^2 g^2 \le \frac{252}{5}\lambda g^3 \le 404\lambda^4$, and the third term bounded above by $s h \log(1/(10\eta)) \le \lambda^2(2\lambda)(3\lambda) = 6\lambda^4$ since $(1/\eta + h)(1-1/h)^{s/T} \ge 0$ and $1/(10\eta) = \frac{3}{5} g^{3/2} \ge 1$;
+  \item $4g^2\log 2 \le 4(2\lambda)^2 \cdot 1 \le 16\lambda^4$.
+\end{enumerate}
+Summing yields $\log A \le (40\rho + 16\theta + 442)\lambda^4 \le 10(40\rho + 16\theta + 442)(2rs)$, so $A^{1/(2rs)} \le \exp(10(40\rho + 16\theta + 442))$.

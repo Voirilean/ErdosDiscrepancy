@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{FIX\_M02D6C2A1CAE\_PD: Ford Lemma 3.2, Step 2 (Vandermonde Divisibility)}
+
+Following Ford (arXiv:1910.08209, Lemma 3.2, p.~15, display (3.3)), this module implements
+\texttt{VKPrimeDivisibilityStatement} and proves \texttt{vk\_lemma32\_prime\_divisibility}.
+
+For each solution $(z, w, x, y)$ counted by $S_1 = \mathrm{VKDistinctCount}$, the tuples $z$ and $w$
+are injective, so by Lemma 3.1 (\texttt{vk\_jacDet\_formula}), the product of the first $(k-d)$-variable
+Jacobian determinants factors as
+\[
+  J_{k-d}(z;\Psi) J_{k-d}(w;\Psi)
+  = 2^{2m(k-d)} F^2 T^{2(k-d)} V(z) V(w),
+\]
+where $F = \prod_{j=0}^{k-d-1} \frac{(j+d+1)!}{j!}$ has all prime factors at most $k$, and $V(z), V(w)$ are
+nonzero Vandermonde products. Any prime $p \in \mathrm{primes}$ satisfies $p > M \ge k \ge 4$, so $p \nmid 2$
+and $p \nmid F$; hence $p \mid J(z)J(w)$ forces $p \mid N := T V(z) V(w) \neq 0$.
+
+If every $p \in \mathrm{primes}$ divided $J(z)J(w)$, pairwise coprimality of distinct primes would give
+$\prod_{p \in \mathrm{primes}} p \le |N| \le P^{d + (k-d)(k-d-1)} \le P^{k^2 - k}$, contradicting
+$P^{k^2 - k} < \prod_{p \in \mathrm{primes}} p$. Thus every solution in $S_1$ belongs to $S_3(p)$ for at
+least one $p \in \mathrm{primes}$, and averaging over the $8k^3$ primes yields
+$S_1 \le 8k^3 S_3(p^*)$ for a maximizing prime $p^* \in \mathrm{primes}$.
+\end{document}

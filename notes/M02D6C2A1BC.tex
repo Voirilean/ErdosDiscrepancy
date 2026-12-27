@@ -1,0 +1,129 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newcommand{\bbN}{\mathbb{N}}
+\newcommand{\bbR}{\mathbb{R}}
+\newcommand{\bbC}{\mathbb{C}}
+\newcommand{\e}{\mathrm{e}}
+\newcommand{\KL}{\mathrm{KLPhase}}
+\newcommand{\iterDelta}{\operatorname{iterDelta}}
+\newcommand{\shiftProd}{\operatorname{shiftProd}}
+
+\title{Notes for card M02D6C2A1BC: iterated Weyl differencing bound}
+\author{Erdős discrepancy formalization project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Target}
+
+The locked target is
+\begin{verbatim}
+theorem verify_m02d6c2a1bc : IteratedWeylStatement :=
+  iterated_weyl_bound
+\end{verbatim}
+in \texttt{src/Targets/M02D6C2A1BC.lean}.  The module
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumMidLambdaAux/IteratedWeyl.lean}
+defines \texttt{IteratedWeylStatement} and proves
+\texttt{iterated\_weyl\_bound : IteratedWeylStatement}.
+
+The statement is: for $f:\bbR\to\bbR$, integers $A,B,r,H$ with $1\le r$,
+$1\le H$, and $rH\le (B-A)/2$, for $\rho>0$, if every list $hs$ of length
+$r$ with entries in $\{1,\dots,H\}$ satisfies
+\[
+  \KL\bigl(\iterDelta_{hs} f; A,B,\shiftProd(hs)\,\rho\bigr),
+\]
+then
+\[
+\begin{aligned}
+\Bigl\|\sum_{A<n\le B} \e(f(n))\Bigr\|
+  &\le 8r(B-A)\left(\frac{2}{\sqrt H}\right)^{2^{-(r-1)}}\\
+  &\quad + 2\bigl(4(B-A)\bigr)^{1-2^{-r}}
+      \left(\frac{16}{\rho}\left(\frac{2+\log H}{H}\right)^r\right)^{2^{-r}} .
+\end{aligned}
+\]
+Here $\e(x)=\exp(2\pi i x)$ is \texttt{expPhase}, $\iterDelta$ is the
+iterated forward difference \texttt{iterDelta}, and $\KL$ is the bundle of
+hypotheses for the Kusmin--Landau first derivative test from the sibling
+module \texttt{KusminLandau.lean} (card \texttt{M02D6C2A1BA}).
+
+\section*{Source and alignment}
+
+The estimate is the classical $r$-step Weyl differencing (van der Corput)
+bound, used in \S6 of K.~Ford, \emph{Vinogradov's integral and bounds for the
+Riemann zeta function}, Proc. London Math. Soc. (3) \textbf{85} (2002),
+565--633 (see \texttt{docs/shared/papers/Ford2002-VinogradovIntegralRiemannZeta.pdf}),
+and in the standard references H.~L. Montgomery, \emph{Ten Lectures on the
+Interface between Analytic Number Theory and Harmonic Analysis}, Ch.~8, and
+H.~Iwaniec and E.~Kowalski, \emph{Analytic Number Theory}, Ch.~8.  The exact
+statement was fixed by the parent split \texttt{M02D6C2A1B}; see
+\texttt{docs/shared/notes/M02D6C2A1B-vdc-split-plan.md}, \S1.3.
+
+\section*{Formal proof structure}
+
+All auxiliary definitions and lemmas are private inside
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}.
+
+\begin{itemize}
+\item For $v:\mathrm{Fin}(j)\to\mathrm{Fin}(H)$, let
+  $\mathrm{vecList}(v)$ be the corresponding list of entries in $\{1,\dots,H\}$,
+  $\mathrm{vecSum}(v)$ their sum, and
+  \[
+    S(v)=\sum_{A<n\le B-\mathrm{vecSum}(v)}
+      \e\bigl(\iterDelta_{\mathrm{vecList}(v)} f(n)\bigr).
+  \]
+  The averages are
+  \[
+    Z_j=\sum_{v:\mathrm{Fin}(j)\to\mathrm{Fin}(H)}\|S(v)\|,
+    \qquad
+    W_j=\frac{Z_j}{H^j}.
+  \]
+\item If $|hs|=j$, appending $d$ satisfies
+  $\iterDelta_{hs\mathbin{+\!\!+}[d]}f(n)
+    =\iterDelta_{hs}f(n+d)-\iterDelta_{hs}f(n)$.
+  Combined with $\e(x)\overline{\e(y)}=\e(x-y)$, each Weyl-differencing
+  cross term is $S(v\mathbin{+\!\!+}d)$.
+\item For $j<r$, applying \texttt{weyl\_differencing} to
+  $a(n)=\e(\iterDelta_{\mathrm{vecList}(v)}f(n))$ on the interval
+  $(A,B-\mathrm{vecSum}(v)]$ gives, after summing over all $v$ and using
+  Cauchy--Schwarz and the reindexing identity
+  $\sum_{v}\sum_{e}S(\mathrm{snoc}\,v\,e)=\sum_{w}S(w)$,
+  \[
+    W_j\le \frac{\sqrt2\,M}{\sqrt H}+2\sqrt M\,\sqrt{W_{j+1}},
+    \qquad M=B-A.
+  \]
+\item At $j=r$, the hypothesis and \texttt{kusmin\_landau} give
+  $\|S(v)\|\le 16/(\rho\,\shiftProd(\mathrm{vecList}(v)))$.  Summing over
+  $v$ and expanding the product with \texttt{Fintype.sum\_pow} gives
+  \[
+    W_r\le \frac{16}{\rho}\left(\frac{\Sigma_H}{H}\right)^r,
+    \qquad
+    \Sigma_H=\sum_{h=1}^{H}\frac1h\le 2+\log H,
+  \]
+  where the elementary harmonic bound is proved by induction using
+  $\log\bigl(\frac{n+1}{n}\bigr)\ge\frac{1}{n+1}$.
+\item Writing $A_0=\sqrt2\,M/\sqrt H$ and $B_0=2\sqrt M$, the recurrence
+  $W_j\le A_0+B_0\sqrt{W_{j+1}}$ is unrolled by induction, using
+  $(u+v)^p\le u^p+v^p$ for $0\le p\le1$:
+  \[
+    W_0\le \sum_{l=0}^{r-1}A_0^{2^{-l}}B_0^{2(1-2^{-l})}
+      +B_0^{2(1-2^{-r})}W_r^{2^{-r}}.
+  \]
+\item Finally $B_0^2=4M$,
+  $A_0/(B_0^2)=\sqrt2/(4\sqrt H)\le \min(1,2/\sqrt H)$ and
+  $2^{-(r-1)}\le 2^{-l}$ imply
+  \[
+    \sum_{l=0}^{r-1}A_0^{2^{-l}}B_0^{2(1-2^{-l})}
+      \le 8rM\left(\frac2{\sqrt H}\right)^{2^{-(r-1)}},
+  \]
+  while the last term is bounded by the second term of the statement
+  (with the factor $2$ slack).  Also $W_0$ equals the norm of the original
+  exponential sum because the empty list gives $\iterDelta_{[]}f=f$.
+\end{itemize}
+
+No statement was strengthened: the result is exactly the pinned
+\texttt{IteratedWeylStatement} provided by the parent split.
+
+\end{document}

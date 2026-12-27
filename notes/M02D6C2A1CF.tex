@@ -1,0 +1,50 @@
+\section*{Card M02D6C2A1CF: Assembly of the $\lambda \ge 87$ Exponential Sum Bound}
+
+\subsection*{Target and Declarations}
+\begin{itemize}
+  \item Target file: \texttt{src/Targets/M02D6C2A1CF.lean} (\texttt{verify\_m02d6c2a1cf : VKExpSumLargeLambdaAuxStatement}).
+  \item Implementation file: \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/FinalAssembly.lean}.
+  \item Statement (verbatim copy of the parent statement \texttt{VKExpSumLargeLambdaStatement} of card \texttt{M02D6C2A1C}, so this module does not import the parent file):
+  \[
+    \exists C, D > 0,\ \forall N \ge 2,\ \forall t \ge N,\ 87 \le \frac{\log t}{\log N},\ 
+    \forall N < R \le 2N,\ \forall 0 < u \le 1,
+  \]
+  \[
+    \Bigl\|\sum_{N < n \le R} (n+u)^{-it}\Bigr\| \le C\, N^{1 - 1/(D(\log t / \log N)^2)}.
+  \]
+  \item Main theorem: \texttt{vk\_exp\_sum\_large\_lambda\_aux : VKExpSumLargeLambdaAuxStatement}, in namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}.
+\end{itemize}
+
+\subsection*{Literature Alignment}
+This card is the sink of the split DAG of card \texttt{M02D6C2A1C} (Ford \S5, Theorem~2 for $\lambda \ge 87$); see \texttt{docs/shared/notes/M02D6C2A1C-ford5-split-plan.md}. It combines the two mainline child modules:
+\begin{itemize}
+  \item \texttt{.../ExpSumLargeLambdaAux/BigLambda.lean} (\texttt{vk\_exp\_sum\_large\_lambda\_big : VKExpSumLargeLambdaBigStatement}), the existential-constant form of Ford Lemma~5.2: the bound for $\lambda \ge 220$ and $N \ge e^{300\lambda^2}$;
+  \item \texttt{.../ExpSumLargeLambdaAux/MidLambda.lean} (\texttt{vk\_exp\_sum\_large\_lambda\_mid : VKExpSumLargeLambdaMidStatement}), the existential-constant form of Ford Lemma~5.3: the bound on $87 \le \lambda \le 220$ with no lower bound on $N$.
+\end{itemize}
+This is Ford's Theorem~2 in the range $\lambda \ge 87$, in existential-constant form; no statement is stronger than the cited results.
+
+\subsection*{Proof Summary}
+Let $(C_{\mathrm{mid}}, D_{\mathrm{mid}})$ and $(C_{\mathrm{big}}, D_{\mathrm{big}})$ be the constants supplied by the two child results, and set
+\[
+  D = \max(D_{\mathrm{mid}}, D_{\mathrm{big}}), \qquad
+  C = \max\bigl(C_{\mathrm{mid}}, \max(C_{\mathrm{big}}, e^{300/D})\bigr).
+\]
+Fix $N \ge 2$, $t \ge N$ with $\lambda = \log t / \log N \ge 87$, $N < R \le 2N$ and $0 < u \le 1$.
+\begin{enumerate}
+  \item \emph{Monotonicity in the constants.} Since $D \ge D_i$ and $\lambda^2 > 0$, we have $1/(D\lambda^2) \le 1/(D_i \lambda^2)$, hence for $N \ge 1$,
+  $N^{1 - 1/(D_i\lambda^2)} \le N^{1 - 1/(D\lambda^2)}$; also $C_i \le C$. Thus any bound with $(C_i, D_i)$ implies the corresponding bound with $(C, D)$.
+  \item \emph{Mid range $87 \le \lambda \le 220$.} Apply the mid-$\lambda$ bound and step 1 with $(C_{\mathrm{mid}}, D_{\mathrm{mid}})$.
+  \item \emph{Large range $\lambda \ge 220$.}
+  \begin{itemize}
+    \item If $N \ge e^{300\lambda^2}$, apply the large-$\lambda$ bound and step 1 with $(C_{\mathrm{big}}, D_{\mathrm{big}})$.
+    \item If $N < e^{300\lambda^2}$, use the trivial bound $\bigl\|\sum_{N < n \le R}(n+u)^{-it}\bigr\| \le R - N \le N$ (each summand is $(n+u)^{-it} = e(-\tfrac{t}{2\pi}\log(n+u))$ of modulus $1$). Raising $N < e^{300\lambda^2}$ to the positive power $1/(D\lambda^2)$ gives
+    \[
+      N^{1/(D\lambda^2)} < \bigl(e^{300\lambda^2}\bigr)^{1/(D\lambda^2)} = e^{300/D} \le C,
+    \]
+    and hence, writing $N = N^{1/(D\lambda^2)} N^{1 - 1/(D\lambda^2)}$,
+    \[
+      \Bigl\|\sum_{N < n \le R}(n+u)^{-it}\Bigr\| \le N \le C\, N^{1 - 1/(D\lambda^2)}.
+    \]
+  \end{itemize}
+\end{enumerate}
+This completes the proof of \texttt{vk\_exp\_sum\_large\_lambda\_aux}.

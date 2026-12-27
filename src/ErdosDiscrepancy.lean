@@ -55,6 +55,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.PrimeS
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.Defs
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.FourthMoment
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.PrimePairUpper
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.PrimeQuadRep
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.ReduceToDyadic
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.TubeVolume
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.Vinogradov

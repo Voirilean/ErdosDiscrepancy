@@ -1,0 +1,17 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{M02D3D2: the four-prime representation bound (MRT footnote 5)}
+\date{}
+\begin{document}
+\maketitle
+\paragraph{Statement.} For $P\ge3$ and $n\in\mathbb Z$, the number of primes
+$p_1,\dots,p_4\in[P,2P]$ with $p_1+p_2-p_3-p_4=n$ is $\ll P^3/\log^4P$.
+
+\paragraph{Proof.} Let $r(M)$ be the number of prime pairs in $[P,2P]$ with sum $M$. The count is
+$\sum_M r(M)r(M-n)\le\sum_M r(M)^2$ (AM--GM and translation). By M02D3D1,
+$r(M)\le C_1\frac{M}{\varphi(M)}\frac{P}{\log^2P}$ with $2\le M\le 4P$. Finally
+$\big(\tfrac{M}{\varphi(M)}\big)^2=\prod_{p\mid M}\big(1+h(p)\big)=\sum_{t\subseteq\{p\mid M\}}\prod_{p\in t}h(p)$
+with $h(p)=(2p-1)/(p-1)^2$; swapping the sums,
+$\sum_{M\le N}\big(\tfrac{M}{\varphi(M)}\big)^2\le N\prod_{p\le N}(1+h(p)/p)\le e^{16}N$ since
+$h(p)/p\le 8/p^2$.
+\end{document}

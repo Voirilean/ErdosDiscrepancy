@@ -1,0 +1,10 @@
+\section{Ford (5.6) Small-Phase Counting Bound (\texttt{M02D6C2A1CC\_COUNT})}
+
+\begin{enumerate}
+  \item \textbf{Small-phase count (\texttt{count\_small\_phase})}: Let $S = \{d \in [-\lfloor K \rfloor, \lfloor K \rfloor] \cap \mathbb{Z} : \|d\gamma\| < \delta\}$.
+  If $\delta \ge \frac{1}{2}$, then $|S| \le 2\lfloor K \rfloor + 1 \le 2K + 1 \le 4K\delta + 2$.
+  If $0 < \delta < \frac{1}{2}$, every $d \in S$ has nearest integer $m = \operatorname{round}(d\gamma)$ satisfying $|m| < K\gamma + \delta$, hence $m \in [-L, L]$ with $L = \lfloor K\gamma + \delta \rfloor$, giving $2L + 1 \le 2K\gamma + 2$.
+  For each fixed $m$, the integers $d$ with $|d\gamma - m| < \delta$ lie in $\bigl[\lfloor(m-\delta)/\gamma\rfloor + 1,\, \lfloor(m+\delta)/\gamma\rfloor\bigr]$, of cardinality at most $2\delta/\gamma + 1$.
+  Summing over $m$ yields $|S| \le (2K\gamma + 2)(2\delta/\gamma + 1) = 4K\delta + 2K\gamma + 4\delta/\gamma + 2$.
+  \item \textbf{Weight bound (\texttt{diff\_card\_le\_weight})}: With $K = s M_2^j - 1 \ge 0$, $\delta = (2 r M^j)^{-1}$, and $\gamma = |\gamma_j| = t/(2\pi j z^j)$, the trivial bound gives $|D_j| \le 2\lfloor K \rfloor + 1 \le 2 s M_2^j$, and applying \texttt{count\_small\_phase} together with $N \le z \le 2N$ yields the second branch of \texttt{VKWeight}.
+\end{enumerate}

@@ -1,0 +1,14 @@
+\section*{M02D6C2A1CBD\_S4DEFS: Shared Definitions and Hypothesis Consequences for Ford Lemma 4.1 ($S_4$ Case)}
+
+This note accompanies \texttt{src/ErdosDiscrepancy/Impl/S4CaseAux/Defs.lean}, which establishes the shared definitions, statement pins, and elementary hypothesis consequences for the $S_4$ case of Ford's Lemma~4.1 (Proc.\ LMS~85 (2002), pp.~34--35).
+
+\subsection*{Shared Definitions}
+\begin{itemize}
+  \item $Q := P^{1/r}$ (\texttt{VKS4Q}) and the smooth divisor support $\mathcal{S} := \{q \in \mathcal{C}(QR, R) : q > Q\}$ (\texttt{VKS4WSupport}), together with its inclusion into $\mathrm{Ioc}\,\lfloor Q\rfloor\,\lfloor QR\rfloor$ (\texttt{VKS4WSupport\_subset\_Ioc}).
+  \item Extended-system tuples \texttt{VKS4Tuple} and solution count $T$ (\texttt{VKLemma41T}) for $S_4 \le T$.
+  \item Weighted-system tuples \texttt{VKWTuple}, solution count $W(q)$ (\texttt{VKLemma41W}, Ford~(4.7)), and H\"older sum $\sum_{q \in \mathcal{S}} W(q)^{1/(2s-2t)}$ (\texttt{VKS4WSum}, Ford~(4.8)).
+  \item Congruence counts $B(m)$ (\texttt{VKModCountB}), $B'(n; N)$ (\texttt{VKModCountMod}), and their finite suprema \texttt{VKModMaxB} and \texttt{VKModMaxBprime}, with bounding lemmas \texttt{VKModCountB\_le\_VKModMaxB} and \texttt{VKModCountMod\_le\_VKModMaxBprime}.
+\end{itemize}
+
+\subsection*{Statement Pins and Proof of \texttt{vk\_lemma41\_s4\_basic}}
+The module pins the four downstream statements (\texttt{VKLemma41S4ExtractStatement}, \texttt{VKLemma41S4HolderStatement}, \texttt{VKLemma41S4ZRDStatement}, \texttt{VKLemma41S4ModStatement}) and proves \texttt{vk\_lemma41\_s4\_basic : VKLemma41S4BasicStatement}: from \texttt{VKLemma41Hyp} ($8 \le h \le k$, $t+h = k+1$, $t+1 \le s$, $h \le r \le k$, $(8s)^{20} < P$, $R = P^\eta > k^2$), we deduce $t \ge 1$, $s \ge 2$, $r \ge 1$, $P > 1$, $R > 1$, $\eta > 0$, $1 < Q$, $Q^r = P$, $k < \sqrt{R}$, $1 \in \mathcal{C}(P,R)$, and $0 < |\mathcal{C}(P,R)| \le P$.

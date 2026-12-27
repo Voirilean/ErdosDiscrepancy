@@ -1,0 +1,24 @@
+\section*{M02D5D7: Granville--Harper--Soundararajan Proposition 2.1 ($\kappa=1$), assembly}
+
+Lean: \texttt{ShortSumsAux/LowFreqBound/HalaszProp/Main.lean}, theorem \texttt{ghsMain : GHSProp21Statement}.
+It composes Lemma 2.2 (truncated form, \texttt{ghsLemma22\_trunc}), Lemma 2.4 (\texttt{ghsLemma24})
+and Lemma 2.5 (\texttt{ghsLemma25}).
+
+\paragraph{Common integrand.} With
+$K_{b}(\alpha,\beta;s)=S(s)L(s+\alpha+\beta)M(s+\alpha)M(s+\alpha+\beta)\,b^{s}/s$, the integrands of
+(2.3), (2.5) and (2.1) are $K_x(\alpha,\beta;s)$, $K_x(\alpha,\beta;w-\alpha-\beta/2)$ and
+$K_x(\alpha,2\beta;w-\alpha-\beta)$.
+
+\paragraph{Non-integer $x$.} For $0\le\alpha\le\eta=1/\log y$, $0\le\beta\le2\eta$ the point
+$\sigma=c_0-\alpha-\beta/2$ ($c_0=1+1/\log x$) satisfies $\sigma\ge 1/30$, $\Re(s+\alpha+\beta)=c_0+\beta/2>1$
+for $\Re s=\sigma$. $S$ has no pole for $\Re s\ge1/30$ since $\lvert f(p)p^{-s}\rvert\le 2^{-1/30}<1$.
+Cauchy's theorem on $[\sigma,2]\times[-U,U]$ and $\lvert K\rvert\le B/\lvert s\rvert$ show that moving the
+line costs at most $4B/U$. Hence, letting $U\to\infty$ in (2.3), the integral over $\Re w=c_0$, $|t|\le U$
+tends to $\sum_{n\le x}f(n)-A-B$. Its part $|t|\le T$ is the triple integral (2.1) (substitute $\beta=2\beta'$);
+the rest is the tail of Lemma 2.5. Thus
+$\lVert\mathrm{(2.1)}-\sum_{n\le x}f(n)\rVert\le C_1x\log y/\log x+C_2x\log x/T$.
+
+\paragraph{Integer $x=N$.} If $x=y^2$ then $M\equiv0$, the integral vanishes and $\lVert\sum f\rVert\le x
+=2x\log y/\log x$. If $y^2<x$ we take the limit $x'\to x^-$ (not from the right): for $x'$ close to $x$ the
+sums $M_{y,x'}$ equal $M_{y,x}$, $\lfloor x'\rfloor=N-1$, and with $T'=\min(T,x'^{9/10})$ the triple integral
+is continuous in $(x',T')$. The missing term is $\lVert f(N)\rVert\le1\le x\log y/\log x$.

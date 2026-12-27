@@ -1,0 +1,6 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.Lemma51Aux.Shift
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+theorem verify_m02d6c2a1cc_shift : VKShiftStatement :=
+  vk_shift_taylor_reduction

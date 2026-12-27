@@ -1,0 +1,80 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{M02D6C2A1CC\_SHIFT: Ford (5.1)--(5.2), averaging and Taylor reduction}
+
+\paragraph{Delivered declaration.}
+In \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/Lemma51Aux/Shift.lean}
+we prove
+\begin{quote}
+\texttt{theorem vk\_shift\_taylor\_reduction : VKShiftStatement}.
+\end{quote}
+This is the pointwise form of Ford's inequalities (5.1) and (5.2) used in the proof of
+Lemma 5.1 of Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+function}, Proc. London Math. Soc. (3) \textbf{85} (2002), 565--633
+(arXiv:1910.08209), pp.~42--43.
+
+\paragraph{Statement.}
+For $N\ge 1$, real $t\ge N$, integer $k\ge 2$, reals $1\le M_1,M_2\le N$,
+a nonempty $B\subseteq\{1,\dots,\lfloor M_2\rfloor\}$, $N<R\le 2N$, $0<u\le 1$,
+and $Q$ bounding $\|\mathrm{VKPhaseSum}\ k\ \lfloor M_1\rfloor\ t\ z\ B\|$ on
+$z\in[N,2N]$,
+\[
+\Big\|\sum_{N<n\le R}(n+u)^{-it}\Big\|
+ \le \frac{N}{\lfloor M_1\rfloor\,|B|}\,Q
+   +\frac{t(M_1M_2)^{k+1}}{(k+1)N^k}+2M_1M_2 .
+\]
+
+\paragraph{Proof outline.}
+Write $M=\lfloor M_1\rfloor$, $g(m)=(m+u)^{-it}$ and $S=\sum_{N<m\le R}g(m)$.
+
+\begin{enumerate}
+\item \emph{Averaging and shift.} For each pair $(a,b)$ with $1\le a\le M$ and $b\in B$,
+compare $S$ with $T_{a,b}=\sum_{N<n\le R-1}g(n+ab)$. After the change of variable
+$m=n+ab$, the two integer intervals $(N,R]$ and $(N+ab,R-1+ab]$ differ in at most
+$2ab-1\le 2ab$ integer points, each contributing a term of modulus $1$. Averaging over
+the $M|B|$ pairs and using $\sum_{a\le M}a\le M^2$ and
+$\sum_{b\in B}b\le |B|M_2$ gives a total shift error at most $2M_1M_2$
+(this is the passage from the first to the second line of Ford's proof).
+\item \emph{Taylor remainder (5.1).} For every $x\ge 0$,
+\[
+\Big|\log(1+x)-\sum_{j=1}^{k}\frac{(-1)^{j-1}x^j}{j}\Big|\le \frac{x^{k+1}}{k+1}.
+\]
+This is proved for all $x\ge 0$ (not only $x\le 1$) in \texttt{log\_taylor\_bound}:
+the derivative of the remainder is $(-x)^k/(1+x)$, and the two functions
+$x^{k+1}/(k+1)\mp R_k(x)$ are nondecreasing on $[0,\infty)$ because their derivatives
+are $\ge 0$.
+\item \emph{Termwise comparison.} For $n\in(N,R-1]$ put $z=n+u\in[N,2N]$ and
+$x=ab/z$. Then
+\[
+(n+ab+u)^{-it}=z^{-it}(1+x)^{-it},
+\]
+and the phase polynomial in \texttt{VKPhaseExp} equals
+$\exp\bigl(i\,(-t)\sum_{j\le k}(-1)^{j-1}x^j/j\bigr)$. Using
+$|e^{iy}-1|\le |y|$ (proved via the trigonometric form of $e^{iy}$) and the Taylor
+remainder gives the pointwise error bound $t\,x^{k+1}/(k+1)$. Summing over
+$n\in(N,R-1]$ (at most $N$ terms), over $a\le M$ and $b\in B$, and using
+$M\le M_1$, $b\le M_2$, yields the error
+$t(M_1M_2)^{k+1}/((k+1)N^k)$ (Ford (5.2)).
+\item \emph{Main term.} The remaining main term is
+$\sum_{N<n\le R-1}z^{-it}\,\mathrm{VKPhaseSum}\ k\ M\ t\ z\ B$. Since
+$|z^{-it}|=1$ for $z>0$ and $z\in[N,2N]$, its modulus is at most
+$(R-1-N)\max_{[N,2N]}\|\mathrm{VKPhaseSum}\|\le NQ$; dividing by $M|B|$ gives
+the first summand $\frac{N}{M|B|}Q$.
+\end{enumerate}
+
+\paragraph{Formalisation notes.}
+All auxiliary inequalities are proved in the same file as private lemmas:
+\texttt{LogPoly}, \texttt{geom\_alt}, \texttt{hasDerivAt\_LogPoly},
+\texttt{log\_taylor\_bound}; \texttt{norm\_exp\_I\_mul\_sub\_one\_le} and
+\texttt{norm\_exp\_I\_mul\_sub\_exp\_I\_mul\_le}; the complex power identities
+\texttt{pos\_cpow\_eq\_exp}, \texttt{norm\_pos\_pow\_neg\_mul\_I},
+\texttt{cpow\_add\_eq\_mul}; the phase comparison
+\texttt{phase\_exponent\_real}, \texttt{VKPhaseExp\_eq},
+\texttt{cpow\_sub\_phaseExp\_bound}; and the finite interval-shift estimate
+\texttt{ioc\_shift\_bound}. The main proof then combines the three estimates
+(shift, Taylor error, main term) by the triangle inequality.
+No axioms, \texttt{sorry}, or imports of \texttt{Targets.*} are used.
+
+\end{document}

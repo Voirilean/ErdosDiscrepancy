@@ -1,0 +1,9 @@
+\section*{M02D6F: Dickman-Type Smooth-Number Bound and Mertens Euler-Product Ratio (Lemma A.5)}
+
+This card completes \texttt{verify\_m02d6f : SmoothCountStatement $\wedge$ PrimeProductRatioStatement} in \texttt{SmoothCount.lean}, integrating the four sub-cards:
+\begin{itemize}
+  \item \texttt{M02D6F1} (\texttt{SmoothCountAux/PrimeProduct.lean}): Mertens Euler-product ratio \texttt{prime\_product\_ratio} for $\prod_{P \le p \le Q} (1 - 1/p)^{-1} \le C \log Q / \log P$.
+  \item \texttt{M02D6F2} (\texttt{SmoothCountAux/Regimes.lean}): Euler-product bounds \texttt{log\_eulerAlpha\_caseA} and uniform \texttt{log\_eulerAlpha\_caseB} across the two Rankin/Dickman regimes.
+  \item \texttt{M02D6F3} (\texttt{SmoothCountAux/Ford.lean}): Ford's Dickman-type smooth-number count bound \texttt{ford\_smoothCard\_bound}.
+  \item \texttt{M02D6F4} (\texttt{SmoothCount.lean}): Final assembly of \texttt{smooth\_count} combining the small-$Q$ Rankin tail (\texttt{Selberg.LambdaBoxes.smooth\_tail}) and Ford's smooth-number estimate.
+\end{itemize}

@@ -1,0 +1,24 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02A5: the large-deficit case of Proposition 2.1}
+Statement (\texttt{HalaszLinearStatement}): for $a\ge1$, $b\in\mathbb Z$,
+$\varepsilon>0$ there is $A_0>1$ (depending only on $a,b,\varepsilon$) such that
+for $A_0\le\omega\le x$, real multiplicative $0\le f\le1$ with
+$S_x=\sum_{p\le x}(1-f(p))/p\ge A_0$,
+\[\sum_{x/\omega<n\le x}\frac{f(an+b)}{n}\le\varepsilon\log\omega .\]
+
+Proof. Terms with $n\le 2|b|$ contribute at most $2|b|$. For larger $n$, put
+$m=an+b$; then $1/n\le (a+1)/m$ and $x/(2\omega)<m\le (a+1)x$. Let
+$z=x^{1/A}$, $N=\max(\lfloor x/(2\omega)\rfloor,\lceil\max(T_0,z)\rceil)$.
+The range $m\le N$ is bounded with $f\le1$; if it is nonempty because of $z$
+then $x<4\omega z$, so $\log z\le(\log4+\log\omega)/(A-1)$. For $t\ge N$,
+Mertens' theorem gives $S_t\ge A/2$, and M02A3 gives
+$t^{-1}\sum_{n\le t}f(n)\le C(8/A+2/\sqrt{\log T_0})\le\delta_0$.
+Summing over dyadic blocks up to $(a+1)x$ uses
+$J\le \tfrac32\log(4(a+1)\omega)+1$ blocks, each at most $2\delta_0$.
+Choosing $\delta_0=\varepsilon/(12(a+1))$, then $T_0$, then $A_0$ large
+finishes the proof.
+
+Source: T. Tao, arXiv:1509.05422v4, proof of Proposition 2.1, Case (i).
+\end{document}

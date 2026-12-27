@@ -1,0 +1,163 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Zmod}[1]{\mathbb{Z}/#1\mathbb{Z}}
+\title{Ford Lemma 3.2, step 3: $S_3(p)\le d!\,p^{2s-d}\max_{c<p} S_4(c,p)$}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference}
+
+K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc.\ (3) \textbf{85} (2002), 385--439 (arXiv:1910.08209),
+Lemma~3.2, step~3, pp.~15--16.  The definitions of $K_s$, $S_1$, $S_2$,
+$S_3(p)$ and $S_4(c,p)$ are formalized in
+\texttt{ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/}\\
+\texttt{VKZeroFreeAux/ExpSumLargeLambdaAux/VKIntegralAux/Lemma32Aux/Defs.lean}
+(\texttt{VKS3Count}, \texttt{VKS4Count}, \texttt{VKCountKCond},
+\texttt{VKJacFirst}, \texttt{VKPolyType}).
+
+\section*{Statement}
+
+In module
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}
+(file \texttt{Lemma32Aux/S3ToS4.lean}):
+
+\begin{verbatim}
+def VKS3ToS4Statement : Prop :=
+  forall (k s d : Nat) (P Q : Real) (T : Int) (Psi : Fin k -> Polynomial Int) (q p : Nat),
+    d + 1 <= s -> d <= k -> d < p -> p.Prime -> 0 <= P -> 0 <= Q -> 1 <= q ->
+    VKPolyType k d T Psi ->
+    VKS3Count k s d P Q Psi q p <=
+      Nat.factorial d * p ^ (2 * s - d) *
+        ((Finset.range p).sup (fun c => VKS4Count k s d P Q Psi q p c))
+
+theorem vk_lemma32_s3_to_s4 : VKS3ToS4Statement
+\end{verbatim}
+
+Both hypotheses $1\le q$ and $d\le k$ are indispensable.  Without $1\le q$ the
+statement is false (counterexample in
+\texttt{docs/shared/notes/M02D6C2A1CAE/S3ToS4-counterexample.lean}); without
+$d\le k$ it is false (machine-checked counterexample in
+\texttt{docs/shared/notes/M02D6C2A1CAE/S3ToS4-counterexample2.lean},
+\texttt{cx0\_counterexample}).  Ford's Lemma~3.2 itself assumes
+$d\le r-1\le k-1$, so the application \texttt{VKLemma32Statement} always
+satisfies $d\le k$.
+
+\section*{Proof outline (Ford, pp.~15--16)}
+
+With $d+1\le s$, $d\le k$, $d<p$, $p$ prime, $1\le q$ and
+$\Psi$ of type $(d,T)$:
+
+\begin{enumerate}
+\item \textbf{Vectors and the bridge.}
+  For $z,w\in(\mathrm{Fin}\lfloor P\rfloor)^k$ put
+  $V(z)_j=\sum_i\Psi_j(z_i+1)$, for $u\in\mathrm{Fin}\lfloor Q\rfloor$ put
+  $U(u)_j=q^{j+1}(u+1)^{j+1}$, and
+  $W(z,w,x,y)=V(z)-V(w)+\sum_i U(x_i)-\sum_i U(y_i)$.
+  Then $W=0$ is literally \texttt{VKCountKCond}; using that $p$ is prime
+  ($p\mid ab\iff p\mid a\lor p\mid b$) one gets
+  \[
+    S_3(p)=\#\{t:\mathrm{Quad}\ \mathrm{True}\mid W(t)=0\}
+  \]
+  (\texttt{vk34\_card\_S3}).
+
+\item \textbf{Fibre rigidity and decomposition.}
+  If $W=0$, then for every $j<d$ the equation at $j$ is
+  $q^{j+1}\sum_i(x_i^{j+1}-y_i^{j+1})=0$ because $\Psi_j=0$ for $j<d\le k$;
+  since $q^{j+1}\neq0$ we get $\sum_i x_i^{j+1}=\sum_i y_i^{j+1}$ in $\Z$,
+  hence $\rho(x),\rho(y)\in\Zmod{p}$ lie in the same Newton fibre
+  $B_s(w)=\{c:\sum_i c_i^{j+1}=w_j,\ 1\le j\le d\}$ (\texttt{vk34\_same\_fibre}).
+  The fibres partition $(\Zmod p)^s$, giving an exact disjoint-union identity
+  (\texttt{vk34\_card\_fibre\_decomp}, with the partition identity
+  \texttt{vk34\_sum\_fibre\_partition}).
+
+\item \textbf{Master identity.}
+  For any predicate $\mathrm{Pr}$ on $x$-tuples, discrete character
+  orthogonality on $\Zmod M$ (with $M$ larger than twice every
+  $|W_j|$, \texttt{vk34M}) gives
+  \[
+    \sum_{\alpha:(\Zmod M)^k}\|F(\alpha)\|^2\|g_{\mathrm{Pr}}(\alpha)\|^2
+      = M^k\cdot\#\{t:\mathrm{Quad}\ \mathrm{Pr}\mid W(t)=0\},
+  \]
+  where $F(\alpha)=\sum_{z:\,p\nmid J_{k-d}(z)}e_M(\alpha\cdot V(z))$ and
+  $g_{\mathrm{Pr}}(\alpha)=\sum_{x:\,\mathrm{Pr}(x)}e_M(\alpha\cdot\sum_iU(x_i))$
+  (\texttt{vk34\_master}, \texttt{vk34\_master\_real}).
+
+\item \textbf{Cauchy--Schwarz and AM--GM.}
+  For a Newton fibre $C=B_s(w)$ the residue-class factorisation
+  $g_C(\alpha)=\sum_{c\in C}\prod_i G_{c_i}(\alpha)$
+  (\texttt{vk34\_g\_Xc}) gives
+  \[
+    \|g_C(\alpha)\|^2 \le |C|\sum_{c\in C}\prod_i\|G_{c_i}(\alpha)\|^2
+      \le |C|\frac1s\sum_{c\in C}\sum_i\|G_{c_i}(\alpha)\|^{2s}
+  \]
+  (\texttt{vk34\_fibre\_bound}); here $|C|\le d!\,p^{s-d}$ is the
+  Newton--Girard bound of \texttt{NewtonFibre.vkFibre\_card} and the AM--GM
+  inequality is \texttt{DiscreteFourier.vk\_amgm\_complex}.  Summing over
+  $w$ and using the partition, the coordinate-sum identity
+  \texttt{vk34\_sum\_coord} ($\sum_c f(c_i)=p^{s-1}\sum_b f(b)$) and
+  $\sum_c\sum_i=\sum_i\sum_c$ yields
+  \[
+    \sum_w\|g_{B_s(w)}(\alpha)\|^2
+      \le d!\,p^{2s-d-1}\sum_b\|G_b(\alpha)\|^{2s}
+  \]
+  (\texttt{vk34\_sum\_g\_bound}).
+
+\item \textbf{Collapse to $S_4(c,p)$.}
+  For a single class $\{b\}$ the factorisation gives
+  $g_{\{b\}}(\alpha)=G_b(\alpha)^s$ (\texttt{vk34\_g\_single}), hence the master
+  identity reads
+  $\sum_\alpha\|F(\alpha)\|^2\|G_b(\alpha)\|^{2s}=M^k\cdot\#\{\cdots\}$.
+  For $b=-(c:\Zmod p)$ with $c<p$, the substitution
+  $x_i=p(u_i+1)-c-1$ is a bijection
+  $\mathrm{Fin}\lfloor(Q+c)/p\rfloor\simeq\{x\in\mathrm{Fin}\lfloor Q\rfloor :
+  (x+1\bmod p)=-(c\bmod p)\}$
+  (\texttt{vk34S4Equiv}), under which the condition $W=0$ becomes
+  \texttt{VKS4Cond}, so that the count equals \texttt{VKS4Count k s d P Q Psi q p c}
+  (\texttt{vk34\_card\_single}).
+
+\item \textbf{Bookkeeping.}
+  Multiplying the pointwise bound by $\|F(\alpha)\|^2$, summing over
+  $\alpha$, using the master identities and cancelling $M^k>0$ gives
+  \[
+    S_3(p)\le d!\,p^{2s-d-1}\sum_{b\in\Zmod p}\#\{\cdots_b\}
+           = d!\,p^{2s-d-1}\sum_{c<p}S_4(c,p)
+           \le d!\,p^{2s-d}\max_{c<p}S_4(c,p),
+  \]
+  using $b\leftrightarrow c$ via $b=-(c:\Zmod p)$
+  (\texttt{vk34\_card\_single}, \texttt{Finset.le\_sup}).
+  The degenerate case $k=0$ (which forces $d=0$ under $d\le k$) is covered by
+  the same argument: the empty sums over $\mathrm{Fin}\,k$ are zero and the
+  identity reduces to $\lfloor Q\rfloor^{2s}\le
+  p^{2s}\lfloor(Q+p-1)/p\rfloor^{2s}$.
+\end{enumerate}
+
+\section*{Formalization notes}
+
+The proof is a direct formalization of the blueprint in
+\texttt{docs/shared/notes/M02D6C2A1CAE/S3ToS4-proofplan.md} and
+\texttt{S3ToS4-proofplan-addendum.md}, extending the partial reference
+implementation with:
+the bridge \texttt{vk34\_card\_S3}; the fibre decomposition
+\texttt{vk34\_card\_fibre\_decomp}; the bijection \texttt{vk34S4Equiv} and the
+class collapse \texttt{vk34\_card\_single}; the Cauchy--Schwarz/AM--GM bounds
+\texttt{vk34\_fibre\_bound} and \texttt{vk34\_sum\_g\_bound}; and the final
+assembly \texttt{vk\_lemma32\_s3\_to\_s4}.
+
+Two technical points were needed to avoid typeclass-unification loops:
+opaque local predicates (\texttt{PrW}, \texttt{PrB}) when invoking the master
+identity, and explicit predicate-transport equivalences
+(\texttt{Fintype.card\_congr}) when identifying fibre counts with
+\texttt{VKS4Count}.  No forbidden constructs are used, and only Mathlib and
+the three \texttt{Lemma32Aux} modules (\texttt{Defs},
+\texttt{DiscreteFourier}, \texttt{NewtonFibre}) are imported;
+\texttt{Targets.*} is never imported.
+
+\end{document}

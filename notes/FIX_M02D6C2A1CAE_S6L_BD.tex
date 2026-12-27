@@ -1,0 +1,103 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{FIX\_M02D6C2A1CAE\_S6L\_BD: Ford Lemma 3.2, step 5, layer B --- the
+congruence bound $|B^*(m)|$}
+
+This module
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/%
+VKZeroFreeAux/ExpSumLargeLambdaAux/VKIntegralAux/Lemma32Aux/S6ToLBStar.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux})
+delivers the pinned statement and theorem
+\[
+  \texttt{VKBStarBoundStatement},\qquad
+  \texttt{vk\_bstar\_bound} : \texttt{VKBStarBoundStatement}.
+\]
+It is layer~B of the proof of Ford's Lemma~3.2 (K.~Ford,
+\emph{Vinogradov's integral and bounds for the Riemann zeta function},
+arXiv:1910.08209, Lemma~3.2, pp.~17--18) and corresponds to the bound
+\[
+  |\mathcal B^*(m)|\le (k-d)!\,p^{\frac12(r-d-1)(r-d)+rd}
+\]
+displayed on p.~18 of the paper.
+
+\paragraph{The statement.}
+For $k,d,r\in\mathbb N$, $T\in\mathbb Z$, $\Phi:\mathrm{Fin}\,k\to\mathbb Z[X]$,
+$p\in\mathbb N$, $t:\mathrm{Fin}\,k\to\mathbb Z$, assuming $d+1\le r\le k$,
+$p$ prime and $\Phi$ of type $(d,T)$ (in the sense of \texttt{VKPolyType}), the
+theorem bounds the cardinality of
+\[
+  \left\{\zeta:\mathrm{Fin}\,k\to\mathbb Z/p^r\mathbb Z
+  \;\middle|\;
+  p\nmid J_{k-d}(\zeta;\Phi),\quad
+  \sum_{i<k}\Phi_j(\zeta_i)\equiv t_j \pmod{p^{\min(j+1,r)}}
+  \ \ (j<k)\right\}
+\]
+by $(k-d)!\,p^{(r-d-1)(r-d)/2+rd}$, where
+$J_{k-d}(\zeta;\Phi)=\texttt{VKJacFirst}\;k\,d\,\Phi\,\zeta$ is the Jacobian
+determinant of Ford Lemma~3.1 (the derivatives of $\Phi_{d+1},\dots,\Phi_k$
+evaluated at the first $k-d$ coordinates of $\zeta$).
+The Lean statement carries a \texttt{letI : NeZero (p\^{}r)} after the
+hypothesis $p$ prime: this is required only to synthesize the \texttt{Fintype}
+instance of $\mathbb Z/p^r\mathbb Z$ and does not change the mathematical
+content of the bound.
+
+\paragraph{Literature alignment.}
+This is exactly the layer~B route of
+\texttt{docs/shared/notes/M02D6C2A1CAE-S6L-plan.md} (Section~2): the count uses
+Wooley's Lemma~2.4 in its diagonal form
+\texttt{VKWooleyDiagonalStatement}/\texttt{vk\_wooley\_diagonal} from
+\texttt{VKIntegralAux/WooleyLemma.lean} (T.~D.~Wooley, \emph{Note on simultaneous
+congruences}, J. Number Theory 58 (1996), 288--297; K.~Ford, Lemma~2.4).
+The two hypotheses $d+1\le r$ and $r\le k$ are those of Ford p.~17--18.
+
+\paragraph{Proof structure.}
+\begin{enumerate}
+\item \emph{Target lifts.}  The fibre over a residue $b$ modulo $p^s$
+  ($s\le r$) under reduction $\mathbb Z/p^r\mathbb Z\to\mathbb Z/p^s\mathbb Z$
+  has at most $p^{r-s}$ elements (\texttt{vk\_zmod\_fiber\_card}), proved by the
+  injection $v\mapsto v.\mathrm{val}/p^s$ into $\mathrm{Fin}\,(p^{r-s})$ using
+  \texttt{Nat.div\_add\_mod}, \texttt{ZMod.val\_injective} and the cast formula.
+  For $n=k-d$ the product of the fibre sizes is
+  \[
+    \prod_{j<n} p^{r-\min(d+j+1,r)}
+    = p^{\sum_{j<n}(r-\min(d+j+1,r))}
+    = p^{(r-d-1)(r-d)/2}
+  \]
+  by \texttt{vk\_sum\_r\_sub\_min}, the exponent being
+  $\sum_{j=0}^{r-d-2}((r-d-1)-j)=(r-d-1)(r-d)/2$.
+\item \emph{Fibres via Wooley.}  Split a $k$-tuple as
+  $(\zeta_1,\dots,\zeta_{k-d},\zeta_{k-d+1},\dots,\zeta_k)$ by
+  \texttt{vk\_sum\_fin\_split}.  There are $p^{rd}$ choices for the last $d$
+  coordinates.  For fixed last coordinates and fixed lifts modulo $p^r$ of the
+  target values, the first $k-d$ coordinates satisfy the square diagonal system
+  \[
+    \sum_{i<k-d}\varphi_j(z_i)\equiv m_j\pmod{p^r},
+    \qquad \varphi_j=\Phi_{d+j+1},
+  \]
+  whose Jacobian determinant is exactly $J_{k-d}(\zeta;\Phi)$ and is coprime to
+  $p$; \texttt{vk\_wooley\_diagonal} bounds its solution set by
+  $\prod_j\deg\varphi_j$.  Since $\Phi$ has type $(d,T)$, the degree of
+  $\varphi_j$ is $j+1$, so the product is $(k-d)!$
+  (\texttt{vk\_prod\_succ\_eq\_factorial}).  Summing over all target lifts and
+  the free tail gives $(k-d)!\,p^{(r-d-1)(r-d)/2+rd}$.
+\item \emph{Adapter to the pinned all-$j$ statement.}  For $j\le d-1$ one has
+  $\Phi_j=0$ by \texttt{VKPolyType}, so the corresponding congruences are
+  independent of $\zeta$; the remaining conditions $j=d,\dots,k-1$ are the
+  \texttt{Fin}\,(k-d)$-indexed ones, converted from \texttt{Int.ModEq} to
+  equality in $\mathbb Z/p^{\min(d+j+1,r)}\mathbb Z$ via
+  \texttt{vk\_zmod\_congr\_cast}.  The Jacobian condition is
+  \texttt{VKJacFirst}, which unfolds to the explicit derivative-determinant
+  matrix used in the Wooley argument.  This gives an injection from the
+  pinned solution type into the reduced one, and the reduced bound
+  (\texttt{vk\_bstar\_bound\_reduced}, a private restatement of the Wooley
+  fibre argument) completes the proof.
+\end{enumerate}
+
+All auxiliary declarations are \texttt{private}; the module exports only the
+statement \texttt{VKBStarBoundStatement} and the theorem
+\texttt{vk\_bstar\_bound}.  The proof uses no \texttt{sorry}, \texttt{admit},
+\texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by} or
+\texttt{unsafe}; its axioms are those of Lean/Mathlib
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}).
+\end{document}

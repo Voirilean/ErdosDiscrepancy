@@ -66,6 +66,39 @@ The maximiser of `S₄` is obtained from `Finset.exists_max_image` on
 `Finset.range p`; `Φ` keeps type `(d,T)` by `vk_lemma32_defs.2.2`, and `T' = T`
 satisfies `1 ≤ T ≤ P^d ≤ 2P^d`.
 
+## 2. How to finish `M02D6C2A1CAE` once the two missing cards land
+
+**Update 2026-12-27 12:00 UTC (session `d2b30ae7-4d36-4539-89c2-20b5d536049e`).**
+`FIX_M02D6C2A1CAE_CB2`, `…_WOO`, `…_GLUE`, `…_DEFS`, `…_PD`, `…_S46P` are now
+**COMPLETED** (their modules are in mainline); only `FIX_M02D6C2A1CAE_S34C`
+(`Lemma32Aux/S3ToS4.lean`) and `FIX_M02D6C2A1CAE_S6L` (`Lemma32Aux/S6ToL.lean`)
+are still open (both ACTIVE).
+
+The **complete, ready-to-paste final module** is
+
+```
+docs/shared/notes/M02D6C2A1CAE/Lemma32Differencing-ready.lean   (155 lines)
+```
+
+It contains *both* `vk_lemma32_assembly` (the assembly theorem — note that it is
+**not** in mainline `Lemma32Aux/AssemblyGlue.lean`, which only carries the eight glue
+lemmas) and `vk_lemma32_differencing : VKLemma32Statement`, and imports exactly
+
+```
+…Lemma32Aux.AssemblyGlue, …CollisionBound, …PrimeDivisibility,
+…S3ToS4, …S4VsS6, …S6ToL
+```
+
+So finishing the card is: copy that file verbatim to
+`src/…/VKIntegralAux/Lemma32Differencing.lean`, write a nonempty
+`notes/M02D6C2A1CAE.tex`, run `check --kind LEAN` on the module and `finish`.
+(Its assembly half is machine-checked: the same text with local copies of the three
+statements compiled as `scratch/M02D6C2A1CAE/AssemblyCheck.lean`, job
+`d0f59038-44b3-4302-8368-a5e20f21a9c4` = PASSED, only warnings about a redundant
+`all_goals skip` / `push_cast`.)
+
+The older sketch below is kept for reference.
+
 ## 2. How to finish `M02D6C2A1CAE` once the three missing cards land
 
 Once `FIX_M02D6C2A1CAE_CB2`, `FIX_M02D6C2A1CAE_S34C` and
@@ -94,18 +127,20 @@ theorem vk_lemma32_differencing : VKLemma32Statement :=
 `AssemblyGlue`, and the three local statement copies deleted).  The maintenance
 card `FIX_M02D6C2A1CAE_GLUE` puts `AssemblyGlue.lean` into mainline.
 
-## 3. Status of the five step cards (2026-12-27)
+
+## 3. Status of the five step cards (2026-12-27, 12:00 UTC)
 
 | step | card | file | status |
 | --- | --- | --- | --- |
 | — | `FIX_M02D6C2A1CAE_DEFS` | `Lemma32Aux/Defs.lean` | COMPLETED |
-| — | `FIX_M02D6C2A1CAE_GLUE` | `Lemma32Aux/AssemblyGlue.lean` | READY (this session) |
-| 1 | `FIX_M02D6C2A1CAE_CB2` | `Lemma32Aux/CollisionBound.lean` | ACTIVE |
+| — | `FIX_M02D6C2A1CAE_GLUE` | `Lemma32Aux/AssemblyGlue.lean` | COMPLETED |
+| — | `FIX_M02D6C2A1CAE_PHI` | `Section3Defs.lean` (`q^{j-ℓ}` fix) | COMPLETED |
+| 1 | `FIX_M02D6C2A1CAE_CB2` | `Lemma32Aux/CollisionBound.lean` | COMPLETED |
 | 2 | `FIX_M02D6C2A1CAE_PD` | `Lemma32Aux/PrimeDivisibility.lean` | COMPLETED |
-| 3 | `FIX_M02D6C2A1CAE_S34C` | `Lemma32Aux/S3ToS4.lean` | READY |
+| 3 | `FIX_M02D6C2A1CAE_S34C` | `Lemma32Aux/S3ToS4.lean` | **ACTIVE** |
 | 4 | `FIX_M02D6C2A1CAE_S46P` | `Lemma32Aux/S4VsS6.lean` | COMPLETED |
-| 5 | `FIX_M02D6C2A1CAE_S6L` | `Lemma32Aux/S6ToL.lean` | BLOCKED (needs `…_WOO`) |
-| — | `FIX_M02D6C2A1CAE_WOO` | `VKIntegralAux/WooleyLemma.lean` | ACTIVE |
+| 5 | `FIX_M02D6C2A1CAE_S6L` | `Lemma32Aux/S6ToL.lean` | **ACTIVE** |
+| — | `FIX_M02D6C2A1CAE_WOO` | `VKIntegralAux/WooleyLemma.lean` | COMPLETED |
 
 Note that `FIX_M02D6C2A1CAE_S34`/`…_S34B` (statements false: missing `1 ≤ q`
 resp. `d ≤ k`) and `FIX_M02D6C2A1CAE_S46` (superseded by `…_S46P`, whose file is

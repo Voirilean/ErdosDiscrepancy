@@ -14,9 +14,10 @@ but the `M02D6C2A1CBD_CASES3_DEFS` card description mentions a stub "below"
 that is not present in the description.  Since the sibling targets cannot be
 typechecked until these five definitions exist with the exact names and
 argument types above, this note pins a canonical, Lean-verified choice:
-`CaseS3-defs-draft.lean` (same directory, uploaded by session
-`5910ce01-0367-492d-ab6b-46e8b95679c0`; `vl.sh check --kind LEAN` job
-`8dd11c8a-e347-4e55-8e05-565842ec42d1`, PASSED).
+`CaseS3DefsDraft.lean` (same directory, uploaded by session
+`5910ce01-0367-492d-ab6b-46e8b95679c0`; guarded version typechecked by
+`vl.sh check --kind LEAN` job `c3403049-de06-4cdf-bbcf-98a235719510`, PASSED,
+together with all seven target statement types).
 
 ## Mathematical meaning (Ford 2002, Lemma 4.1 proof, pp. 31–34)
 
@@ -38,6 +39,16 @@ argument types above, this note pins a canonical, Lean-verified choice:
   `J(X) ≠ 0`, `g := s₀(w) ∈ VKCase3Gset P R`, `g ∣ J(X)`, and
   `Φ(X) + Φ(u) + φ(d w) = v`; `VKCase3N2 ... = ∑_v a'(v)^2`
   (split plan §2.2 step 3).
+
+**Important guard.** Both `VKCase3I2` and `VKCase3N2` are defined as `0` when
+`¬ t < s`.  This matters for `CONV`, whose locked statement has *no*
+hypotheses: without the guard `N₂ ≤ (∑ #_g²)(∑ L_g)` fails for `t ≥ s`
+(counterexample pattern: `t = s = 2`, `h = 1`, `k = 2`, `r = 2`, `η = 3/2`,
+`Q = P^{1/2} < √R = P^{3/4}`: then `C(Q,R) = {1}`, `#_g = 1` for every prime
+`g ∈ (P^{3/4}, P]`, `∑_g L_g = |B|`, while `N₂ ≈ |B|² · |C(P,R)|`).  With the
+guard, `CONV` is trivial when `t ≥ s` and equals the convolution/Young/CS
+identity of the split plan when `t < s` (`PARAM` and `CS` always assume
+`t < s`, via an explicit `hts : t < s` or `VKLemma41Hyp`).
 * `VKCase3HypBasicStatement` collects the elementary consequences of
   `VKLemma41Hyp` (`1 ≤ t`, `t < s`, `2 ≤ s`, `1 ≤ r`, `1 < P`, `0 < η`,
   `64 < R`, `k < √R`, `|C(P,R)| ≤ P`); `vk_case3_hyp_basic` proves it.

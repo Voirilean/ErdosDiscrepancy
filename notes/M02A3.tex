@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02A3: Proposition 2.1(iii), nonnegative Hal\'asz bound}
+Statement (absolute $C>0$): for real multiplicative $f$ with $0\le f(n)\le 1$ and
+$x\ge 16$,
+\[
+\frac1x\sum_{n\le x}f(n)\le C\Bigl((S+1)e^{-S}+\frac{\log\log x}{\log x}\Bigr),
+\qquad S=\sum_{p\le x}\frac{1-f(p)}{p}.
+\]
+This target is identical to that of card H10. The statement
+\texttt{HalaszNonnegStatement} and the theorem \texttt{halaszNonneg} already
+exist in \texttt{UnitReductionAux/Halasz.lean}; M02A3 adds no new Lean code.
+
+Proof recorded there: apply \texttt{halaszTheoremOne} with $T=\log x/2$, bound
+$L=\|F(1)\|/\log x$ by $Ae^{-S}+B/\log x$ using \texttt{halaszMertensProduct},
+and split according to $S\le\log\log x$ or $S>\log\log x$.
+Source: Tao, arXiv:1509.05422v4, Proposition 2.1; Granville--Soundararajan,
+Corollary 1.
+\end{document}

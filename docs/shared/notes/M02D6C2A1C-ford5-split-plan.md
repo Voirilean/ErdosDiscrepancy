@@ -257,3 +257,21 @@ Proof: take `(Cmid, Dmid)` from CE and `(Cbig, Dbig)` from CD; set
 `1/(D λ²) ≤ 1/(Dbig λ²)` makes the right side smaller); if
 `N < e^{300λ²}`, use the trivial bound `‖∑‖ ≤ N` and
 `N^{1/(D λ²)} < exp(300λ²/(D λ²)) = exp(300/D) ≤ C`.
+
+
+---
+
+## ADDENDUM (session `c2235129-ac32-4468-ab58-9304c8166ea7`, card `M02D6C2A1CB`)
+
+**The `VKSmoothSystemStatement` pinned in §1 above is FALSE as written**: it leaves `t`
+as a free integer, but Ford defines `t = k - h + 1` at the beginning of §4 (p. 30),
+before Lemma 4.1 and Theorem 4.  Counterexample to the free-`t` statement:
+`k = 60, h = 54, t = 1, s = 2, D = 10, η = 13/10000, P = exp 200000` satisfies all the
+displayed hypotheses, has `RHS = exp(C + E log P) < 1` (because
+`E = -0.960816… < 0` and `C = 167173.30…`), while `LHS ≥ 1` (1 ∈ `C(P,P^η)`, diagonal
+solutions).  The corrected statement adds the hypothesis `t + h = k + 1`
+(equivalently `t = k - h + 1`); see `docs/shared/notes/M02D6C2A1CB-statement-fix.md`
+for the full counterexample, the corrected Lean definition (verified by
+`check --kind LEAN`) and the §4 proof outline.  Maintenance card
+`FIX_M02D6C2A1CB_TREL` was created to install the definition-only file
+`.../ExpSumLargeLambdaAux/SmoothSystemBound.lean` with the corrected statement.

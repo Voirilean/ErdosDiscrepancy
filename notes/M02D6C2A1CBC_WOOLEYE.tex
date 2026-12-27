@@ -1,0 +1,155 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{lemma}{Lemma}
+
+\title{Notes for \texttt{M02D6C2A1CBC\_WOOLEYE}:\\
+Eliminant existence (Matou\v{s}ek Lemma 9.3)}
+\author{Voirilean formalization session}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Statement}
+
+Let $K$ be a field, $d\ge 1$, $f_j\in K[x_1,\dots,x_d]$ and
+$\pi\in K[x_1,\dots,x_d]$ with $\deg \pi\le 1$.  Let
+$\kappa_j\in\mathbb{N}$ satisfy $\kappa_j\ge 1$ and
+$\deg f_j\le \kappa_j$.  Put $D=\prod_{j=1}^d\kappa_j$.  Then there exists a
+nonzero polynomial
+\[
+  h\in K[y_1,\dots,y_d,z]
+\]
+such that
+\[
+  h(f_1,\dots,f_d,\pi)=0
+  \quad\text{identically, and}\quad
+  \deg_z h\le D.
+\]
+This is the Lean statement \texttt{VKEliminantStatement} (with the last
+variable `Fin.last d` playing the role of $z$), proved as
+\texttt{vk\_eliminant} in
+\texttt{src/ErdosDiscrepancy/Impl/VKNonSingularAux/Eliminant.lean}.
+
+Mathematically it is Lemma~9.3 of J.~Matou\v{s}ek, \emph{Polynomials}, a
+chapter for the Mathematics++ Lecture Notes (rev.~19/V/14); see also
+Chen--Kayal--Wigderson, \emph{Partial derivatives in arithmetic complexity and
+beyond}, \S5.  The plan for this card is recorded in
+\texttt{docs/shared/notes/M02D6C2A1CBC\_WOOLEY-plan.md}, item~2.
+
+\section*{Proof route}
+
+Set $D=\prod_{j=1}^d\kappa_j$ and choose
+\[
+  W=2dD^2+D .
+\]
+For $T\ge 0$ let
+\[
+  B(T)=\{\beta\in\mathbb{N}^d:\ \textstyle\sum_i\beta_i\le T\},
+  \qquad
+  N(T)=\{\alpha\in\mathbb{N}^d:\ \textstyle\sum_i\kappa_i\alpha_i\le T\},
+\]
+and let
+\[
+  A(W)=\{\alpha\in\mathbb{N}^{d+1}:\
+  \textstyle\sum_{i<d}\kappa_i\alpha_i+\alpha_d\le W,\ \alpha_d\le D\}.
+\]
+Here we index the coordinates of an element of $\mathbb{N}^{d+1}$ by
+$\operatorname{Fin}(d+1)$, with $\alpha_d$ the last coordinate $z$.
+
+\paragraph{Stars and bars.}
+By induction on the number of variables,
+\[
+  |B(T)|=\binom{T+d}{d}.
+\]
+The recursive step splits according to the last coordinate and uses the
+hockey-stick identity.
+
+\paragraph{Residue classes.}
+Partition $B(T)$ by the vector
+$(\beta_i\bmod \kappa_i)_{i<d}$, which takes
+$\prod_i\kappa_i=D$ values.  On each class, the map
+$\beta\mapsto(\beta_i/\kappa_i)_{i<d}$ is injective into $N(T)$: indeed
+$\sum_i\kappa_i(\beta_i/\kappa_i)\le\sum_i\beta_i\le T$.  Hence
+\[
+  D\,|N(T)|\ge |B(T)|=\binom{T+d}{d}.
+\]
+
+\paragraph{Counting the exponent box.}
+For every $j\in\{0,1,\dots,D\}$ and every $\alpha\in N(W-D)$, appending $j$ as
+the last coordinate produces an element of $A(W)$ because
+$\sum\kappa_i\alpha_i+j\le (W-D)+D=W$ and $j\le D$.  Distinct $j$ give
+disjoint images and the map is injective, so
+\[
+  |A(W)|\ge (D+1)\,|N(W-D)|.
+\]
+Combining this with the residue-class bound at $T=W-D$ gives
+\[
+  D\,|A(W)|\ge (D+1)\,|B(W-D)|.
+\]
+We now compare this with $D\binom{W+d}{d}=D\,|B(W)|$.  Writing
+\[
+  \frac{\binom{W+d}{d}}{\binom{W-D+d}{d}}
+   =\prod_{i=1}^{d}\frac{W+i}{W-D+i}
+   =\prod_{i=1}^{d}\Bigl(1+\frac{D}{W-D+i}\Bigr)
+   \le \Bigl(1+\frac{D}{N_0}\Bigr)^d,
+  \qquad N_0:=W-D+1=2dD^2+1,
+\]
+and putting $z_0=dD/N_0<1/(2D)\le 1/(D+1)$, the binomial theorem and the
+geometric-series bound give
+\[
+  \Bigl(1+\frac{D}{N_0}\Bigr)^d
+  \le \sum_{k=0}^d z_0^k
+  \le \frac{1}{1-z_0}
+  < \frac{D+1}{D}.
+\]
+Consequently
+\[
+  D\,|B(W)|=D\binom{W+d}{d}
+  < (D+1)\binom{W-D+d}{d}
+  \le D\,|A(W)|,
+\]
+so $|B(W)|<|A(W)|$.  In the formal proof this comparison is stated as
+\texttt{choose\_lt\_choose}.
+
+\paragraph{Linear dependence and construction of $h$.}
+For $x\in\mathbb{N}^{d+1}$ let $s(x)\in\operatorname{Fin}(d+1)\to_0\mathbb N$
+be the finitely supported exponent and let
+\[
+  v_x=\operatorname{aeval}(f_1,\dots,f_d,\pi)(y^x z^{x_d})
+  \in K[x_1,\dots,x_d].
+\]
+If $x\in A(W)$ then $v_x$ has total degree at most
+$\sum_{i<d}\kappa_i x_i+x_d\le W$.  Thus all $v_x$ lie in the span of the
+monomials with exponent in $B(W)$, whose number is $|B(W)|=\binom{W+d}{d}$
+(they are linearly independent in $K[x_1,\dots,x_d]$).  The linear map
+\[
+  \Phi:K^{A(W)}\longrightarrow K[x_1,\dots,x_d],
+  \qquad
+  (c_x)_{x\in A(W)}\longmapsto\sum_{x\in A(W)}c_x\,v_x
+\]
+has a domain of dimension $|A(W)|>|B(W)|$ and image inside a space of
+dimension $\le |B(W)|$ (equivalently, the coordinate map through $B(W)$ has
+nontrivial kernel).  Hence there is a nonzero family $(c_x)_{x\in A(W)}$ with
+$\sum_x c_xv_x=0$.  Then
+\[
+  h=\sum_{x\in A(W)}c_x\,y^{x_{<d}}z^{x_d}
+\]
+is nonzero (distinct monomials are linearly independent), satisfies
+$h(f,\pi)=0$ by construction, and $\deg_z h\le D$ because every $x\in A(W)$
+has last coordinate $x_d\le D$.
+
+\paragraph{Lean formalization.}
+The file
+\texttt{src/ErdosDiscrepancy/Impl/VKNonSingularAux/Eliminant.lean} implements
+these steps with finite sets of bounded tuples:
+\texttt{vkB} (stars and bars, \texttt{card\_vkB}), \texttt{vkN}
+(\texttt{choose\_le\_card\_vkN}), \texttt{vkA}
+(\texttt{card\_vkN\_mul\_le\_vkA}), the binomial/geometric estimate
+\texttt{one\_add\_div\_pow\_lt}, and the final linear-algebra argument
+(\texttt{vk\_eliminant}).  No \texttt{Targets} import is used, and the proof is
+kernel-checked with the project axiom audit.
+
+\end{document}

@@ -350,3 +350,22 @@ end ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
 
 The locked target `src/Targets/M02D6C2A1CBD.lean` (`verify_m02d6c2a1cbd :=
 vk_lemma41`) then builds unchanged.
+
+## Addendum: S3 child module layout (maintenance card `FIX_M02D6C2A1CBD_CASES3_PATHS`)
+
+The seven S3 child cards of `M02D6C2A1CBD_CASES3` own
+`src/ErdosDiscrepancy/Impl/CaseS3Aux/CaseS3Aux/<File>.lean` (double
+`CaseS3Aux` layer), so their Lean module names are
+`ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.{Defs,ArithD,ArithJ,GSUM,Convolution,Param,CauchySchwarz}`
+(file `CauchySchwarz.lean` for the `CS` target).  The seven locked targets
+`src/Targets/M02D6C2A1CBD_CASES3_*.lean` were repaired accordingly: line 2 of
+each now imports the double-layer module name, and everything else in the
+files is byte-for-byte unchanged.  All declarations stay in the flat
+namespace `ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux`,
+so the targets' `open` line still resolves every identifier.  The parent card
+`M02D6C2A1CBD_CASES3` session should import the child modules from
+`ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.*` (not from
+`ErdosDiscrepancy.Impl.CaseS3Aux.*`).  The parent target
+`src/Targets/M02D6C2A1CBD_CASES3.lean` was not touched: its
+`...SmoothSystemAux.Lemma41Aux.CaseS3` import already matches the parent's
+`ownedPaths`.

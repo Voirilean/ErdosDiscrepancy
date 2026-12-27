@@ -1,0 +1,101 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{FIX\_M02D6C2A1CAE\_S6L\_TR: Ford Lemma 3.2, step 5, layer A --- the
+binomial transform $(3.5)\Rightarrow(3.6)$}
+
+Following Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+function}, arXiv:1910.08209, Lemma 3.2, pp.~17--18, the new module
+\texttt{Lemma32Aux/S6ToLTransform.lean} (namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux})
+delivers
+\[
+  \texttt{VKS6ToLTransformStatement},\qquad
+  \texttt{vk\_s6\_to\_l\_transform} : \texttt{VKS6ToLTransformStatement}.
+\]
+It is the transformation step of the passage $S_6\to L_s$: the solution
+system (3.5) for $\Psi$ implies the transformed system (3.6) for
+$\Phi=\texttt{VKPhiFromΨ}(k,q,\Psi,c)$, where
+\[
+  \Phi_j(z)=\sum_{\ell=1}^{j}\binom{j}{\ell}(qc)^{\,j-\ell}\Psi_\ell(z),
+  \qquad 1\le j\le k .
+\]
+The statement is the layer-$A$ statement of the plan
+\texttt{docs/shared/notes/M02D6C2A1CAE-S6L-plan.md}: for all
+$k,s,d\in\mathbb N$, $P\in\mathbb R$, $\Psi:\mathrm{Fin}\,k\to\mathbb Z[X]$,
+$q,p,c,N\in\mathbb N$, all tuples
+\[
+  t=\bigl((z,w),(u,v)\bigr)\in
+  \bigl((\mathrm{Fin}\,k\to\mathrm{Fin}\,\lfloor P\rfloor_+)^2\bigr)\times
+  \bigl((\mathrm{Fin}\,s\to\mathrm{Fin}\,N)^2\bigr)
+\]
+satisfying $\texttt{VKS4Cond}\;k\,s\,d\,P\,\Psi\,q\,p\,c\,(N:=N)\;t$, and every
+$j:\mathrm{Fin}\,k$,
+\[
+  \sum_{i<k}\bigl(\Phi_j(\tilde z_i)-\Phi_j(\tilde w_i)\bigr)
+  +(pq)^{j+1}\sum_{i<s}\bigl(\tilde u_i^{\,j+1}-\tilde v_i^{\,j+1}\bigr)=0,
+\]
+with $\tilde z_i=(z_i+1:\mathbb Z)$, $\tilde u_i=(u_i+1:\mathbb Z)$; this is
+Ford's display (3.6).
+
+\paragraph{Proof structure.}
+Write $n=j+1\in[1,k]$, $\Psi^{\mathrm e}_m:=\Psi_{m}$ for $1\le m\le k$
+(and $0$ otherwise), $A(m):=\sum_{i<k}(\Psi^{\mathrm e}_m(\tilde z_i)-
+\Psi^{\mathrm e}_m(\tilde w_i))$ and
+$B(m):=\sum_{i<s}(\tilde u_i^{m}-\tilde v_i^{m})$.
+
+\emph{Step 1 (the hypothesis of the abstract transform).} For $1\le m\le j+1$,
+the $m$-th equation of \texttt{VKS4Cond} says
+$A(m)+q^{m}\sum_i\bigl((pu_i-c)^{m}-(pv_i-c)^{m}\bigr)=0$. The one-variable
+binomial expansion \texttt{vk\_moment\_expand}
+\[
+  \sum_i\bigl((p u_i-c)^{m}-(p v_i-c)^{m}\bigr)
+  =\sum_{\ell=1}^{m}\binom{m}{\ell}p^{\ell}(-c)^{m-\ell}B(\ell)
+\]
+turns this into the hypothesis of the abstract transform
+\texttt{vk\_transform}:
+\[
+  A(m)+q^{m}\sum_{\ell=1}^{m}\binom{m}{\ell}p^{\ell}(-c)^{m-\ell}B(\ell)=0
+  \qquad(1\le m\le n).
+\]
+
+\emph{Step 2 (the abstract triangular transform, Ford p.~17).}
+\texttt{vk\_transform} deduces
+\[
+  \sum_{\ell=1}^{n}\binom{n}{\ell}(qc)^{\,n-\ell}A(\ell)+(pq)^{n}B(n)=0 .
+\]
+Its proof substitutes $A(m)$ by the $(3.5)$-relations, expands the resulting
+triangle, exchanges the two sums by \texttt{vk\_sum\_triangle}, and evaluates
+the inner sum with the alternating binomial identity
+\texttt{vk\_inner\_binom}: $\sum_{m=\ell}^{n}\binom{n}{m}\binom{m}{\ell}
+(-1)^{m-\ell}=\binom{n}{\ell}(1-1)^{n-\ell}$, which vanishes for $\ell<n$ and
+equals $1$ for $\ell=n$. Only the diagonal term survives, giving $(pq)^nB(n)$.
+
+\emph{Step 3 (unfolding $\Phi$).} The only new work of this card. Expanding
+\texttt{VKPhiFromΨ} and pushing \texttt{Polynomial.eval} through the finite
+sum (\texttt{Polynomial.eval\_finset\_sum}, \texttt{eval\_mul}, \texttt{eval\_C})
+gives, for every $x\in\mathbb Z$,
+\[
+  \Phi_j(x)=\sum_{\ell=0}^{j}\binom{j+1}{\ell+1}\bigl(qc\bigr)^{j-\ell}
+  \Psi_{\ell}(x).
+\]
+Summing the differences at the $\tilde z_i$ and $\tilde w_i$ and exchanging
+the two sums (\texttt{Finset.sum\_comm}) yields
+$\sum_{i<k}(\Phi_j(\tilde z_i)-\Phi_j(\tilde w_i))
+=\sum_{\ell=0}^{j}\binom{j+1}{\ell+1}(qc)^{j-\ell}A(\ell+1)$, which after the
+reindexing $\mathrm{Fin}(j+1)\leftrightarrow\mathrm{range}(j+1)$
+(\texttt{Fin.sum\_univ\_eq\_sum\_range}) is exactly the first term of the
+conclusion of \texttt{vk\_transform}. Together with
+$(pq)^{j+1}\sum_{i<s}(\tilde u_i^{j+1}-\tilde v_i^{j+1})=(pq)^{j+1}B(j+1)$
+(cast arithmetic: $((pq:\mathbb N):\mathbb Z)=(p:\mathbb Z)(q:\mathbb Z)$)
+this is the required display (3.6).
+
+\paragraph{Hygiene.}
+The file contains no \texttt{sorry}/\texttt{admit}/\texttt{axiom}/
+\texttt{native\_decide}/\texttt{implemented\_by}/\texttt{unsafe}, does not
+import any \texttt{Targets.*} module, and only defines the two declarations
+above plus private helper lemmas. The module compiles against
+\texttt{Lemma32Aux/Defs.lean} (and thus against the pinned
+\texttt{VKS4Cond}, \texttt{VKPhiFromΨ}, \texttt{VKPhiCoef}).
+
+\end{document}

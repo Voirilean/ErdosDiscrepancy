@@ -1,0 +1,107 @@
+\section{Counting tools: Ford Proposition ZRD, Lemma 2.4 (Wooley) and
+  $J_{t,k,h}(B) \le k^t |B|^t$}
+
+\subsection{Statement}
+Following Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+function}, Proc.\ London Math.\ Soc.\ (3) 85 (2002), 565--633 (arXiv:1910.08209), the
+module \texttt{SmoothSystemAux/CountingTools.lean} proves the conjunction
+\[
+  \texttt{VKCountingToolsStatement} \;=\;
+  \texttt{VKZRDStatement} \,\wedge\, \texttt{VKNonSingularStatement}
+  \,\wedge\, \texttt{VKIncompleteCountTopStatement},
+\]
+namely:
+
+\begin{enumerate}
+\item (\textbf{Proposition ZRD}, Ford p.~12.) For a finite type $\alpha$, a finite set
+  $B \subseteq \alpha$, functions $f_1,\dots,f_n : \alpha \to \mathbb{Z}$ and
+  $w \in \mathbb{Z}^n$,
+  \[
+    \#\{(x,y) \in B^2 : \forall j,\ f_j(x)-f_j(y) = w_j\}
+    \;\le\;
+    \#\{(x,y) \in B^2 : \forall j,\ f_j(x)-f_j(y) = 0\}.
+  \]
+\item (\textbf{Ford Lemma 2.4}, p.~11, due to T.~D.~Wooley, \emph{A note on simultaneous
+  congruences}, J.~Number Theory 58 (1996) 288--297.) For $d \ge 1$, $p$ prime,
+  $s \ge 1$, $f_j \in \mathbb{Z}[x_1,\dots,x_d]$ with $\deg f_j \le k_j$, the number of
+  $x \in (\mathbb{Z}/p^s)^d$ (represented by $1,\dots,p^s$) with
+  $f_j(x) \equiv 0 \pmod{p^s}$ for all $j$ and $p \nmid \det(\partial_i f_j(x))$ is at
+  most $\prod_{j=1}^d k_j$.
+\item (\textbf{The bound of the proof of Lemma 4.1}, p.~34.) For $B \subseteq
+  \{1,2,\dots\}$, $t = k-h+1$ (i.e.\ $t + h = k+1$) one has
+  \[
+    J_{t,k,h}(B) \;\le\; k^t\, |B|^t,
+  \]
+  where $J_{t,k,h}(B)$ counts pairs of $t$-tuples $(x,y) \in B^t \times B^t$ with
+  $\sum_i x_i^j = \sum_i y_i^j$ for all $h \le j \le k$.
+\end{enumerate}
+
+\subsection{Proof Summary}
+The three components are independent and live in separate auxiliary modules.
+
+\paragraph{(1) Proposition ZRD} (\texttt{CountingToolsAux/ZRD.lean}, \texttt{vk\_zrd}). Put
+$\varphi(x) = (f_j(x))_j$, $V = \varphi(B)$ and $N(v) = \#\{x \in B : \varphi(x) = v\}$;
+fibering pairs by $\varphi(x) = v$ writes the count with shift $w$ as
+$\sum_{v \in V} N(v) N(v-w)$ and the count with $w = 0$ as $\sum_{v \in V} N(v)^2$.
+The termwise AM--GM inequality $2 N(v) N(v-w) \le N(v)^2 + N(v-w)^2$ together with the
+reindexing $\sum_{v \in V} N(v-w)^2 \le \sum_{u \in V} N(u)^2$ gives the claim.
+
+\paragraph{(2) Lemma 2.4 (Wooley)} (\texttt{vk\_non\_singular\_assembled}, assembled from
+\texttt{src/ErdosDiscrepancy/Impl/VKNonSingularAux/}). We follow the elementary route of
+Matou\v{s}ek, \emph{Polynomials} (Mathematics++ lecture notes), Theorem 9.2, Lemma 9.3
+and \S 9.2, and Chen--Kayal--Wigderson, \emph{Partial derivatives in arithmetic
+complexity and beyond}, \S 5:
+\begin{itemize}
+\item \texttt{Taylor.lean}: first-order Taylor expansion
+  $f(y + t h) = f(y) + t \sum_i h_i \partial_i f(y) + t^2 r$ over any commutative ring;
+\item \texttt{Eliminant.lean}: Matou\v{s}ek Lemma 9.3 --- for a field $K$, $f_j$ of degree
+  $\le k_j$ ($k_j \ge 1$) and a linear form $\pi$, there is a nonzero
+  $h \in K[y_1,\dots,y_d,z]$ with $h(f,\pi) = 0$ identically and $\deg_z h \le \prod k_j$
+  (monomial counting: weighted monomials $\sum k_i \alpha_i + \alpha_{d+1} \le W$,
+  $\alpha_{d+1} \le \prod k_i$, outnumber the $\binom{W+d}{d}$ coefficients);
+\item \texttt{FormalIFT.lean}: formal implicit function theorem over
+  $K[[t]]$: at a point with unit Jacobian determinant, $f(x) = \delta$ has a solution
+  $x$ with prescribed constant term ($\operatorname{const}(x) = a$), and it is unique
+  modulo $t^M$;
+\item \texttt{HenselBridge.lean}: the number of non-singular solutions modulo $p^s$
+  equals the number modulo $p$ (unique Hensel lifting one digit at a time via Taylor);
+\item \texttt{ModPCount.lean}: the mod-$p$ bound via the eliminant and a perturbation.  If
+  $N \ge 2$ non-singular zeros $a_1,\dots,a_N$ existed, lift them to exact power-series
+  solutions $\alpha_\ell \in (\mathbb{F}_p[[t]])^d$, choose a linear form $\pi$ with
+  pairwise distinct $\pi(\alpha_\ell)$, take the eliminant $h(f,\pi) = 0$ over the
+  fraction field, clear denominators and perturb the right-hand side by
+  $\delta \in (t^M \mathbb{F}_p[[t]])^d$ (with $M$ above all separation thresholds and
+  $t^M$ the scaling variable) so that $h(\delta,\cdot)$ is a nonzero univariate
+  polynomial of degree $\le \prod k_j$; the $N$ values $\pi(\beta_\ell)$ of the perturbed
+  lifts $\beta_\ell$ are pairwise distinct roots, so $N \le \prod k_j$.
+\end{itemize}
+Finally, on the \texttt{PowerSeries (ZMod p)} side, the assembly
+\texttt{vk\_non\_singular\_assembled} dispatches on whether some $k_j$ vanishes (then
+$f_j$ is constant, the Jacobian determinant vanishes identically, and both sides are
+$0$) and otherwise reduces the mod-$p^s$ count to the mod-$p$ count of the coefficient
+polynomials via \texttt{vk\_non\_singular\_mod\_prime}, applying the mod-$p$ bound
+\texttt{vk\_mod\_p\_count} (the map $\mathbb{Z} \to \mathbb{Z}/p$ does not increase the
+total degree).
+
+\paragraph{(3) The bound $J_{t,k,h}(B) \le k^t |B|^t$}
+(\texttt{CountingToolsAux/TopCount.lean}, \texttt{vk\_incomplete\_count\_top}).  For fixed
+$y \in B^t$ one counts $x \in B^t$ with $\sum_i x_i^j = \sum_i y_i^j$ ($h \le j \le k$).
+Reducing modulo a prime $p > t \max B$ turns the exact system into a $0$-dimensional
+complete intersection of degrees $h, h+1, \dots, k$: the top homogeneous parts
+$\sum_i X_i^j = 0$ ($h \le j \le k$) have no common nonzero zero when the characteristic
+exceeds $k$ (Newton's identities and the recurrence for power sums).  A B\'ezout bound
+for such systems then gives at most $h(h+1)\cdots k \le k^t$ solutions, and summing over
+the $|B|^t$ choices of $y$ finishes the proof.
+
+\subsection{References}
+\begin{itemize}
+\item K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+  Proc.\ London Math.\ Soc.\ (3) 85 (2002), 565--633; Proposition ZRD (p.~12), Lemma 2.4
+  (p.~11), Lemma 4.1 (p.~34).
+\item T.~D.~Wooley, \emph{A note on simultaneous congruences}, J.~Number Theory 58
+  (1996), 288--297.
+\item J.~Matou\v{s}ek, \emph{Polynomials}, chapter for the Mathematics++ lecture notes,
+  Theorem 9.2 and Lemma 9.3.
+\item X.~Chen, N.~Kayal, A.~Wigderson, \emph{Partial derivatives in arithmetic complexity
+  and beyond}, Found.\ Trends Theor.\ Comput.\ Sci.\ 6 (2010), \S 5.
+\end{itemize}

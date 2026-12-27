@@ -1,0 +1,58 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{Card \texttt{FIX\_M02D6C2A1CAE\_S34B\_NEWTON}}
+
+This note records the auxiliary API \texttt{Lemma32Aux/NewtonFibre.lean}
+for Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+function}, Proc. London Math. Soc.\ 85 (2002), arXiv:1910.08209,
+Lemma~3.2, step~3, items (2)--(3).
+
+\paragraph{Definition.}
+For a finite commutative ring $R$, integers $s,d\ge 0$ and
+$w=(w_0,\dots,w_{d-1})\in R^d$, let
+\[
+  B_s(w) := \left\{ c\in R^s :
+    \sum_{i=0}^{s-1} c_i^{\,j+1} = w_j \quad (j=0,\dots,d-1)\right\}.
+\]
+In Lean this is \texttt{VKFibre s d w} (a \texttt{Finset (Fin s -> R)}).
+
+\paragraph{Statements.}
+Over $R=\mathbb{Z}/p\mathbb{Z}$ with $p$ prime:
+\begin{enumerate}
+  \item \texttt{vkFibre\_card\_d}: for $d<p$ and any $v:\mathrm{Fin}\ d\to\mathbb{Z}/p\mathbb{Z}$,
+    \[
+      |B_d(v)| \le d!.
+    \]
+  \item \texttt{vkFibre\_card}: for $d<p$, $d\le s$ and any $w:\mathrm{Fin}\ d\to\mathbb{Z}/p\mathbb{Z}$,
+    \[
+      |B_s(w)| \le d!\,p^{\,s-d}.
+    \]
+\end{enumerate}
+
+\paragraph{Proof route.}
+For $a\in(\mathbb{Z}/p\mathbb{Z})^d$ put
+$P_a(X)=\prod_{i=0}^{d-1}(X-a_i)$. Newton--Girard identities, obtained by
+comparing the coefficient of $X^{d-1-m}$ in the two expressions for
+$P_a'$ and $P_a=(X-a_i)Q_i$, give for $1\le m\le d$
+\[
+  -m\,[X^{d-m}]P_a
+  = \sum_{j=1}^{m} [X^{d-(m-j)}]P_a \cdot \sum_{i=0}^{d-1} a_i^j .
+\]
+Since $1\le m\le d<p$, the scalar $m$ is nonzero in $\mathbb{Z}/p\mathbb{Z}$,
+so strong induction on $m$ shows that equal power sums
+$\sum_i a_i^j=\sum_i b_i^j$ ($1\le j\le d$) imply $P_a=P_b$. Over the
+field $\mathbb{Z}/p\mathbb{Z}$, the root multiset of $P_a$ is the multiset
+of coordinates of $a$, hence $P_a=P_b$ produces a permutation
+$\sigma\in\mathfrak{S}_d$ with $b=a\circ\sigma$. Thus every element of
+$B_d(v)$ is of the form $a\circ\sigma$ for fixed $a\in B_d(v)$ and
+$\sigma\in\mathfrak{S}_d$, so $|B_d(v)|\le d!$.
+
+For item (2), project $B_s(w)$ onto the last $s-d$ coordinates. A fibre
+over a fixed tail $b\in(\mathbb{Z}/p\mathbb{Z})^{s-d}$ is identified with
+$B_d(v_b)$ where $v_b(j)=w_j-\sum_{k=0}^{s-d-1} b_k^{j+1}$; item (1)
+bounds each fibre by $d!$. Summing over the $p^{s-d}$ tails yields
+$|B_s(w)|\le d!\,p^{\,s-d}$.
+
+\end{document}

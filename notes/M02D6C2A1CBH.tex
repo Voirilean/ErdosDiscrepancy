@@ -1,0 +1,155 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{Notes for card M02D6C2A1CBH: final assembly of Ford Theorem 4}
+\author{Voirilean session 37827d7f-37c7-4e03-a9c1-30ed1879d7d8}
+\begin{document}
+\maketitle
+
+\section*{Target}
+We prove in \texttt{SmoothSystemAux/FinalAssembly.lean} the theorem
+\[
+  \texttt{vk\_smooth\_system\_bound} : \texttt{VKSmoothSystemStatement},
+\]
+which is the final assembly step of Theorem~4 of Kevin Ford,
+\emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. (3) 85 (2002), 565--633 (arXiv:1910.08209),
+pp.~40--41.
+
+The statement is the inequality
+\[
+  J_{s,k,h}\bigl(C(P,P^\eta)\bigr) \le
+  \exp\Bigl(\frac{s^2}{t}
+    +\frac{10.5\,t\,(\log k)^2}{D\,k\,\eta^2}
+    -s\Bigl(\bigl(\frac1\eta+h\bigr)\alpha^{s/t}-h\Bigr)
+      \log\frac1{10\eta}\Bigr)
+  P^{\,2s-\frac t2(h+k)+\frac{t(t-1)}2
+     +\frac{\eta s^2}{2t}+ht\,e^{-s/(ht)}},
+\]
+where $\alpha=1-1/h$, under the hypotheses of Ford's Theorem~4:
+$k\ge 60$, $9k\le 10h$, $h+2\le k$, $t+h=k+1$, $1\le t$,
+$2t\le s\le (h/2)t$, $D\ge 10$, $P\ge e^{Dk^2}$,
+$2/k^3<\eta\le 1/(2k)$ and
+$18/k\le 4\log k/(Dk^2\eta)\le 0.4$.
+
+\section*{Proof outline}
+Write $L=\lfloor s/t\rfloor$ and $u=s\bmod t$, so $s=Lt+u$, $0\le u<t$,
+and $2\le L\le h/2$.  The proof uses the five completed child cards:
+\begin{itemize}
+\item \texttt{vk\_smooth\_card\_bounds} (Ford Lemma~2.3 and (4.11)),
+\item \texttt{vk\_lemma42} (Ford Lemma~4.2, p.~36),
+\item \texttt{vk\_lemma43} (Ford Lemma~4.3, pp.~38--40),
+\item \texttt{vk\_incompleteCount\_interp} (Hölder interpolation (4.19), p.~41).
+\end{itemize}
+
+\paragraph{Numerical preparation.}
+From $9k\le 10h$ and $k\ge60$ we get $h\ge54$ and $6t\le k$.
+Hypothesis (1.10), namely $4\log k/(Dk^2\eta)\le0.4$, gives
+$Dk^2\eta\ge 10\log k$; hence
+\[
+  P^\eta \ge \exp(Dk^2\eta)\ge k^{10}.
+\]
+Since $2/k^3<\eta$ we have $(2/\eta)^3<k^9\le k^{10}\le P^\eta$,
+which is hypothesis (4.11)'s power lower bound needed in Lemma~4.2.
+The card (4.11) lower bound for $|C(Q,P^\eta)|$ is supplied by the
+second component of \texttt{vk\_smooth\_card\_bounds}.
+
+\paragraph{Bound on $C_L$.}
+Let $A=Dk^2$ and
+\[
+  x=\frac{4\log k}{Dk^2\eta\alpha}\in(0,0.408].
+\]
+Indeed $1/\alpha=h/(h-1)\le54/53$ and $4\log k/(Dk^2\eta)\le0.4$.
+We prove the elementary estimate
+\[
+  1+\frac{(1-x)\log(1-x)}{x}\le \frac{589}{1000}\,x
+  \qquad (0<x\le0.408).
+\]
+It follows from the Taylor lower bound
+$-\log(1-x)\ge x+x^2/2+\cdots+x^6/6$ (proved by differentiating
+$x\mapsto-\log(1-x)-\sum_{j=1}^6x^j/j$) and the polynomial estimate
+$x^{-1}(1-(1-x)\sum_{j=1}^6x^{j-1}/j)
+=\frac12+\frac x6+\frac{x^2}{12}+\frac{x^3}{20}+\frac{x^4}{30}+\frac{x^5}{6}
+\le\frac{589}{1000}$.
+Lemma~4.3 then yields, for all $2\le j\le N$,
+\[
+  E_j \le \frac{4\log k}{\eta}\Bigl(1+h\cdot\tfrac{589}{1000}x\Bigr).
+\]
+Using $Dk\eta\le\frac29\log k$, $h\le k$ and $h/(h-1)\le54/53$,
+the two terms are bounded by
+\[
+  \frac89\cdot\frac{(\log k)^2}{Dk\eta^2}
+  +16\cdot\frac{589}{1000}\cdot\frac{54}{53}\cdot
+     \frac{(\log k)^2}{Dk\eta^2}
+  \le 10.5\,\frac{(\log k)^2}{Dk\eta^2}.
+\]
+Consequently, for $N\ge2$,
+\[
+  C_N=\max_{2\le j\le N}e^{tE_j}
+  \le \exp\Bigl(\frac{10.5\,t(\log k)^2}{Dk\eta^2}\Bigr).
+\]
+
+\paragraph{Applying Lemma 4.2 and Hölder (4.19).}
+For every $N$ with $2\le N\le h/2$, Lemma~4.2 gives
+\[
+  J_{Nt,k,h}\bigl(C(P,P^\eta)\bigr)
+  \le B_N :=
+  (10\eta)^{a_N}\,
+  e^{10.5t(\log k)^2/(Dk\eta^2)}\,
+  (e^2P^\eta)^{p_N}\,
+  P^{q_N},
+\]
+with
+\[
+  a_N=tN\bigl((1/\eta+h)\alpha^{N-1}-h\bigr),\quad
+  p_N=\tfrac t2N(N-1),\quad
+  q_N=2Nt-\tfrac t2(h+k)+\Delta_N.
+\]
+If $u=0$, then $s=Lt$ and $B_L$ is compared with the target via logarithms.
+If $u>0$, then $L+1\le h/2$ and Hölder interpolation (4.19) with
+exponents $(1-u/t,u/t)$ gives
+\[
+  J_s\le J_{Lt}^{1-u/t}\,J_{(L+1)t}^{u/t}
+      \le B_L^{\,1-u/t}B_{L+1}^{\,u/t}.
+\]
+Taking logarithms reduces the comparison to three elementary inequalities:
+\begin{align*}
+  (1-u/t)a_L+(u/t)a_{L+1}
+    &\ge s\bigl((1/\eta+h)\alpha^{s/t}-h\bigr),\\
+  (1-u/t)p_L+(u/t)p_{L+1}
+    &\le s^2/(2t),\\
+  \eta\bigl((1-u/t)p_L+(u/t)p_{L+1}\bigr)
+  +(1-u/t)q_L+(u/t)q_{L+1}
+    &\le Y_{\mathrm{target}} .
+\end{align*}
+Here the first follows from $\alpha^{L-1},\alpha^L\ge\alpha^{s/t}$
+(since $0<\alpha<1$ and $L-1\le L\le s/t$); the second from
+\[
+  (1-u/t)L(L-1)+(u/t)(L+1)L
+  =(s/t)^2-(u/t)^2-L\le(s/t)^2;
+\]
+and the third from
+\[
+  (1-u/t)\alpha^L+(u/t)\alpha^{L+1}
+  =\alpha^L(1-u/(ht))
+  \le e^{-L/h}e^{-u/(ht)}
+  =e^{-s/(ht)}.
+\]
+The remaining $P$-exponent is handled by the same identity
+$2(p$-part$)\le s^2/t$.  Combining all factors and using
+$\log(10\eta)=-\log(1/(10\eta))$ yields exactly the exponent in
+\texttt{VKSmoothSystemStatement}.
+
+\section*{Formalization notes}
+The Lean proof defines the intermediate quantities \texttt{vkFA\_C},
+\texttt{vkFA\_a}, \texttt{vkFA\_p}, \texttt{vkFA\_q}, \texttt{vkFA\_B},
+\texttt{vkFA\_T} and proves the numerical lemmas
+\texttt{vkFA\_neg\_log\_one\_sub\_ge\_sum6},
+\texttt{vkFA\_f\_one\_sub\_log\_le},
+\texttt{vkFA\_E\_numeric\_bound},
+\texttt{vkFA\_E\_bound},
+\texttt{vkFA\_C\_bound} and the logarithmic combination inequality
+\texttt{vkFA\_log\_comb\_le}.  No axioms, \texttt{sorry}, \texttt{admit},
+\texttt{native\_decide}, \texttt{implemented\_by} or \texttt{unsafe}
+declarations are used, and the module never imports any \texttt{Targets.*}
+module.  The project axiom audit passes.
+\end{document}

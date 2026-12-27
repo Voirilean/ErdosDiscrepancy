@@ -1,0 +1,9 @@
+\section*{M02D6C2A1CBD\_CASES3\_DEFS: Shared Definitions for Ford Lemma 4.1 ($S_3$ Case)}
+
+This module provides the shared definitions and elementary parameter bounds for the $S_3$ case of Ford's Lemma~4.1 (\emph{Vinogradov's integral and bounds for the Riemann zeta function}, Proc.\ LMS (3) 85 (2002), pp.~31--34):
+\begin{itemize}
+  \item $\mathrm{VKCase3Gset}(P,R) = \{g \in C(P,R) : \mu^2(g) = 1\}$, with the trivial inclusion $\mathrm{VKCase3Gset}(P,R) \subseteq C(P,R)$ (\texttt{vk\_case3\_gset\_subset}).
+  \item $\mathrm{VKCase3DWSet}(P,R,r,g)$ and $\mathrm{VKCase3Num}(P,R,r,g) = \#_g$: the count of admissible pairs $(d,w) \in C(P^{1/r},R) \times C(P,R)$ with squarefree kernel $s_0(w)=g$ and $dw \in C(P,R)$.
+  \item $\mathrm{VKCase3I2}$, $\mathrm{VKCase3N2}$, and $\mathrm{VKCase3L}$: the Cauchy--Schwarz count $I_2(i_0)$, the parametrized count $N_2$, and the per-$g$ $\ell^2$-norm squared $L_g$.
+  \item \texttt{vk\_case3\_hyp\_basic}: deduces $1 \le t < s$, $2 \le s$, $1 \le r$, $1 < P$, $0 < \eta$, $64 < R$, $k < \sqrt{R}$, and $|C(P,R)| \le P$ from \texttt{VKLemma41Hyp}.
+\end{itemize}

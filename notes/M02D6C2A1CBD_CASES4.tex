@@ -1,0 +1,62 @@
+\section*{M02D6C2A1CBD\_CASES4: The $S_4$ Case of Ford's Lemma 4.1 (pp.~34--35)}
+
+This note accompanies
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/%
+VKZeroFreeAux/ExpSumLargeLambdaAux/SmoothSystemAux/Lemma41Aux/CaseS4.lean}
+(together with the helper
+\texttt{.../Lemma41Aux/CaseS4Aux/Bridge.lean}), which proves
+\texttt{vk\_lemma41\_case\_s4 : VKLemma41CaseS4Statement}
+(Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633, Lemma 4.1, pp.~34--35;
+\texttt{docs/shared/notes/M02D6C2A1CBD-split-plan.md} \S2.3).
+
+\subsection*{Statement}
+Under \texttt{VKLemma41Hyp k h t s r $\eta$ P R}, if $S_3 < S_4$ and $S_0 \le 4 S_4$, then
+\[
+  S_0 \le B := 4\, H\, |C(P,R)|^{t}\, (Q R)^{e}
+    \left(\sum_{\lfloor Q \rfloor < q \le \lfloor QR \rfloor}
+      J_{s-t,k,h}\bigl(C(P/q,R)\bigr)^{\theta}\right)^{2s-2t},
+\]
+where $Q = P^{1/r}$, $\theta = \frac{1}{2s-2t}$,
+$e = \frac{(r-h)(r-h+1)}{2}$ and $H = k^{2t(1/(r\eta)+1)}$.
+
+\subsection*{Proof via the completed $S_4$ split}
+The full $S_4$ estimate is already formalized in mainline by the completed prerequisite card
+\texttt{M02D6C2A1CBD\_S4ASSEMBLY} in
+\texttt{src/ErdosDiscrepancy/Impl/S4CaseAux/Assembly.lean}, which establishes
+\texttt{vk\_lemma41\_case\_s4\_assembly : VKLemma41CaseS4Statement}.  The present module
+\texttt{Lemma41Aux/CaseS4.lean} exposes it under the interface name
+\texttt{vk\_lemma41\_case\_s4} required by the assembly of \texttt{VKLemma41Statement}.
+
+The underlying argument is the chain of the five sibling modules of the $S_4$ split:
+\begin{enumerate}
+  \item \textbf{Divisor extraction (\texttt{vk\_lemma41\_s4\_extract}):} from a solution in
+        $S_4$, for each $i \ge t$ take the largest divisor $q$ of $x_i$ coprime to $J(x)$,
+        observe $q > P^{1/r}$, and take the shortest prefix of its prime factors exceeding
+        $P^{1/r}$, obtaining $q_i \in C(QR, R)$ with $q_i > Q$ and $(q_i, J(x)) = 1$; this
+        yields $S_4 \le T$.
+  \item \textbf{H\"older step (4.8) (\texttt{vk\_lemma41\_s4\_holder}):}
+        $T \le (\sum_{q \in \mathrm{VKS4WSupport}} W(q)^{\theta})^{1/\theta}$.
+  \item \textbf{ZRD reduction (\texttt{vk\_lemma41\_s4\_zrd}):} for $1 \le q$,
+        $W(q) \le |C(P,R)|^{t} \cdot \max_m B(m) \cdot J_{s-t,k,h}(C(P/q,R))$
+        via the Zakrzewski-type divisor bound in \texttt{CountingTools}.
+  \item \textbf{Modular counting (\texttt{vk\_lemma41\_s4\_mod}):} for
+        $q \in \mathrm{VKS4WSupport}$, $\max_m B(m) \le H\, q^{e}$, obtained by reduction
+        of the congruences modulo $q^r$, CRT over the prime powers of $q$, Lemma 2.4
+        (non-singular solutions, $k^t$ per prime) and $\omega(q) \le 2/(r\eta) + 2$.
+\end{enumerate}
+For $q \in \mathrm{VKS4WSupport}$ one has $q \le \lfloor QR \rfloor \le QR$ and $e \ge 0$,
+so with $K := C^{t} H (QR)^{e}$ and $J_q := J_{s-t,k,h}(C(P/q,R))$,
+\[
+  W(q) \le K J_q \implies W(q)^{\theta} \le K^{\theta} J_q^{\theta}.
+\]
+Summing over $\mathrm{VKS4WSupport} \subseteq
+\mathrm{Ioc}\,\lfloor Q\rfloor\,\lfloor QR\rfloor$ (using nonnegativity of the summands to
+extend the range), then raising to the power $1/\theta = 2s-2t$ and using
+$(K^{\theta})^{2s-2t} = K$, gives
+\[
+  T \le K \left(\sum_{\lfloor Q\rfloor < q \le \lfloor QR\rfloor}
+    J_q^{\theta}\right)^{2s-2t},
+\]
+and multiplying by $4$ and inserting $S_0 \le 4 S_4 \le 4 T$ yields exactly $S_0 \le B$.
+(The hypothesis $S_3 < S_4$ is part of the statement but is not needed for the estimate.)

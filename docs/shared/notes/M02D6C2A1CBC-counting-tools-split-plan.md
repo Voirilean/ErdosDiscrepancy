@@ -329,3 +329,93 @@ Together with a 0-dimensional affine Bézout bound over an algebraically closed 
 this proves `M02D6C2A1CBC_TOPBOUND`: for `u ∈ K^t`, the system
 `∑_{i=1}^t x_i^j = u_j` (`h ≤ j ≤ k = h + t - 1`) has at most
 `h(h+1)···k ≤ k^t` solutions in `K^t`.
+
+## 7. Formalization blueprint for the two hard cards
+
+### `M02D6C2A1CBC_WOOLEY` — details
+
+The following pieces are needed (all inside `CountingToolsAux/NonSingular.lean`,
+no `import Targets`, same flat namespace):
+
+1. **Wooley's Lemma 1 — already formalized and verified.**
+   `docs/shared/notes/M02D6C2A1CBC/WooleyLemma1.lean` (`check --kind LEAN` PASSED,
+   no `sorry`) proves
+   ```lean
+   theorem wooley_lemma1 {t : ℕ} (F : MvPolynomial (Fin t) ℤ) (F ≠ 0) {n : ℤ} (n ≠ 0) :
+       ∃ a : Fin t → ℤ, MvPolynomial.eval (fun i => n * a i) F ≠ 0
+   ```
+   (proof: a polynomial over `ℤ` vanishing on the grid `(nℤ)^t` is zero; induction on
+   `t` via `MvPolynomial.finSuccEquiv` and `Polynomial.eq_zero_of_infinite_isRoot`).
+2. **Wooley's Lemma 3 (Hensel) — only the unit-Jacobian case is used.**
+   In the proof of Theorem 1 all lifts are applied at points with `p ∤ J`, so it
+   suffices to prove: if `p` is prime, `m ≥ 1`, `a : Fin d → ℤ` satisfies
+   `f_j(a) ≡ 0 (mod p^m)` and `p ∤ VKJac d f a`, then there is a unique
+   `b : Fin d → ℤ_[p]` (Mathlib `PadicInt`) with `eval b (f j) = 0` for all `j` and
+   `b i ≡ a i (mod p^m)`.  A convenient formalization is induction on `m` using the
+   Taylor congruence
+   `f_j (a + p^t h) ≡ f_j(a) + p^t · Σ_i h_i · ∂_i f_j(a) (mod p^{2t})`
+   (for `t ≥ 1`); the linear system over `ℤ/p` is uniquely solvable because `J` is
+   invertible mod `p`.  (`MvPolynomial.pderiv` exists in Mathlib; a Taylor expansion
+   for `MvPolynomial` is not in Mathlib and has to be proved from scratch.)
+3. **Wooley's Lemma 2 (elimination).**  Needed form (modulus `p^m`):
+   if `p ∤ VKJac d f c` for some `c : Fin d → ℤ`, then there are
+   `g : Fin d → MvPolynomial (Fin d) ℤ` with `g i ≡ f i (mod p^m)` coefficient-wise and,
+   for each `j`, a non-trivial `Ψ : MvPolynomial (Fin (d+1)) ℤ` with
+   `totalDegree` in the last variable `≤ ∏ kk`,
+   `Ψ` non-trivial in the last variable, and `Ψ(g_1,…,g_d, X j) = 0` in
+   `MvPolynomial (Fin d) ℤ` (substitute the `g i` for the first `d` variables and
+   `X j` for the last).
+   Proof as in Wooley §2: generic polynomials `F_j = Σ_{α ≤ k_j} t_{j,α} X^α` over
+   `T = ℚ(t_1,…,t_δ)`; the polynomials `F^a X_j^b` of weighted degree
+   `Σ k_i a_i + b ≤ D` with `b ≤ B := ∏ kk` outnumber
+   `dim_T {totalDegree ≤ D} = C(D+d, d)` for `D` large with an explicit estimate
+   (`#S_B ≥ (B+1)/(∏ kk) · C(D+d,d) · (1+O(D^{-1}))`); linear dependence gives `Φ`;
+   deform the coefficients via Lemma 1 (with `n = p^m`); property (iv)
+   (`Ψ ∉ ℤ[y_1,…,y_d]`) is proved by a minimal-degree argument using `p ∤ J(g;c)`.
+   Mathlib tools: `MvPolynomial.basisMonomials`, `Module.finrank`,
+   `LinearIndependent`/`LinearDependent`, `Polynomial.funext`, `MvPolynomial.funext`.
+4. **Assembly (proof of Theorem 1).**  Given `N(f; p^s) > 0`, lift all solutions
+   (item 2) to `y^{(l)} ∈ ℤ_[p]^d`; for `N ≥ 2` let
+   `u = max_{i,l<m} v_p(y_i^{(l)} - y_i^{(m)})` (for `N ≤ 1` the bound is immediate
+   since `∏ kk ≥ 1` once all `kk j ≥ 1`, and `N = 0` when some `kk j = 0`);
+   substitute `y_1 = z_1 + Σ_{i=2}^d p^{2(i-1)u} z_i`, `y_j = z_j` (`j ≥ 2`),
+   `h_j(z) = f_j(y)`.  This substitution is unimodular (determinant `1`), hence
+   induces a bijection on `(ℤ/p^m)^d` preserving `0` and `p ∤ VKJac`; the
+   `N` solutions `z` mod `p^{2du}` are distinct and have distinct first coordinates
+   mod `p^{2du}`.  Apply item 3 to `h` with modulus `p^{2du}`: each solution lifts
+   (item 2) to a root `w_1 ∈ ℤ_[p]` of a non-trivial univariate polynomial of degree
+   `≤ ∏ kk`, so `N ≤ ∏ kk`.
+
+### `M02D6C2A1CBC_TOPBOUND` — details
+
+Use `docs/shared/notes/M02D6C2A1CBC/NoInfinity.lean`
+(`VKPowerSumInfinity.powerSums_zero_of_consecutive`, verified) for the "no common
+zero at infinity" step.  The missing ingredient is then a **0-dimensional affine
+Bézout bound over an algebraically closed field**; the precise statement needed is
+
+```lean
+-- K algebraically closed; f_1,…,f_d with totalDegree ≤ k j; the top homogeneous
+-- parts have no common non-zero zero  →  the affine zero set is finite and
+theorem affine_bezout_bound {K : Type*} [Field K] [IsAlgClosed K] {d : ℕ}
+    (f : Fin d → MvPolynomial (Fin d) K) (k : Fin d → ℕ)
+    (hdeg : ∀ j, (f j).totalDegree ≤ k j)
+    (hinf : ∀ x : Fin d → K, (∀ i, x i ≠ 0) → ∃ j, MvPolynomial.eval x (f j) ≠ 0)
+    (hne : ∀ j, f j ≠ 0) :
+    Set.Finite {x : Fin d → K | ∀ j, MvPolynomial.eval x (f j) = 0}
+    ∧ Nat.card {x : Fin d → K // ∀ j, MvPolynomial.eval x (f j) = 0} ≤ ∏ j, k j
+```
+
+(For `K = ℂ` this is classical Bézout; for `K = AlgebraicClosure (ZMod p)` with
+`p > k := max degrees` one needs the same statement; `hinf` is exactly what
+`NoInfinity` provides for the power-sum system, in characteristic `> k`.)
+Known proof routes: (i) projective/homogenized Bézout via intersection multiplicity
+(Hartshorne I.7.7, as sketched in Wooley §3); (ii) commutative algebra: for a
+zero-dimensional ideal generated by `d` polynomials of degrees `k_j` in `d` variables
+the quotient has `K`-dimension `≤ ∏ k_j` (Koszul complex / regular sequence —
+Mathlib has `Mathlib/RingTheory/Regular/RegularSequence.lean` but no Hilbert series
+machinery); (iii) elimination/resultant bounds.  Once `affine_bezout_bound` is
+available, `VKIncompleteCountTopStatement` follows: fix `y ∈ B^t`, put
+`u_j = ∑_i y_i^j`, view the exact integer system `∑_i x_i^j = u_j (h ≤ j ≤ k)` as a
+complex (or algebraic-closure) system in `t = k - h + 1` variables; the injective
+map `x ↦ (x_i : ℂ)` from `B^t` into `ℂ^t` gives `# {x ∈ B^t : system} ≤ ∏_{j=h}^k j ≤ k^t`,
+and summing over the `|B|^t` choices of `y` gives the bound.

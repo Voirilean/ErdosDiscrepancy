@@ -1,0 +1,35 @@
+\section{Ford Proposition ZRD (Finite Cauchy--Schwarz Fiber Counting)}
+
+\subsection{Statement}
+Let $\alpha$ be a finite type with decidable equality, $B \subseteq \alpha$ a finite subset,
+$f_1, \dots, f_n : \alpha \to \mathbb{Z}$ functions, and $w \in \mathbb{Z}^n$. Following
+Kevin Ford (\emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) 85 (2002), 565--633, Proposition ZRD, p.~12; arXiv:1910.08209),
+the number of ordered pairs $(x, y) \in B \times B$ satisfying $f_j(x) - f_j(y) = w_j$ for all
+$j \in \{1, \dots, n\}$ is bounded above by the number of diagonal-difference pairs with
+$f_j(x) - f_j(y) = 0$ for all $j$:
+\[
+  \bigl|\{(x,y) \in B^2 : \forall j,\, f_j(x) - f_j(y) = w_j\}\bigr|
+  \;\le\;
+  \bigl|\{(x,y) \in B^2 : \forall j,\, f_j(x) - f_j(y) = 0\}\bigr|.
+\]
+
+\subsection{Proof Summary}
+Define $\varphi : \alpha \to \mathbb{Z}^n$ by $\varphi(x)_j = f_j(x)$, let $V = \varphi(B)$,
+and for $v \in \mathbb{Z}^n$ set $N(v) = |\{x \in B : \varphi(x) = v\}|$. Partitioning pairs
+$(x, y) \in B^2$ by the fiber $\varphi(x) = v \in V$ expresses the count for any shift
+$z \in \mathbb{Z}^n$ as
+\[
+  \sum_{v \in V} N(v)\, N(v - z).
+\]
+In particular, the right-hand side ($z = 0$) equals $\sum_{v \in V} N(v)^2$. Applying the
+elementary inequality $2 N(v) N(v - w) \le N(v)^2 + N(v - w)^2$ termwise over $v \in V$ and
+observing that $v \mapsto v - w$ is injective and $N(u) = 0$ for $u \notin V$, we obtain
+\[
+  2 \sum_{v \in V} N(v)\, N(v - w)
+  \;\le\;
+  \sum_{v \in V} N(v)^2 + \sum_{u \in V - w} N(u)^2
+  \;\le\;
+  2 \sum_{v \in V} N(v)^2,
+\]
+and dividing by $2$ concludes the proof of \texttt{vk\_zrd}.

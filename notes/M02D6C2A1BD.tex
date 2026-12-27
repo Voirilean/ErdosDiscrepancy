@@ -1,0 +1,107 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\e}{\mathrm e}
+\newcommand{\N}{\mathbb N}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\title{Card \texttt{M02D6C2A1BD}: exponential sum bound for $13/5\le \lambda\le 87$}
+\author{Erd\H{o}s discrepancy project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Statement and formal target}
+
+The formal target is \texttt{src/Targets/M02D6C2A1BD.lean}, which asks for
+\[
+  \texttt{verify\_m02d6c2a1bd} : \texttt{VKExpSumMidLambdaStatement}
+\]
+proved by \texttt{vk\_exp\_sum\_mid\_lambda\_aux} in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumMidLambdaAux/FinalAssembly.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}).
+
+The definition \texttt{VKExpSumMidLambdaStatement} is the $13/5 \le \lambda \le 87$
+slice of Ford's Theorem~2 (K.~Ford, \emph{Vinogradov's integral and bounds for the
+Riemann zeta function}, Proc.\ London Math.\ Soc.\ (3) 85 (2002), 565--633,
+Theorem~2 and \S6):
+there exist $C>0$ and $c>0$ such that for all $N\ge 2$, $t\ge N$ with
+$13/5\le \frac{\log t}{\log N}\le 87$, all $N<R\le 2N$ and all $0<u\le 1$,
+\[
+  \left\|\sum_{n\in (N,R]} (n+u)^{-it}\right\| \le C\,N^{1-c}.
+\]
+
+\section*{Inputs used}
+
+The proof is an assembly of the three completed children:
+\begin{itemize}
+  \item \texttt{KusminLandau.lean} (\texttt{M02D6C2A1BA}):
+    \texttt{expPhase}, \texttt{delta}, \texttt{iterDelta}, \texttt{shiftProd},
+    \texttt{KLPhase}, and the theorems \texttt{kusmin\_landau} and
+    \texttt{weyl\_differencing}.
+  \item \texttt{LogPhaseDiff.lean} (\texttt{M02D6C2A1BB}):
+    \texttt{logPhase}, \texttt{LogPhaseDerivLower},
+    \texttt{LogPhaseDerivUpper}, and
+    \texttt{logPhase\_iterDelta\_KLPhase} (\texttt{LogPhaseKLStatement}),
+    which bounds every $r$-fold difference of \texttt{logPhase t u} between
+    $(\prod h)\,L_r N^{-\delta}$ and $(\prod h)\,U_r N^{-\delta}$ with
+    $L_r=r!/(2\pi 3^{r+1})$ and $U_r=r!/(2\pi)$.
+  \item \texttt{IteratedWeyl.lean} (\texttt{M02D6C2A1BC}):
+    \texttt{iterated\_weyl\_bound} (\texttt{IteratedWeylStatement}), the
+    abstract $r$-step van der Corput/Weyl-differencing estimate.
+\end{itemize}
+
+\section*{Proof route}
+
+Write $\lambda=\log t/\log N\in[13/5,87]$, $r=\lceil\lambda\rceil\in[3,87]$,
+$\delta=r+1-\lambda\in[1,2)$ and $\theta=\delta/r\in[1/87,2/3)$.
+Use Ford's Theorem~2 / the classical van der Corput argument of
+\texttt{docs/shared/notes/M02D6C2A1B-vdc-split-plan.md} \S1.4.
+
+First, for $n\ge 1$ and $u>0$,
+\[
+ (n+u)^{-it}=\e\!\left(-\frac{t}{2\pi}\log(n+u)\right)
+ =\texttt{expPhase}(\texttt{logPhase}\ t\ u\ n),
+\]
+so the target sum is a sum of unit-modulus phases \texttt{expPhase(logPhase t u n)}.
+
+With $U_r=r!/(2\pi)$, put
+$c_r=(1/(2U_r))^{1/r}/2$ and $H=\lfloor c_r N^\theta\rfloor$.
+Elementary bounds give $1/174\le c_r\le 1/2$ for $3\le r\le 87$
+(using $r!\le r^r$ and $r!\ge 3!=6$) and
+$c_r^r=1/(2^{r+1}U_r)$.  For $N$ above an absolute threshold one has
+$H\ge (1/348)N^\theta$, $H\le N$, and for every tuple $h_1,\dots,h_r\le H$,
+\[
+  \Big(\prod_{j=1}^r h_j\Big)\,U_r N^{-\delta}
+   \le H^r U_r N^{-\delta} \le c_r^r U_r = 2^{-(r+1)}\le \frac12 .
+\]
+Hence, when $rH\le (R-N)/2$, \texttt{logPhase\_iterDelta\_KLPhase}
+verifies the Kusmin--Landau hypothesis with
+$\rho=L_r N^{-\delta}$, and \texttt{iterated\_weyl\_bound} yields
+\[
+  \Big\|\sum_{N<n\le R}\e(\texttt{logPhase}\ t\ u\ n)\Big\|
+  \le 8rM\left(\frac{2}{\sqrt H}\right)^{1/2^{r-1}}
+   +2(4M)^{1-1/2^r}
+     \left(\frac{16}{\rho}
+       \left(\frac{2+\log H}{H}\right)^r\right)^{1/2^r},
+\]
+where $M=R-N\le N$.  Using $H\ge (1/348)N^\theta$ and
+$\theta/2^r\ge 1/(87\cdot 2^{87})\ge 2^{-94}$, the first term is
+$\ll_{r} N^{1-2^{-94}}$; using $L_r\ge L_{\min}$,
+$(2+\log H)/H\le (4/c_r)(\log N)N^{-\theta}$, one sees that
+the exponent $\delta$ cancels in the second term and it is
+$\ll_r N^{1-1/2^r}\log N\le C N^{1-2^{-88}}$.  Both are
+$\le C N^{1-2^{-100}}$.
+
+If $rH>(R-N)/2$, the trivial bound $|{\sum}|\le M<2rH\le 87N^{2/3}$
+absorbs this branch into the same bound $C N^{1-c}$ with $c=2^{-100}$.
+
+Finally, all $N$ below the absolute threshold $N_0$ (depending only on the
+fixed constants $3\le r\le 87$) are absorbed by using the trivial estimate
+$|{\sum}|\le M\le N\le N_0^{c}N^{1-c}$ and enlarging $C$.
+The delivered Lean proof makes all constants explicit
+(\texttt{cZero} $=2^{-100}$, \texttt{Kc}, \texttt{Dc}, \texttt{Cres}) and
+verifies every inequality in Lean~4 without \texttt{sorry} or custom axioms.
+
+\end{document}

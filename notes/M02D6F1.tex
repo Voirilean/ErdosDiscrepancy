@@ -1,0 +1,23 @@
+\section*{M02D6F1: Mertens Euler-Product Ratio for Lemma A.5}
+
+We define
+\[
+  \mathrm{primeProduct}(P, Q) = \prod_{\substack{\lceil P \rceil \le p \le \lfloor Q \rfloor \\ p\text{ prime}}} \left(1 - \frac{1}{p}\right)^{-1}
+\]
+and prove \texttt{prime\_product\_ratio : PrimeProductRatioStatement}: there exists a constant $C > 0$ such that for all $2 \le P \le Q$,
+\[
+  \mathrm{primeProduct}(P, Q) \le C \frac{\log Q}{\log P}.
+\]
+
+\paragraph{Proof outline.}
+Using \texttt{Selberg.SieveDensity.mertens\_third\_log\_bound}, for $n \ge 3$ the partial log Euler product satisfies
+\[
+  \sum_{\substack{2 \le p \le n \\ p\text{ prime}}} -\log\left(1 - \frac{1}{p}\right)
+  = \log \log n + \gamma + O\left(\frac{1}{\log n}\right).
+\]
+For $A = \lceil P \rceil$ and $B = \lfloor Q \rfloor$:
+\begin{itemize}
+  \item If $A > B$ or $B = 2$, the product is $1$ or $2$, bounded by $C \frac{\log Q}{\log P}$ since $\log Q / \log P \ge 1$.
+  \item If $B \ge 3$ and $P < 4$, we bound $\mathrm{primeProduct}(P,Q) \le \mathrm{eulerPartial}(B) \ll \log B \le \log Q \le (\log 4)\frac{\log Q}{\log P}$.
+  \item If $B \ge 3$ and $P \ge 4$, subtracting the partial log products at $B$ and $A - 1 \ge 3$ cancels $\gamma$, and using $A - 1 \ge P/2$ gives $\log(A-1) \ge \frac{1}{2}\log P$, hence $\mathrm{primeProduct}(P, Q) \le C \frac{\log Q}{\log P}$.
+\end{itemize}

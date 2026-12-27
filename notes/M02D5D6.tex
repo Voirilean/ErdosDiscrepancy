@@ -1,0 +1,46 @@
+\documentclass{article}
+\usepackage{amsmath,amsthm,amssymb}
+\newtheorem{theorem}{Theorem}
+\begin{document}
+\section*{M02D5D6: GHS Lemma 2.5 and equation (2.6)}
+
+Notation: $L=\log x$, $\eta=1/\log y$, $c_0=1+1/L$, $10\le y$, $y^2\le x$, $1\le T\le x^{9/10}$,
+$T\le U$; $\Lambda_{\mathrm{tr}}$ is $\Lambda_\ell$ restricted to $y<m<x/y$.
+
+\subsection*{(2.6)}
+By $\psi(t)\ll t$ and dyadic blocks, $\sum_{m\le X}\Lambda(m)m^{\lambda-1}\ll\sum_{j\le\log_2X}2^{j\lambda}$
+for $|\lambda|\le1$. The geometric sum is at most $X^{\max(\lambda,0)}\min(\log_2X+1,2/|\lambda|)$,
+using $2^{-\mu}\le1-\mu/2$ on $[0,1]$. Hence
+$\sum_{m\le X}\Lambda(m)m^{\lambda-1}\ll X^{\max(\lambda,0)}L/\max(1,|\lambda|L)$ for $X\le x$.
+Lean: \texttt{ghsEq26}.
+
+\subsection*{Lemma 2.5}
+\textbf{Shift of the line.} For fixed $\alpha\in[0,\eta]$, $\beta\in[0,2\eta]$ put
+$c=c_0-\alpha-\beta/2\in[1/8,2]$. The integrand of (2.5) at $s=c_0+it$ is
+\[V_{\alpha\beta}(w)x^w/w,\quad w=c+it,\qquad
+V_{\alpha\beta}(w)=S(w)M(w+\alpha)M(w+\alpha+\beta)L(w+\alpha+\beta),\]
+whose Dirichlet coefficients $a_N$ satisfy $|a_N|\le b_N$, where $b$ is the convolution of the
+indicator of $y$-smooth integers, $\Lambda_{\mathrm{tr}}(m_1)m_1^{-\alpha}$,
+$\Lambda_{\mathrm{tr}}(m_2)m_2^{-\alpha-\beta}$ and $n^{-\alpha-\beta}$ on $y$-rough $n$.
+The part $T\le|t|\le U$ is the difference of two truncated Perron integrals, so it is bounded by
+$2C_P\sum_N b_N(x'/N)^c\min(1,1/(T|\log(x'/N)|))$ for every non-integer $x'\in(x,x+1)$ used as
+the Perron variable (the coefficients and $c$ still come from $x$). Letting $x'\to x^+$ gives the
+bound at $x$ with the weight of $N=x$ replaced by $1$.
+
+\textbf{Far terms} $N\notin(x/2,3x/2)$: the weight is $\ll1/T$, so the contribution is
+$\ll T^{-1}x^cS(c)M(c+\alpha)M(c+\alpha+\beta)R(c+\alpha+\beta)$. By Mertens,
+$S(c)\ll\log y$ (as $c\ge1-2\eta$) and $R(\sigma)\ll L/\log y$ for $\sigma\ge c_0$ (from
+$\zeta(c_0)=S(c_0)R(c_0)\le1+L$); by (2.6),
+$M(c+\alpha)M(c+\alpha+\beta)\ll (x/y)^{\beta/2}L^2/\max(1,\beta L/2)^2$. Altogether
+$\ll (x/T)\,x^{-\alpha}L\cdot L^2/(1+(\beta L/2)^2)$, whose integral over $(\alpha,\beta)$ is
+$\ll xL/T$.
+
+\textbf{Near terms.} Here $(x'/N)^c\ll1$. Only the smooth part $k$ of $N$ contributes, and with
+$M=N/k$, using $\sum_{d\mid Q}\Lambda(d)=\log Q$,
+\[b_N\le\sum_{m\mid M}\Lambda(m)M^{-\alpha}(M/m)^{-\beta}\log(M/m).\]
+Integrating over $\beta$ gives at most $M^{-\alpha}\log M$, and over $\alpha$ at most $1$. So the
+near contribution is at most a constant times
+$\sum_{x/2<N<3x/2}\min(1,1/(T|\log(x/N)|))\ll xL/T$, by counting integers at distance
+$j\le |x-N|<j+1$ (at most two for each $j$). No short-interval divisor bound is needed.
+Lean: \texttt{ghsLemma25}.
+\end{document}

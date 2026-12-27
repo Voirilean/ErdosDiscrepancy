@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}[2]{\mathcal{C}(#1,#2)}
+\newcommand{\sQ}{\mathfrak{s}_0}
+\title{Ford Lemma 4.1, $S_3$ case: the arithmetic bound on $\sum_g \#_g^2$}
+\author{Voirilean session \texttt{c948a9a3-cfb3-4e57-a40b-3ecf49f54b74}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Card and statement}
+
+This note documents the Lean declaration
+\begin{center}
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.vk\_case3\_num\_bound}
+\end{center}
+in \texttt{src/ErdosDiscrepancy/Impl/CaseS3Aux/CaseS3Aux/ArithD.lean},
+which proves the locked target
+\begin{quote}
+for all $k,h,t,s,r\in\N$ and $\eta,P,R\in\R$ satisfying
+\texttt{VKLemma41Hyp} $k\ h\ t\ s\ r\ \eta\ P\ R$,
+\[
+  \sum_{g\in \mathrm{VKCase3Gset}(P,R)} (\#_g)^2
+  \;\le\;
+  2^{4/\eta}\,|\C{P}{R}|\,P^{1/r},
+\]
+\end{quote}
+where
+\[
+  \mathrm{VKCase3Gset}(P,R)
+  =\{g\in \C{P}{R} : g \text{ squarefree}\},
+\]
+and
+\[
+  \#_g=\mathrm{VKCase3Num}(P,R,r,g)
+  =\#\{(d,w): d\in\C{P^{1/r}}{R},\ w\in\C{P}{R},\
+       \sQ(w)=g,\ dw\in\C{P}{R}\}.
+\]
+Here $\sQ$ is the squarefree kernel (\texttt{VKSqfreeKernel}).
+This is precisely the arithmetic estimate used on pp.~32--33 of
+Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+function}, Proc. London Math. Soc. (3) \textbf{85} (2002), 565--633,
+in the proof of Lemma 4.1 (case $S_3\ge S_4$), and corresponds to
+step~5 of \S2.2 of \texttt{docs/shared/notes/M02D6C2A1CBD-split-plan.md}
+and to the route recorded in \texttt{docs/shared/notes/S3-proof-guide.md}.
+
+\section*{Proof outline}
+
+Let $M=\lfloor 2/\eta\rfloor$ and $Q=P^{1/r}$.
+We use the two elementary consequences of the definitions:
+
+\paragraph{Elements of $\C{P}{R}$ have small factorisation length.}
+For $m\in\C{P}{R}$ one has $m\le P$ and every prime divisor $p$ of $m$
+satisfies $p>\sqrt R$.  Since $R=P^\eta$,
+\[
+  m=\prod_{p\mid m} p^{v_p(m)}
+  >(\sqrt R)^{\sum_{p\mid m}v_p(m)}
+  =P^{\eta \Omega(m)/2}.
+\]
+If $\Omega(m)=\sum_{p\mid m}v_p(m)\ge 2/\eta$, this forces $m>P$,
+a contradiction. Hence $\Omega(m)\le M$ for every $m\in\C{P}{R}$.
+This is formalised in
+\texttt{smooth\_factorization\_sum\_le\_floor}.
+
+\paragraph{Divisor bounds.}
+For $n\ne 0$,
+\[
+  \tau(n)=\prod_{p\mid n}(v_p(n)+1)\le \prod_{p\mid n}2^{v_p(n)}
+  =2^{\Omega(n)}.
+\]
+Therefore, for $n\in\C{P}{R}$,
+\[
+  \tau(n)\le 2^M\le 2^{2/\eta},
+\]
+formalised in \texttt{card\_divisors\_le\_two\_pow\_omega} and
+\texttt{card\_divisors\_le\_two\_pow\_floor}.
+
+\paragraph{First bound: each $\#_g$ is small.}
+Projecting $(d,w)\mapsto w$ gives an injection
+\[
+  \mathrm{VKCase3DWSet}(P,R,r,g)
+  \hookrightarrow
+  \C{P^{1/r}}{R}\times
+  \{w\in\C{P}{R}:\sQ(w)=g\}.
+\]
+The first factor has cardinal at most $Q=P^{1/r}$
+(\texttt{VKSmoothSet\_card\_le}).  For $g\in\mathrm{VKCase3Gset}(P,R)$
+with $g=p_1\cdots p_n$, every $w$ with $\sQ(w)=g$ is written as
+$w=\prod_{i=1}^n p_i^{a_i}$ with $a_i\ge 1$ and
+$\sum_i a_i=\Omega(w)\le M$.  The number of such exponent vectors is at
+most $\binom{M}{n}\le 2^M$ (a standard stars-and-bars injection into
+$n$-element subsets of $\{1,\dots,M\}$; formalised in
+\texttt{card\_pos\_sum\_le} and \texttt{case3Wfiber\_card\_le}). Hence
+\[
+  \#_g\le Q\cdot 2^{2/\eta}\qquad(g\in\mathrm{VKCase3Gset}(P,R)).
+\]
+This is \texttt{case3\_num\_le\_card\_mul\_fiber} and
+\texttt{case3\_num\_le\_exp}.
+
+\paragraph{Second bound: the sum of $\#_g$ is small.}
+Summing over $g\in\mathrm{VKCase3Gset}(P,R)$,
+\[
+  \sum_g \#_g
+  =\#\{(d,w): d\in\C{Q}{R},\ w\in\C{P}{R},\ dw\in\C{P}{R}\}
+  \le \sum_{n\in\C{P}{R}}\tau(n)
+  \le |\C{P}{R}|\,2^{2/\eta}.
+\]
+The first equality is the fibre decomposition by $dw=n$
+(\texttt{sum\_case3\_num\_eq\_card\_pairSet}); for fixed $n$, the pairs
+$(d,w)$ with $dw=n$ inject into the divisors of $n$ via $d$
+(\texttt{card\_pairSet\_le}).
+
+\paragraph{Conclusion.}
+Combining the two bounds through
+$\sum_g(\#_g)^2\le (\max_g \#_g)\sum_g \#_g$ gives
+\[
+  \sum_g \#_g^2
+  \le (Q\cdot 2^{2/\eta})\,|\C{P}{R}|\,2^{2/\eta}
+  =2^{4/\eta}\,|\C{P}{R}|\,Q
+  =2^{4/\eta}\,|\C{P}{R}|\,P^{1/r},
+\]
+which is the target statement.  The final step is formalised by
+\texttt{sum\_sq\_le\_const\_mul\_sum} and
+\texttt{vk\_case3\_num\_bound}.
+
+\section*{Lean declarations}
+
+\begin{itemize}
+\item \texttt{VKSmoothSet\_ne\_zero}, \texttt{case3\_kernel\_mem\_Gset}
+  (membership of squarefree kernels).
+\item \texttt{smooth\_factorization\_sum\_le\_floor}
+  ($\Omega(m)\le\lfloor 2/\eta\rfloor$ for $m\in\C{P}{R}$).
+\item \texttt{compPref}, \texttt{compPref\_succ},
+  \texttt{compPref\_strictMono}, \texttt{eq\_of\_compPref\_eq},
+  \texttt{card\_pos\_sum\_le}: positive compositions with bounded sum
+  number at most $2^M$.
+\item \texttt{case3Wfiber}, \texttt{case3\_num\_le\_card\_mul\_fiber},
+  \texttt{case3Wfiber\_card\_le}, \texttt{case3\_num\_le\_exp}.
+\item \texttt{card\_divisors\_le\_two\_pow\_omega},
+  \texttt{card\_divisors\_le\_two\_pow\_floor}.
+\item \texttt{case3PairSet}, \texttt{sum\_case3\_num\_eq\_card\_pairSet},
+  \texttt{card\_pairSet\_le}.
+\item \texttt{sum\_sq\_le\_const\_mul\_sum}, \texttt{vk\_case3\_num\_bound}.
+\end{itemize}
+No \texttt{sorry}, \texttt{admit}, \texttt{axiom} or
+\texttt{native\_decide} is used; the target file
+\texttt{src/Targets/M02D6C2A1CBD\_CASES3\_ARITHD.lean} is verified by
+\texttt{vl.sh check --kind CHECK}.
+
+\end{document}

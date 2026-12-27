@@ -1,0 +1,219 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\title{Elementary Chebyshev lower bounds for $\theta$, $\psi$ and $\pi$\\
+(\texttt{SmoothCountAux/PrimeLower.lean})}
+\author{Voirilean maintenance session \texttt{FIX\_M02D6C2A1CBB\_PI}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Reference and scope}
+
+\begin{itemize}
+  \item K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+    function}, Proc.~London Math.~Soc.~(3) \textbf{85} (2002), 565--633,
+    arXiv:1910.08209; \texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf}.
+    The lower-bound branch of Ford's inequality (4.11) (p.~40) needs an explicit
+    elementary lower bound for $\theta$, $\psi$ and $\pi$; these are also the
+    ingredients of Lemma~2.3 (p.~11).
+  \item Maintenance blueprint:
+    \texttt{docs/shared/notes/M02D6C2A1CBB-maintenance-plan.md}, \S2
+    (card \texttt{FIX\_M02D6C2A1CBB\_PI}); parent card \texttt{M02D6C2A1CBB}
+    (Ford Lemma~2.3 + (4.11)).
+  \item The pinned Mathlib (Lean \texttt{v4.16.0}) has only
+    \texttt{Nat.primeCounting} and no Chebyshev file, so all bounds below are
+    proved from scratch in the new module
+    \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/}\\
+    \texttt{VKZeroFreeAux/ExpSumLargeLambdaAux/SmoothSystemAux/SmoothCountAux/PrimeLower.lean},
+    importing only \texttt{Mathlib}, Selberg's
+    \texttt{SelbergSieve.Impl.GreenTao.ChenCount.SiftedLower.SieveDensity.MertensFirst}
+    and \texttt{...SmoothSystemAux.Defs}.
+  \item The classical input is Chebyshev's binomial-coefficient argument
+    (Erd\H{o}s's proof of $\theta(x)\le x\log 4$, together with Legendre/Kummer
+    formulas for the prime factorisation of factorials and binomial
+    coefficients).  No analytic input beyond \texttt{Real.log} and
+    \texttt{Real.rpow} is used.
+\end{itemize}
+
+\section*{Definitions}
+
+In the namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}:
+\begin{align*}
+  \texttt{vkTheta}\ N &:= \sum_{p\in[1,N]\text{ prime}} \log p, \\
+  \texttt{vkPsi}\ N &:= \sum_{p\in[1,N]\text{ prime}} \lfloor \log_p N\rfloor \log p .
+\end{align*}
+\texttt{vkTheta} is definitionally equal to
+\texttt{Selberg.SieveDensity.chebyshevTheta}
+(\texttt{vkTheta\_eq\_chebyshevTheta}).
+
+\section*{Main declarations}
+
+All statements are over $\mathbb N$ with values in $\mathbb R$.
+
+\begin{enumerate}
+  \item \texttt{vkTheta\_le}:
+    \[ \theta(N)\le N\log 4 . \]
+  \item \texttt{vkTheta\_le\_card\_mul\_log} (for $2\le N$):
+    \[ \theta(N)\le \#\{p\le N:\ p\text{ prime}\}\cdot \log N . \]
+  \item \texttt{vkPsi\_lower} (for $1\le n$):
+    \[ 2n\log 2-3\le \psi(2n). \]
+  \item \texttt{vkPsi\_sub\_vkTheta\_le} (for $2\le N$):
+    \[ \psi(N)-\theta(N)\le \sqrt N\log N . \]
+  \item \texttt{vkTheta\_lower} (for $4\le N$):
+    \[ \frac{N\log 2}{2}-4-\sqrt N\log N\le \theta(N). \]
+  \item \texttt{vkPi\_lower} (for $N\ge 60^{10}$):
+    \[ \frac{\log 2}{4}\cdot\frac{N}{\log N}
+       \le \#\{p\le N:\ p\text{ prime}\}. \]
+  \item \emph{(interval form, optional in \S2)}
+    \texttt{vkPi\_interval\_lower} (for $R\ge 60^{10}$):
+    \[ \frac{\log 2}{4}\cdot\frac{R}{\log R}
+       \le \#\{p:\ \sqrt R<p\le R,\ p\text{ prime}\}. \]
+\end{enumerate}
+
+Auxiliary, also exported:
+\texttt{vkPsi\_lower\_log}:
+$2n\log 2-\log(2n+1)\le\psi(2n)$ for $1\le n$;
+and the monotonicity/nonnegativity lemmas
+\texttt{vkTheta\_mono}, \texttt{vkPsi\_mono},
+\texttt{vkTheta\_nonneg}, \texttt{vkPsi\_nonneg}.
+
+\section*{Proof outline}
+
+\paragraph{(1) The upper bound $\theta\le N\log 4$.}
+Taken directly from Selberg's \texttt{chebyshevTheta\_le}
+(\texttt{MertensFirst.lean}), which proves Erd\H{o}s's elementary inequality by
+induction from $\binom{2m}{m}\le 4^m$.
+
+\paragraph{(2) $\theta\le \pi(N)\log N$.}
+Every prime $p\le N$ satisfies $\log p\le \log N$.
+
+\paragraph{(3) The lower bound for $\psi$.}
+We first record the central-binomial estimate
+\[
+  4^n\le (2n+1)\binom{2n}{n}
+  \quad\text{and}\quad
+  4^n \le (n+1)\binom{2n+1}{n},
+\]
+obtained from $\sum_k\binom{N}{k}=2^N$ and the fact that the middle binomial
+coefficients are maximal (\texttt{Nat.choose\_le\_middle}).  Taking logarithms
+gives
+\[
+  \log\binom{2n}{n}\ge 2n\log 2-\log(2n+1).
+  \tag{$\ast$}
+\]
+The other ingredient is Kummer's theorem in valuation form,
+\[
+  v_p\binom nk
+   = \#\bigl\{i\in[1,b):\ p^i\le k\bmod p^i + (n-k)\bmod p^i\bigr\},
+  \qquad b>\log_p n,
+\]
+and the corresponding expression
+$v_p(k)=\#\{i\in[1,b):p^i\mid k\}$; the two defining sets of indices are
+disjoint (if $p^i\mid k$ then $k\bmod p^i=0$, so the carry inequality cannot
+hold), and both are contained in $[1,b)$.  Since $b=\lfloor\log_p n\rfloor+1$
+this yields
+\[
+  v_p\bigl(k\binom nk\bigr)\le \lfloor\log_p n\rfloor
+  \qquad (k\le n).
+\]
+Consequently, for $M=n(n+1)\binom{2n+1}{n}$ and every prime $q$:
+using $\gcd(n,n+1)=1$ and
+$v_q(M)=\max(v_q(n),v_q(n+1))+v_q\binom{2n+1}{n}$ together with the two
+applications of the valuation bound for $k=n$ and $k=n+1$ (note
+$\binom{2n+1}{n+1}=\binom{2n+1}{n}$), one gets
+$v_q(M)\le \lfloor\log_q(2n+1)\rfloor$.  Hence every prime exponent of $M$ is
+bounded by the corresponding exponent in the definition of
+$\psi(2n+1)$, i.e.
+\[
+  \log M \le \psi(2n+1).
+\]
+Since $n\cdot 4^n\le M$, this implies
+$(2n+1)\log 2\le\psi(2n+1)$ for $n\ge2$, and in fact
+$(2n+2)\log 2\le\psi(2n+1)$ for $n\ge4$.  Using the latter with $n=k-1$
+and monotonicity of $\psi$ gives $(2k)\log 2\le\psi(2k)$ for $k\ge5$.
+
+For the small cases $n\le 9$ we instead use $(\ast)$ together with
+$\log\binom{2n}{n}\le\psi(2n)$ (from
+$v_p\binom{2n}{n}=v_p((2n)!)-2v_p(n!)\le\lfloor\log_p(2n)\rfloor$) and
+$\log(2n+1)\le\log 19<3$.  Combining the two regimes yields
+\[
+  2n\log2-3\le\psi(2n)\qquad(n\ge1).
+\]
+The same proof supplies
+$2n\log2-\log(2n+1)\le\psi(2n)$ (\texttt{vkPsi\_lower\_log}).
+
+\paragraph{(4) $\psi-\theta\le \sqrt N\log N$.}
+Write
+$\psi(N)-\theta(N)=\sum_{p\le N}\bigl(\lfloor\log_pN\rfloor-1\bigr)\log p$.
+If $p^2>N$ with $p\le N$, then $\lfloor\log_pN\rfloor=1$ and the summand
+vanishes.  For $p^2\le N$,
+\[
+  \bigl(\lfloor\log_pN\rfloor-1\bigr)\log p
+  \le \lfloor\log_pN\rfloor\log p
+  = \log\bigl(p^{\lfloor\log_pN\rfloor}\bigr)
+  \le \log N ,
+\]
+and there are at most $\lfloor\sqrt N\rfloor\le\sqrt N$ primes with
+$p^2\le N$.
+
+\paragraph{(5) The lower bound for $\theta$.}
+Let $n=N/2$ for $N\ge4$, so that $N-2\le 2n\le N$.  Combining
+(3) with (4) and monotonicity of $\psi$:
+\[
+  \theta(N)\ \ge\ \psi(N)-\sqrt N\log N
+  \ \ge\ \psi(2n)-\sqrt N\log N
+  \ \ge\ (N-2)\log 2-\log(N+1)-\sqrt N\log N .
+\]
+The elementary induction (\texttt{log\_succ\_le\_quadratic})
+\[
+  \log(N+1)\le \frac{N\log 2}{2}+4-2\log 2 \qquad(N\ge4)
+\]
+(base $N=4$: $\log5\le4$; step: $\log(1+\frac1{N+1})\le\frac1{N+1}\le\frac15<\frac{\log2}{2}$)
+then gives the claimed bound
+$\frac{N\log 2}{2}-4-\sqrt N\log N\le\theta(N)$.
+
+\paragraph{(6) The lower bound for $\pi$.}
+From (2) and (5), for $N\ge4$,
+\[
+  \Bigl(\frac{N\log2}{2}-4-\sqrt N\log N\Bigr)/\log N \le \pi(N).
+\]
+The numerical inequality
+\[
+  4+\sqrt N\log N\le \frac{N\log2}{4}\qquad(N\ge 60^{10})
+\]
+is proved using \texttt{Real.log\_le\_rpow\_div} with exponent $1/4$:
+$\log N\le 4N^{1/4}$, hence
+$\sqrt N\log N\le4N^{3/4}$, and $N^{1/4}\ge40$ because $60^{10}\ge40^4$;
+writing $x=N^{1/4}$ the remaining inequality
+$4+4x^3\le x^4\log2/4$ follows from $x\ge40$ and $\log2>0.69$.
+Dividing by $\log N$ gives $\pi(N)\ge\frac{\log2}{4}\frac{N}{\log N}$.
+
+\paragraph{(7) Interval form.}
+For $R\ge60^{10}$ let $s=\lfloor\sqrt R\rfloor$.  The primes in
+$(\sqrt R,R]$ are exactly the primes in $(s,R]$, and
+\[
+  \#\{p\le R\}-\#\{p\le s\}\ge \#\{p\le R\}-\sqrt R .
+\]
+Using (6)'s intermediate estimate with $N=R$ and the slightly stronger
+numerical inequality
+$4+2\sqrt R\log R\le \frac{R\log2}{4}$ (proved exactly as in (6) with
+$50^4\le 60^{10}$ so that $R^{1/4}\ge50$), one obtains
+\[
+  \#\{p:\ \sqrt R<p\le R\}\ge \frac{\log2}{4}\cdot\frac{R}{\log R}.
+\]
+
+\section*{Formal conventions and verification}
+
+The module uses only the imports
+\texttt{Mathlib}, \texttt{SelbergSieve.Impl.GreenTao.ChenCount.SiftedLower.SieveDensity.MertensFirst}
+and \texttt{...SmoothSystemAux.Defs}; it does not import \texttt{Targets.*},
+does not modify \texttt{Specs/} or any target, and contains no
+\texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide},
+\texttt{implementedBy} or \texttt{unsafe}.  The file was type-checked with
+\texttt{vl.sh check --kind LEAN} (success, no warnings) and the project source
+check passes.
+
+\end{document}

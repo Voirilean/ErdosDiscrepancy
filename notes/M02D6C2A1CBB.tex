@@ -1,0 +1,25 @@
+\section*{M02D6C2A1CBB: Cardinality Bounds for $\mathcal{C}(R^u, R)$ and $\mathcal{C}(Q, P^\eta)$}
+
+\subsection*{Formalized Statements}
+In \texttt{SmoothSystemAux/SmoothCount.lean} (namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}), we define and prove
+\[
+  \texttt{VKSmoothCardBoundsStatement} := \texttt{VKSmoothCardUpperStatement} \wedge \texttt{VKSmoothCardHalfStatement},
+\]
+established by \texttt{vk\_smooth\_card\_bounds}.
+
+\subsection*{Literature Alignment (Ford, arXiv:1910.08209)}
+\begin{enumerate}
+  \item \textbf{Upper bound (\texttt{VKSmoothCardUpperStatement}, Ford Lemma 2.3, p.~11):}
+  For $u > 0$ and $R \ge (2u)^3 \ge 90000$,
+  \[
+    |\mathcal{C}(R^u, R)| \le R^u (2/u)^u.
+  \]
+  Proved in \texttt{SmoothCountAux/Upper.lean} (\texttt{vk\_smooth\_card\_upper}) via Rankin's trick with $\beta = 1 - \log(2u)/\log R$, Abel summation against Chebyshev's $\theta$-function, a two-block integral comparison on $[R^{1/2}, R^{3/4}] \cup [R^{3/4}, R]$, and a finite Euler product bound over primes in $(\sqrt{R}, R]$.
+
+  \item \textbf{Lower bound (\texttt{VKSmoothCardHalfStatement}, Ford (4.11), p.~40):}
+  Under the \S 4 hypotheses $k \ge 60$, $D \ge 10$, $P \ge e^{Dk^2}$, $2/k^3 < \eta \le 1/(2k)$, $18/k \le \frac{4\log k}{Dk^2\eta} \le 0.4$, and $P^{1/3} \le Q \le P$,
+  \[
+    Q^{1/2} \le |\mathcal{C}(Q, P^\eta)|.
+  \]
+  Proved in \texttt{SmoothCountAux/Half.lean} (\texttt{vk\_smooth\_card\_half}) by injecting $u$-element subsets of primes in $(\sqrt{R}, R]$ (with $R = P^\eta$ and $u = \lfloor \log Q / \log R \rfloor$) into $\mathcal{C}(Q, R)$ and applying the elementary Chebyshev interval lower bound for $\pi(R) - \pi(\sqrt{R})$ from \texttt{SmoothCountAux/PrimeLower.lean}.
+\end{enumerate}

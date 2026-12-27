@@ -166,6 +166,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Preliminaries
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.RandomRounding
 import ErdosDiscrepancy.Impl.S4CaseAux.Defs
 import ErdosDiscrepancy.Impl.S4CaseAux.DivisorExtraction
+import ErdosDiscrepancy.Impl.S4CaseAux.HolderBound
 import ErdosDiscrepancy.Impl.S4CaseAux.ModularCount
 import ErdosDiscrepancy.Impl.S4CaseAux.ZRDBound
 import ErdosDiscrepancy.Impl.VKNonSingularAux.Assembly

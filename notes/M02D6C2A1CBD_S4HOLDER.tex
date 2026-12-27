@@ -1,0 +1,30 @@
+\section*{M02D6C2A1CBD\_S4HOLDER: Hölder Step (4.8) in Ford's Lemma 4.1 ($S_4$ Case)}
+
+We prove \texttt{vk\_lemma41\_s4\_holder : VKLemma41S4HolderStatement} in
+\texttt{src/ErdosDiscrepancy/Impl/S4CaseAux/HolderBound.lean}: under
+\texttt{VKLemma41Hyp k h t s r $\eta$ P R},
+\[
+  T \le \left(\sum_{q \in \mathcal{C}(QR, R),\; q > Q} W(q)^{\frac{1}{2(s-t)}}\right)^{2(s-t)}.
+\]
+
+\paragraph{Proof outline.}
+Let $m = s - t \ge 1$ and choose the modulus $N = s (\lfloor P \rfloor + 1)^k + 1$.
+For any $q \in \mathcal{C}(QR, R)$ with $q > Q > 1$ and $u \in \mathcal{C}(P/q, R)$, we have
+$q u \le P$, so every $j$-th moment sum ($h \le j \le k$) of $t$ variables from $\mathcal{C}(P, R)$
+plus $m$ weighted variables $q_i u_i$ is strictly less than $N$.
+
+\begin{enumerate}
+  \item Decompose $T = \sum_{q, p \in S_q^m} T(q, p)$ according to the divisor tuples $q, p$.
+  \item By discrete Fourier orthogonality on $(\mathbb{Z}/N\mathbb{Z})^{[h,k]}$, express
+        $T(q, p) N^{|[h,k]|}$ as a sum over $\xi \in (\mathbb{Z}/N\mathbb{Z})^{[h,k]}$ of
+        $F_q(\xi)\overline{F_p(\xi)} \prod_{i=1}^m f(q_i; \xi)\overline{f(p_i; \xi)}$,
+        where $F_q$ sums over $x \in \mathcal{C}(P,R)^t$ with $(q_i, J(x)) = 1$ for all $i$.
+  \item Apply the $2m$-function finite Hölder inequality (proved via weighted AM--GM) to the
+        $2m$ nonnegative functions
+        $\bigl(|F_q(\xi)|^2 |f(q_i; \xi)|^{2m}\bigr)^{1/(2m)}$ and
+        $\bigl(|F_p(\xi)|^2 |f(p_i; \xi)|^{2m}\bigr)^{1/(2m)}$.
+  \item By Parseval's identity and relaxing the coprimality condition
+        $(\forall l,\; (q_l, J(x))=1) \Rightarrow (q_i, J(x))=1$, each $2m$-th moment is bounded by
+        $W(q_i) N^{|[h,k]|}$ (resp.\ $W(p_i) N^{|[h,k]|}$). Cancelling $N^{|[h,k]|}$ and summing
+        over $q, p \in S_q^m$ yields $T \le \bigl(\sum_{q \in S_q} W(q)^{1/(2m)}\bigr)^{2m}$.
+\end{enumerate}

@@ -1,0 +1,20 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{M02D3C2: fourth moment of the block sums (MRT \S3, (3.3))}
+\date{}
+\begin{document}
+\maketitle
+\paragraph{Statement.} For $1\le P\le H$, $X\ge1$, $|g|,|\theta|\le1$, $\theta$ supported in $[0,X]$ and
+primes $Q\subset[P,2P]$,
+\[\sum_{m\le X/P}|B_m|^4\le 432\,XH^3\sum_{p_1,\dots,p_4\in Q}\min\Big(\frac HP,\frac1{\|N\alpha\|}\Big),
+\qquad N=p_1+p_2-p_3-p_4 .\]
+
+\paragraph{Proof.} Expand $|B_m|^4=B_m^2\overline{B_m}^2$. Each window integral is the integral of
+$\theta\,1_{(mp-H,mp]}$, so their product is one integral over $\mathbb R^4$. Fix
+$x\in\mathbb R^4$. The set of admissible $m$ is an interval of integers of length at most
+$H/p_1\le H/P$, hence has at most $2H/P$ elements, and $|\sum e(mN\alpha)|\le 1/\|N\alpha\|$
+(Jordan's inequality $|\sin\pi z|\ge2\|z\|$). So the inner sum is at most
+$2\min(H/P,1/\|N\alpha\|)$. The integrand vanishes outside
+$\{x_1\in[0,X],\ |x_i-(p_i/p_1)x_1|\le 3H\}$, of volume $X(6H)^3=216XH^3$; this uses only
+$p_i\le 2p_1$, so no ordering of the primes is needed.
+\end{document}

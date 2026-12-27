@@ -1,0 +1,82 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{FIX\_M02D6C2A1CAE\_S46P: Ford Lemma 3.2, Step 4 ($S_4(c,p)\le 2S_6(c,p)$)}
+
+Following Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+arXiv:1910.08209, Lemma 3.2, pp.~15--17, this module proves
+\texttt{VKS4LeS6Statement} (\texttt{vk\_lemma32\_s4\_le\_s6}):
+for all $k,s,d$ and all $P,Q\in\mathbb R$, $\Psi:\mathrm{Fin}\,k\to\mathbb Z[X]$,
+$q,p,c\in\mathbb N$,
+\[
+  1\le s,\quad p\ \text{prime},\quad 0<p,\quad c<p,\quad 0\le P,\quad
+  16s^2p<Q
+\]
+imply
+\[
+  \mathrm{VKS4Count}(k,s,d,P,Q,\Psi,q,p,c)
+  \;\le\; 2\,\mathrm{VKS6Count}(k,s,d,P,Q,\Psi,q,p,c).
+\]
+Here $S_4$ counts the solutions of Ford's system (3.5) with
+$1\le u_i,v_i\le \lfloor(Q+c)/p\rfloor$, and $S_6$ counts those with
+$1\le u_i,v_i\le \lfloor Q/p\rfloor$.
+
+\paragraph{Reduction to the boundary layer.}
+Put $N=\lfloor(Q+c)/p\rfloor$ and $N'=\lfloor Q/p\rfloor$. Since $0\le c<p$,
+$N'\le N\le N'+1$. If $N=N'$ then $S_4=S_6$. Otherwise $N=N'+1$, so
+$N=N'+1>Q/p$.
+Let $g_N(\alpha)=\sum_{u\in[1,N]}e(\alpha\cdot q\,vec(u))$ and similarly $g_{N'}$.
+Since $[1,N]=[1,N']\cup\{N\}$,
+\[
+  g_N(\alpha)=g_{N'}(\alpha)+e\bigl(\alpha\cdot q\,vec(N)\bigr),
+\]
+so $\|g_N(\alpha)-g_{N'}(\alpha)\|=1$. The pointwise inequality
+\[
+  \|g_N(\alpha)\|^{2s}-\|g_{N'}(\alpha)\|^{2s}
+  \le 2s\,\|g_N(\alpha)\|^{2s-1}
+\]
+for complex numbers at distance one (proved via \texttt{abs\_pow\_sub\_pow\_le})
+controls the boundary layer.
+
+\paragraph{Fourier representation.}
+Let $M$ be a sufficiently large modulus (chosen explicitly in \texttt{vkS46M} so that
+all equation vectors have coordinates of absolute value $<M$), and let
+\[
+  F(\alpha)=\sum_{\substack{z:\,z_i\in[1,\lfloor P\rfloor]\\ p\nmid J_{k-d}(z;\Psi)}}
+    e\Bigl(\alpha\cdot\sum_i\Psi(z_i)\Bigr),\qquad
+  g_N(\alpha)=\sum_{u=1}^{N}e\Bigl(\alpha\cdot q\,vec(u)\Bigr).
+\]
+Because $p$ is prime, Euclid's lemma gives
+$p\nmid J_{k-d}(z;\Psi)J_{k-d}(w;\Psi)$ iff $p\nmid J_{k-d}(z;\Psi)$ and
+$p\nmid J_{k-d}(w;\Psi)$; the two factors separate. Discrete orthogonality on
+$(\mathbb Z/M\mathbb Z)^k$ (\texttt{vkS46\_master}) yields
+\[
+  M^k S_4=\sum_{\alpha}|F(\alpha)|^2\,|g_N(\alpha)|^{2s},\qquad
+  M^k S_6=\sum_{\alpha}|F(\alpha)|^2\,|g_{N'}(\alpha)|^{2s}.
+\]
+Therefore, with $A=\sum_\alpha|F(\alpha)|^2|g_N(\alpha)|^{2s-1}$,
+\[
+  M^k(S_4-S_6)\le 2s\,A.
+\]
+
+\paragraph{Hölder and the diagonal lower bound.}
+If $S_4>2S_6$ then $S_4\le 2(S_4-S_6)$, so $M^kS_4\le 4s A$.
+Finite Hölder with exponents $2s/(2s-1)$ and $2s$ gives
+$A^{2s}\le (M^kS_4)^{2s-1}\sum_\alpha|F(\alpha)|^2$, and hence
+\[
+  S_4\le (4s)^{2s}X,\qquad X:=\frac1{M^k}\sum_\alpha|F(\alpha)|^2
+  =\#\{(z,w):z,w\in Z,\ \textstyle\sum_i\Psi_j(z_i)=\sum_i\Psi_j(w_i)\ \forall j\}.
+\]
+On the other hand, taking $u_i=v_i$ for every $i$ in the $S_4$ system makes
+the second sum vanish, so every pair $(z,w)$ counted by $X$ contributes $N^s$
+solutions: $S_4\ge N^s X$ (\texttt{hLower}). If $X>0$, the two bounds give
+$N^s\le(4s)^{2s}=16^s s^{2s}$, which contradicts
+$N>Q/p>16s^2$. If $X=0$, then $S_4\le (4s)^{2s}X=0\le 2S_6$.
+This proves $S_4\le 2S_6$ in all cases.
+
+\paragraph{Main declarations.}
+\texttt{VKS4LeS6Statement}, \texttt{vk\_lemma32\_s4\_le\_s6};
+auxiliary Fourier tools: \texttt{vkChar}, \texttt{vkVecChar},
+\texttt{sum\_vkVecChar\_eq}, \texttt{holder\_pow\_k}, \texttt{vkS46\_master},
+\texttt{vkS46\_card\_good\_eq}.
+\end{document}

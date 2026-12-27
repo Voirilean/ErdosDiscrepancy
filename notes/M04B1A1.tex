@@ -1,0 +1,17 @@
+\section*{Card \texttt{M04B1A1}: $\lambda \ge 220$ Exponential Sum Bound in \texttt{BorweinChoiCoons}}
+
+\subsection*{Statement}
+There exist absolute constants $C > 0$ and $D > 0$ such that for all integers $N \ge 2$, all real $t \ge N$ with
+\[
+  \lambda := \frac{\log t}{\log N} \ge 220,
+\]
+all integers $R$ with $N < R \le 2N$, and all real $u \in (0,1]$,
+\[
+  \left\| \sum_{N < n \le R} (n + u)^{-it} \right\|
+  \le C \, N^{1 - \frac{1}{D \lambda^2}}.
+\]
+
+\subsection*{Literature Alignment \& Proof}
+This is the $\lambda \ge 220$ slice of Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function} (Proc.\ London Math.\ Soc.\ 2002, arXiv:1910.08209, Theorem~2 / Lemma~5.2), with Ford's explicit constants weakened to existential $C, D > 0$.
+
+The strictly stronger bound covering all $\lambda \ge 87$ with the identical right-hand side is already formalized in mainline by card \texttt{M02D6C2A1CF} (\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.vk\_exp\_sum\_large\_lambda\_aux}). We import that theorem, retain the same constants $C, D > 0$, and note that $\lambda \ge 220$ implies $\lambda \ge 87$, yielding the target inequality immediately.

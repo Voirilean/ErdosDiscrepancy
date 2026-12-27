@@ -1,0 +1,119 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+
+\title{Card M04B2A: Twisted truncated Perron formula for Dirichlet von Mangoldt sums}
+\author{ErdosDiscrepancy formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Target}
+
+The formal target is \texttt{verify\_m04b2a\_twisted\_perron} in
+\texttt{src/Targets/M04B2A.lean}, namely the existence of an absolute
+constant $C\ge 0$ such that for every $q\ge 1$ with $q\ne 0$, every
+Dirichlet character $\chi \pmod q$, every real twist parameter $\tau$,
+every integer $X\ge 2$ and every real $T\ge 2$,
+\[
+\left\|
+\sum_{n\le X}\Lambda(n)\chi(n)n^{-i\tau}
+-\frac{1}{2\pi}\int_{-T}^{T}
+\left(-\frac{L'}{L}\bigl(1+\frac1{\log X}+i(t+\tau),\chi\bigr)\right)
+\frac{X^{1+1/\log X+it}}{1+1/\log X+it}\,dt
+\right\|
+\le
+C\left(\frac{X(\log(XT))^2}{T}+\log X\right).
+\]
+It is implemented by
+\[
+\texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.perron\_truncated\_vonMangoldt\_char\_twist}
+\]
+in \texttt{src/ErdosDiscrepancy/Impl/BorweinChoiCoons/PrimeSums/PerronTwist/TwistedPerron.lean}, with the auxiliary unimodular-twist norm lemma in \texttt{src/ErdosDiscrepancy/Impl/BorweinChoiCoons/PrimeSums/PerronTwist/TwistedPerron/Aux.lean}.
+
+\section*{Literature alignment}
+
+The untwisted truncated Perron estimate and its proof architecture follow
+the upstream template
+\texttt{SelbergSieve.Impl.GreenTao.ChenCount.SiftedLower.BFI.BombieriVinogradov.SiegelWalfisz.Perron.Main}
+(\texttt{Selberg.perron\_truncated\_vonMangoldt\_char}), which in turn
+implements the standard truncated Perron formula used in
+Matom\"aki--Radziwi\l{}ll, \emph{A note on the Liouville function in short
+intervals} (arXiv:1502.02374), in the proof of Lemma~2 (p.~4: the truncated
+Perron kernel with error $O(y^\kappa/\max(1,T|\log y|))$), and in the
+Elliott/Perron analysis of Tao, \emph{The Erd\"os discrepancy problem}
+(arXiv:1509.05363), Section~4 (Lemma~4.1 as cited in the card
+specification).  The twist $n^{-i\tau}$ is handled by keeping the same
+unshifted Perron kernel (with contour parameter $c=1+1/\log X$) and moving
+the twist into the Dirichlet series coefficients, so that
+\[
+\sum_{n\ge1}\frac{\Lambda(n)\chi(n)n^{-i\tau}}{n^{c+it}}
+=
+\sum_{n\ge1}\frac{\Lambda(n)\chi(n)}{n^{c+i(t+\tau)}}
+=
+-\frac{L'}{L}\bigl(c+i(t+\tau),\chi\bigr)
+\]
+for $\Re(c+i(t+\tau))>1$.
+This is exactly the algebraic rearrangement needed to absorb the frequency
+shift $\tau$.
+
+\section*{Proof outline}
+
+\begin{enumerate}
+\item \textbf{Twisted coefficients and their norm.}  For
+$f(n)=\Lambda(n)\chi(n)$ we set
+$aA(\chi,\tau,n)=f(n)n^{-i\tau}$.  Since
+$\|n^{-i\tau}\|=n^{\Re(-i\tau)}=1$ for $n\ne0$ (using
+\texttt{Complex.abs\_cpow\_eq\_rpow\_re\_of\_pos}), one has
+$\|aA(\chi,\tau,n)\|\le\Lambda(n)$.  At $n=0$ both sides vanish because
+$\Lambda(0)=0$.
+\item \textbf{Twisting the Dirichlet series.}  A termwise calculation with
+\texttt{LSeries.term\_of\_ne\_zero} and \texttt{Complex.cpow\_add} proves
+\[
+L(f\cdot n^{-i\tau},s)=L(f,s+i\tau).
+\]
+Combined with the upstream identity
+\texttt{Selberg.dirichlet\_LFunction\_log\_deriv\_eq\_LSeries}
+(which gives $-L'/L(s,\chi)=L(\Lambda\chi,s)$ for $\Re s>1$), this turns
+the target integral into the integral of
+$L(aA(\chi,\tau),c+it)X^{c+it}/(c+it)$ over $[-T,T]$.
+\item \textbf{Truncated Perron with the same kernel.}  We copy the upstream
+Perron reduction for the coefficient sequence $aA(\chi,\tau,\cdot)$:
+define
+\[
+F_n(t)=LSeries.term(aA(\chi,\tau),c+it,n)\frac{X^{c+it}}{c+it},
+\qquad
+J_n=\frac1{2\pi}\int_{-T}^{T}F_n(t)\,dt,
+\]
+bound each $J_n$ against
+$y^c\min(1,1/(T|\log y|))$ using the upstream
+\texttt{Selberg.perron\_kernel\_bound}, treat the boundary term $n=X$
+with \texttt{Selberg.perron\_kernel\_at\_one}, and bound the resulting
+error sum by
+\texttt{Selberg.perron\_error\_sum\_bound}.  This yields
+\[
+\left\|
+\sum_{n\le X}aA(\chi,\tau,n)
+-\frac{1}{2\pi}\int_{-T}^{T}
+L(aA(\chi,\tau),c+it)\frac{X^{c+it}}{c+it}\,dt
+\right\|
+\le
+C_1 S_X(1+1/\log X,T)+ \Lambda(X)\left(\frac{c}{T}+\frac12\right),
+\]
+where $S_X(c,T)$ is the upstream Perron error majorant.
+\item \textbf{Final algebra.}  Using $\Lambda(X)\le\log X$ and
+$1+1/\log X\le3$ for $X\ge2$, together with the upstream sum bound
+$S_X(c,T)\le C_3(X(\log(XT))^2/T+\log X)$, one absorbs all terms into
+$C=C_1C_3+2$, yielding the target statement with the exact constant shape
+required by \texttt{M04B2A}.
+\end{enumerate}
+
+The formal development contains no \texttt{sorry}, \texttt{admit},
+\texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by}, or
+\texttt{unsafe} declarations, and it does not import \texttt{Targets}.
+
+\end{document}

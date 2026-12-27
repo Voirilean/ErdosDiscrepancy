@@ -1,0 +1,21 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{M02A: Proposition 2.1, reduction to $S^1$-valued multiplicative functions}
+\date{}
+\begin{document}
+\maketitle
+\paragraph{Statement.} \texttt{unit\_reduction : ElliottUnitStatement → LogAveragedElliottStatement}.
+Source: Tao, arXiv:1509.05422v4, Proposition 2.1.
+
+\paragraph{Proof.} Two reductions, composed.
+
+\emph{First, $g_2$} (\texttt{unitReductionG2}). Write $g_2=f_2u_2$ with $f_2=|g_2|$. Replace $f_2$ by
+random multiplicative $\pm1$ signs with mean $f_2$ and average the $S^1$-valued estimate; the
+non-pretentiousness hypothesis only involves $g_1$.
+
+\emph{Second, $g_1$} (\texttt{unitReductionG1}). Write $g_1=fu$ and $S=\sum_{p\le x}(1-f(p))/p$.
+For $S$ large, the linear-form bound for nonnegative multiplicative functions (via Hal\'asz)
+suffices. For $S$ bounded, round $f$ to random signs $h$, use Markov's inequality on
+$\sum_{p\le x}(1-h(p))/p$, note that $hu$ stays non-pretentious on the good event, and bound the
+exceptional event trivially.
+\end{document}

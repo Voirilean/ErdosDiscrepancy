@@ -1,0 +1,32 @@
+# FIX_M02D6C2A1CBD_CASES3_GSUM_NONNEG — repair note
+
+## Problem
+
+The locked target `src/Targets/M02D6C2A1CBD_CASES3_GSUM.lean` of card
+`M02D6C2A1CBD_CASES3_GSUM` is false as stated: it lacks the hypothesis
+`0 ≤ N`.
+
+Machine-verified counterexample (card feedbacks of `M02D6C2A1CBD_CASES3_GSUM`,
+2026-12-27T14:18:00Z and 14:20:58Z; Lean job
+`e7ce3098-6804-4347-a869-1a4945855ccd`, PASSED):
+take `k = 2`, `h = 1`, `t = 2`, `s = 3` (so `t + h = 3 = k + 1` and `t < s`),
+`B = {1}`, `gset = ∅`, `N = (-1 : ℝ)`.  Every `X : Fin 2 → {1}` has
+`X 0 = X 1 = 1`, so `VKJac41 1 2 2 X = 0` by `VKJac41_eq_prod`; the hypothesis
+`∀ X, J(X) ≠ 0 → … ≤ N` holds vacuously, the left sum is `0`, while the right
+side is `(VKIncompleteCount 2 2 1 {1} : ℝ) · (-1) ≤ -1`.
+
+## Fix
+
+Add `0 ≤ N →` after `(N : ℝ),` in the theorem statement.  The fixed target
+file is `docs/shared/notes/M02D6C2A1CBD_CASES3_GSUM-fixed-target.lean`
+(identical to the current target except for that hypothesis).
+The GSUM card then has to prove `vk_case3_L_sum` with the extra `0 ≤ N`
+argument; the double-counting proof goes through unchanged (and the
+nonnegativity makes the trivial zero cases harmless).
+
+## Verification
+
+`--stubs-file` with a stub for
+`src/ErdosDiscrepancy/Impl/CaseS3Aux/CaseS3Aux/GSUM.lean` (the module is not
+in mainline until card `M02D6C2A1CBD_CASES3_GSUM` completes) containing
+`vk_case3_L_sum` with the fixed statement and `by sorry`.

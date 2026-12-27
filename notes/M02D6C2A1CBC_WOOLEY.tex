@@ -1,0 +1,100 @@
+\section*{M02D6C2A1CBC\_WOOLEY --- Wooley's Lemma 2.4 (non-singular congruence count)}
+
+\paragraph{Declaration.}
+The owned file
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/SmoothSystemAux/CountingToolsAux/NonSingular.lean}
+imports the auxiliary assembly module
+\texttt{ErdosDiscrepancy.Impl.VKNonSingularAux.Assembly}; through it, the
+locked target \texttt{src/Targets/M02D6C2A1CBC\_WOOLEY.lean} finds, in the
+flat namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux},
+the pinned definitions
+\[
+  \texttt{VKJac},\qquad
+  \texttt{VKNonSingularCount},\qquad
+  \texttt{VKNonSingularStatement}
+\]
+(from \texttt{ErdosDiscrepancy.Impl.VKNonSingularAux.HenselBridge}) and the
+theorem
+\[
+  \texttt{vk\_non\_singular} : \texttt{VKNonSingularStatement}.
+\]
+Concretely, for $d\ge 1$, polynomials $f_1,\dots,f_d\in\mathbb{Z}[x_1,\dots,x_d]$,
+degree bounds $k_1,\dots,k_d\in\mathbb{N}$, a prime $p$ and $s\ge 1$,
+\[
+  \texttt{VKNonSingularCount}(d,f,p,s)
+  = \#\Bigl\{ x\in\{0,\dots,p^s-1\}^d :
+    \forall j,\ f_j(x+1)\equiv 0 \pmod{p^s}\ \wedge\
+    p\nmid \det\bigl(\partial_i f_j(x+1)\bigr) \Bigr\}
+  \ \le\ \prod_{j=1}^{d} k_j
+\]
+whenever $\deg f_j\le k_j$ for all $j$.  This is the exact form of Ford,
+arXiv:1910.08209, Lemma~2.4 (p.~11), attributed there to T.~D.~Wooley,
+\emph{A note on simultaneous congruences}, J.~Number Theory 58 (1996)
+288--297 (shared PDF
+\texttt{docs/shared/papers/Wooley1996-SimultaneousCongruences.pdf}).
+
+\paragraph{Proof.}
+The proof is developed in the root-level auxiliary modules
+\texttt{src/ErdosDiscrepancy/Impl/VKNonSingularAux/}, following
+\texttt{docs/shared/notes/M02D6C2A1CBC\_WOOLEY-plan.md}:
+
+\begin{enumerate}
+  \item \emph{Taylor expansion} (\texttt{Taylor.lean}, card
+    \texttt{M02D6C2A1CBC\_WOOLEYT}).  For any commutative ring $S$ and
+    $f\in S[x_1,\dots,x_d]$,
+    \[
+      f(y+t h)=f(y)+t\sum_i h_i\,\partial_i f(y)+t^2 r
+      \qquad (r\in S).
+    \]
+  \item \emph{Eliminant} (\texttt{Eliminant.lean}, card
+    \texttt{M02D6C2A1CBC\_WOOLEYE}).  For a field $K$, polynomials $f_j$ of
+    degree $\le k_j$ and an affine polynomial $\pi$, there is a nonzero
+    $h\in K[y_1,\dots,y_d,z]$ with $h(f,\pi)=0$ identically and
+    $\deg_z h\le\prod_j k_j$ (Matou\v{s}ek Lemma~9.3; dimension count on the
+    monomials $y^\alpha z^{\alpha_{d+1}}$ with $\sum_i k_i\alpha_i+\alpha_{d+1}\le W$
+    and $\alpha_{d+1}\le\prod_j k_j$).
+  \item \emph{Formal implicit function theorem} (\texttt{FormalIFT.lean}, card
+    \texttt{M02D6C2A1CBC\_WOOLEYF}).  If the Jacobian determinant of $f$ at
+    $a$ is a unit, every $\delta\in (K[\![X]\!])^d$ with constant term
+    $f(a)$ has a solution $x$ of $f(x)=\delta$ with constant term $a$;
+    moreover solutions with the same constant term are unique to any
+    prescribed finite order.
+  \item \emph{Hensel bridge} (\texttt{HenselBridge.lean}, card
+    \texttt{M02D6C2A1CBC\_WOOLEYH}).  This file contains the pinned
+    definitions and proves that the number of non-singular solutions modulo
+    $p^s$ equals the number of non-singular solutions modulo $p$
+    (\texttt{VKNonSingularModPrimeStatement}): one lifts a solution modulo
+    $p^m$ uniquely to modulo $p^{m+1}$ by writing $A+p^m H$, applying Taylor
+    with $t=p^m$ and inverting the Jacobian modulo $p$; iterating from
+    $m=1$ to $s$ gives the bijection with the \texttt{ZMod p} count of the
+    coefficient-reduced polynomials.
+  \item \emph{Mod-$p$ count by perturbation} (\texttt{ModPCount.lean}, card
+    \texttt{M02D6C2A1CBC\_WOOLEYP}).  For $f_j\in\mathbb{F}_p[x_1,\dots,x_d]$
+    of degree $\le k_j$ and $D=\prod_j k_j$, the number $N$ of non-singular
+    zeros $a_l\in\mathbb{F}_p^d$ satisfies $N\le D$.  Indeed, lift each
+    $a_l$ to an exact solution $\alpha_l\in (K[\![X]\!])^d$ (item~3 with
+    $\delta=0$); choose an affine polynomial $\pi$ with coefficients in
+    $K[\![X]\!]$ separating the $\alpha_l$ (possible since the $\alpha_l$ have
+    distinct constant terms and a nonzero polynomial has finitely many roots);
+    apply item~2 to obtain $h\neq0$ with $h(f,\pi)=0$ and $\deg_z h\le D$;
+    clear denominators and perturb the coefficients by a high power
+    $\delta=X^M\varepsilon$ so that $h(\delta,\cdot)$ is a nonzero univariate
+    polynomial in $z$ of degree $\le D$; lift the perturbation back with
+    item~3 and the uniqueness clause (same constant terms as the $\alpha_l$)
+    yields $N$ distinct roots $\pi(\beta_l)$ of $h(\delta,\cdot)$ in the
+    field $K$; hence $N\le D$ by the root bound.
+  \item \emph{Assembly} (\texttt{Assembly.lean}, card
+    \texttt{M02D6C2A1CBC\_WOOLEYS}).  If some $k_{j_0}=0$ then $f_{j_0}$ is a
+    constant, so the Jacobian determinant vanishes identically and both sides
+    are $0$; otherwise all $k_j\ge 1$ and items~4 and~5 combine (the total
+    degree does not increase under coefficient reduction,
+    \texttt{MvPolynomial.support\_map\_subset}) to give
+    $\texttt{VKNonSingularCount}(d,f,p,s)\le\prod_j k_j$.
+\end{enumerate}
+
+\paragraph{Parent card.}
+This card owns the file
+\texttt{.../CountingToolsAux/NonSingular.lean}, whose entire body is the
+import of \texttt{ErdosDiscrepancy.Impl.VKNonSingularAux.Assembly} above;
+no definitions are duplicated and no axiom or \texttt{sorry} is used.

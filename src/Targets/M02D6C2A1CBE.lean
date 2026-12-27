@@ -1,0 +1,7 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.SmoothSystemAux.Lemma42Statement
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.SmoothSystemAux.Lemma42
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+theorem verify_m02d6c2a1cbe : VKLemma42Statement :=
+  vk_lemma42

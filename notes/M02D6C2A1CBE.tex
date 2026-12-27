@@ -1,0 +1,90 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Ford Lemma 4.2 (card \texttt{M02D6C2A1CBE})}
+\author{Erd\H{o}s discrepancy project}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference}
+Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633, Lemma~4.2 and its
+proof, pp.~36--38 (equations (4.9)--(4.15)), in
+\texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf}.  The formalization
+follows \texttt{docs/shared/notes/M02D6C2A1CBE-split-plan.md}; the standing
+hypothesis $0<P$ (added by maintenance card \texttt{FIX\_M02D6C2A1CBE\_POS})
+is part of \texttt{VKLemma42Statement} in
+\texttt{SmoothSystemAux/Lemma42Statement.lean}.  The delivered theorem
+\texttt{vk\_lemma42 : VKLemma42Statement} lives in
+\texttt{SmoothSystemAux/Lemma42.lean}; it assembles the child modules
+\texttt{Lemma42Aux/Numerics.lean} (\texttt{vk42\_numerics}),
+\texttt{Lemma42Aux/Setup.lean} (\texttt{vk42\_setup}),
+\texttt{Lemma42Aux/SumEstimate.lean} (\texttt{vk42\_sum}),
+\texttt{Lemma42Aux/Base.lean} (\texttt{vk42\_base}) and
+\texttt{Lemma42Aux/Step.lean} (\texttt{vk42\_step}), which use Ford's
+Lemma~2.3 (\texttt{vk\_smooth\_card\_upper}) and Lemma~4.1
+(\texttt{vk\_lemma41}).
+
+\section*{Statement}
+Let $k,h,t,L\in\mathbb N$ and $\eta,P,R\in\mathbb R$ with
+\[
+  60\le k,\quad h\le k,\quad t+h=k+1,\quad 6t\le k,\quad 1\le L\le h/2,
+\]
+\[
+  0<\eta\le \frac{2}{3h},\quad 0<P,\quad R=P^\eta,\quad (2/\eta)^3\le R,
+\]
+and suppose $|C(Q,R)|\ge Q^{1/2}$ for all $P^{1/3}\le Q\le P$.  With
+$\alpha=VKAlpha\ h=1-1/h$, $\Delta_L$ and $C_L=VKC\,k\,h\,L\,t\,\eta\,P$ from
+\texttt{SmoothSystemAux/Defs.lean},
+\[
+  J_{tL,k,h}(C(P,R)) \le
+    (10\eta)^{tL((1/\eta+h)\alpha^{L-1}-h)} C_L (e^2R)^{\frac t2 L(L-1)}
+    P^{\,2Lt-\frac t2(h+k)+\Delta_L}.
+\]
+
+\section*{Proof outline}
+For $1\le j\le L$ set
+\[
+  P_j=P^{\alpha^{L-j}},\qquad
+  M_j=P^{\alpha^{L-j}}R^{-h(1-\alpha^{L-j})},\qquad
+  \eta_1=\frac{\log R}{\log M_1},\qquad C_L=VKC\,k\,h\,L\,t\,\eta\,P .
+\]
+We prove by induction on $j$ the uniform bound (4.13) with the fixed global
+constant $C_L$:
+\[
+  H_j(M):=J_{tj,k,h}(C(M,R))\le
+    (10\eta)^{tj/\eta_1}\,C_L\,(e^2R)^{\frac t2 j(j-1)}
+    M^{\,2jt-\frac t2(h+k)+\Delta_j}\qquad (M_j\le M\le P_j).
+\]
+\textbf{Base $j=1$} (\texttt{vk42\_base}): $H_1(M)\le k^t|C(M,R)|^t$ by
+\texttt{vk\_incomplete\_count\_top}; with $\nu=\log R/\log M\in[\eta,\eta_1]$,
+Lemma~2.3 and the monotonicity of $(2\tau)^{1/\tau}$ give
+$|C(M,R)|\le M(10\eta)^{1/\eta_1}$, while $k^t\le C_L$ and
+$2t-\tfrac t2(h+k)+\Delta_1=t$ close the base case.
+
+\textbf{Step $j-1\to j$} (\texttt{vk42\_step}): apply Lemma~4.1 with
+$s=tj$, $r=h$ and $\nu=\log R/\log M$ to get
+$H_j(M)\le\max(A,B)$.  In the $A$-branch the key estimate
+$k(8jt)^2(8et^2)^{2/\nu}\le k^{4/\nu}$ (from
+\texttt{vk42\_numerics}) and the identity
+$k^{4t(j-1)/(\eta\alpha^{L-j})}M^{-tf_j}\le C_L$, where
+$f_j=j-\frac{j-1}{h}-h(1-\alpha^j)\in[0,\frac{j^2-j}{2h}]$, dominate the
+terms.  In the $B$-branch the key estimate
+$4k^{2t(1/(h\nu)+1)}(2\nu)^{t/\nu}\le(10\eta)^{t/\eta_1}$ combines with
+Lemma~2.3, the induction hypothesis at $M/q$, and the finite-sum/integral
+bound \texttt{vk42\_sum}
+$\sum_{q}q^E\le \exp(1)R^{1/2}M^{(E+1)/h}$ for
+$E\in[-5/8,-1/2]$.
+
+\textbf{Assembly} (\texttt{Lemma42.lean}): evaluating at $j=L$, $M=P$
+gives $P_L=M_L=P$, and
+\[
+  \log M_1=\log P\bigl(\alpha^{L-1}-h\eta(1-\alpha^{L-1})\bigr)
+\]
+yields $1/\eta_1=(1/\eta+h)\alpha^{L-1}-h$; rewriting
+$\alpha^{(L:\mathbb R)-1}=\alpha^{L-1}$ via \texttt{Real.rpow\_natCast}
+gives exactly \texttt{VKLemma42Statement}.  All dependencies are
+theorem-only, with no new axioms.
+
+\end{document}

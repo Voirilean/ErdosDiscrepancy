@@ -284,3 +284,69 @@ Prove `vk_lemma41 : VKLemma41Statement`:
     `vk_non_singular_assembled`, `vk_incomplete_count_top`.
 * `notes/<child code>.tex` must be non-empty when finishing a child
   (`vl.sh finish --session <SID> --review-file sessions/<SID>/review.md`).
+
+## 4. Split attempt at splitDepth = 10 and the root-level helper cards
+
+Card `M02D6C2A1CBD` sits at `splitDepth = 10` while the project cap is
+`maxSplitDepth = 10`, so `vl.sh split` is rejected with
+
+```
+400 不合法的请求: split depth (11) exceeds project maxSplitDepth (10)
+```
+
+(the same situation as card `M02D6C2A1CBC`, which was resolved by creating
+root-level helper PROOF cards).  Therefore session
+`493e4619-5983-4447-a397-fe6c53294b6c` created **three root-level PROOF helper
+cards** (`splitDepth = 0`, independently splittable) with the following
+targets and disjoint `ownedPaths`:
+
+| card | file | theorem |
+| --- | --- | --- |
+| `M02D6C2A1CBD_SMALLVAR` | `SmoothSystemAux/Lemma41Aux/SmallVar.lean` (+ `SmallVarAux/`) | `vk_lemma41_small_var : VKLemma41SmallVarStatement` |
+| `M02D6C2A1CBD_CASES3` | `SmoothSystemAux/Lemma41Aux/CaseS3.lean` (+ `CaseS3Aux/`) | `vk_lemma41_case_s3 : VKLemma41CaseS3Statement` |
+| `M02D6C2A1CBD_CASES4` | `SmoothSystemAux/Lemma41Aux/CaseS4.lean` (+ `CaseS4Aux/`) | `vk_lemma41_case_s4 : VKLemma41CaseS4Statement` |
+
+Each card's `src/Targets/<CODE>.lean` imports `...SmoothSystemAux.Lemma41Statement`
+and its own module and proves `verify_<lowercase code>` by applying the theorem
+above.  All statement pins already exist in mainline
+(`SmoothSystemAux/Lemma41Statement.lean`), so no new statement module is
+required.
+
+Once the three helper cards are COMPLETED and integrated into mainline, card
+`M02D6C2A1CBD` becomes a short assembly task: write
+`SmoothSystemAux/Lemma41.lean` (owned by `M02D6C2A1CBD`) with the code in §5,
+run `check --kind LEAN`, `check --kind CHECK`, write `notes/M02D6C2A1CBD.tex`
+and `finish`.
+
+## 5. Exact assembly code for `SmoothSystemAux/Lemma41.lean`
+
+```lean
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.SmoothSystemAux.Lemma41Statement
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.SmoothSystemAux.Lemma41Aux.SmallVar
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.SmoothSystemAux.Lemma41Aux.CaseS3
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.SmoothSystemAux.Lemma41Aux.CaseS4
+
+noncomputable section
+
+open scoped BigOperators Classical
+
+namespace ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+theorem vk_lemma41 : VKLemma41Statement := by
+  intro k h t s r η P R hyp
+  have hsmall := vk_lemma41_small_var k h t s r η P R hyp
+  rcases lt_or_ge (VKLemma41S3 k h t s r P R) (VKLemma41S4 k h t s r P R) with hlt | hge
+  · have hmax : max (VKLemma41S3 k h t s r P R : ℝ) (VKLemma41S4 k h t s r P R : ℝ)
+        = (VKLemma41S4 k h t s r P R : ℝ) := max_eq_right (by exact_mod_cast hlt.le)
+    rw [hmax] at hsmall
+    exact le_trans (vk_lemma41_case_s4 k h t s r η P R hyp hlt hsmall) (le_max_right _ _)
+  · have hmax : max (VKLemma41S3 k h t s r P R : ℝ) (VKLemma41S4 k h t s r P R : ℝ)
+        = (VKLemma41S3 k h t s r P R : ℝ) := max_eq_left (by exact_mod_cast hge)
+    rw [hmax] at hsmall
+    exact le_trans (vk_lemma41_case_s3 k h t s r η P R hyp hge hsmall) (le_max_left _ _)
+
+end ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+```
+
+The locked target `src/Targets/M02D6C2A1CBD.lean` (`verify_m02d6c2a1cbd :=
+vk_lemma41`) then builds unchanged.

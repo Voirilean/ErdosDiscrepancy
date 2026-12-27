@@ -1,0 +1,92 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{M02D6C2A2A: Euler--Maclaurin truncation of $\zeta$ by $\sum_{n\le \lfloor |\operatorname{Im} s|\rfloor} n^{-s}$}
+\author{Erd\H{o}s discrepancy project}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+The module \texttt{ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/GrowthBoundAux/ZetaTrunc.lean}
+defines
+\[
+\texttt{ZetaTruncBoundStatement}:\quad
+\exists C>0,\ \forall s\in\mathbb C,\quad
+\tfrac12\le \Re s\le 2,\quad 3\le |\Im s|,\quad N=\lfloor |\Im s|\rfloor
+\ \Longrightarrow\
+\left|\zeta(s)-\sum_{n=1}^{N}n^{-s}\right|\le C\left(|\Im s|^{1-\Re s}+1\right),
+\]
+and proves it as \texttt{zeta\_trunc\_bound}, with the explicit absolute constant $C=8$.
+
+\section*{Literature alignment}
+This is the weak Euler--Maclaurin truncation statement used at the start of Ford's proof of
+the growth bound for $\zeta$ near $\Re s=1$: see Ford, \emph{Vinogradov's integral and bounds
+for the Riemann zeta function}, arXiv:1910.08209, (7.1) and the weaker form of Lemma~7.2
+(obtained by partial summation, with no need for the sharp Fourier coefficient estimate);
+see also Ford, \emph{Zero-free regions for the Riemann zeta function}, arXiv:1910.08205, (1.2).
+
+\section*{Proof route}
+We adapt the Euler--Maclaurin expansion of $(s-1)\zeta(s)$ available in the pinned upstream
+dependency \texttt{.deps/selberg-sieve}, file
+\texttt{SelbergSieve/Impl/GreenTao/ChenCount/SiftedLower/BFI/SiegelWalfisz/LFunctionBounds/Main.lean},
+section \texttt{RiemannZetaBound}; all its lemmas are \texttt{private}, so they are copied
+(and renamed as file-private lemmas) into the present module.
+
+Let
+\[
+  \mathrm{zetaTerm}(s,n)=(s-1)(n+1)^{-s}+(n+2)^{1-s}-(n+1)^{1-s}.
+\]
+For $\Re s>0$ one has the absolutely convergent expansion
+\[
+  (s-1)\zeta(s)=1+\sum_{n=0}^{\infty}\mathrm{zetaTerm}(s,n),
+\]
+proved by analytic continuation in the half-plane $\Re s>0$ (both sides are analytic there,
+and they agree for $\Re s>1$ by the Dirichlet series). Together with the finite identity
+\[
+  \sum_{n=0}^{N-1}\mathrm{zetaTerm}(s,n)
+   =(s-1)\sum_{n=1}^{N}n^{-s}+(N+1)^{1-s}-1
+\]
+this yields, for $N=\lfloor |\Im s|\rfloor$,
+\[
+  \zeta(s)-\sum_{n=1}^{N}n^{-s}
+   =\frac{(N+1)^{1-s}+\sum_{n\ge N}\mathrm{zetaTerm}(s,n)}{s-1}.
+\]
+The termwise estimate
+\[
+  |\mathrm{zetaTerm}(s,n)|\le |s-1|\,\frac{|s|}{\Re s}
+    \bigl((n+1)^{-\Re s}-(n+2)^{-\Re s}\bigr)
+\]
+(is obtained by writing $\mathrm{zetaTerm}$ as an integral over $[n+1,n+2]$ and integrating
+by parts) makes the tail telescope:
+\[
+  \Bigl|\sum_{n\ge N}\mathrm{zetaTerm}(s,n)\Bigr|
+   \le |s-1|\,\frac{|s|}{\sigma}(N+1)^{-\sigma},\qquad \sigma=\Re s,
+\]
+using the HasSum identity $\sum_{k\ge0}\bigl(((N+k+1)^{-\sigma}-((N+k+2)^{-\sigma})\bigr)=(N+1)^{-\sigma}$.
+
+Finally, with $t=|\Im s|\ge 3$, $N=\lfloor t\rfloor$, $t\le N+1\le 2t$, $|s-1|\ge t$,
+$|s|\le t+2$ and $\sigma\in[1/2,2]$, one estimates
+\[
+  \frac{|(N+1)^{1-s}|}{|s-1|}\le 2\,t^{1-\sigma},
+  \qquad
+  \frac{1}{|s-1|}\,\Bigl|\sum_{n\ge N}\mathrm{zetaTerm}(s,n)\Bigr|
+    \le \frac{|s|}{\sigma}\,(N+1)^{-\sigma}
+    \le 6\,t^{1-\sigma}.
+\]
+Adding up gives
+$\bigl|\zeta(s)-\sum_{n\le N}n^{-s}\bigr|\le 8\,t^{1-\sigma}\le 8\,(t^{1-\sigma}+1)$,
+which is \texttt{zeta\_trunc\_bound}.
+
+\section*{Auxiliary lemmas ported from the dependency}
+\texttt{norm\_cexp\_eq}, \texttt{norm\_le\_abs\_re\_add\_abs\_im},
+\texttt{ofReal\_cpow\_eq\_cexp}, \texttt{norm\_ofReal\_cpow}, \texttt{norm\_nat\_cpow},
+\texttt{differentiable\_const\_cpow\_neg/one\_sub},
+\texttt{hasDerivAt\_ofReal\_cpow\_neg/one\_sub},
+\texttt{norm\_ofReal\_cpow\_neg\_sub\_le} and its power form,
+\texttt{hasSum\_rpow\_neg\_sub\_succ},
+\texttt{differentiableOn\_tsum\_of\_locally\_dominated}, \texttt{isPreconnected\_re\_pos},
+together with the \texttt{zetaTerm}/\texttt{zetaFactorLocal} expansion lemmas.
+The new numerical estimates are isolated in \texttt{boundary\_core} and \texttt{tail\_core}.
+
+\end{document}

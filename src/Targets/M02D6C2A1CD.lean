@@ -1,0 +1,6 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.BigLambda
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+theorem verify_m02d6c2a1cd : VKExpSumLargeLambdaBigStatement :=
+  vk_exp_sum_large_lambda_big

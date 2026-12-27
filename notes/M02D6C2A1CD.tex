@@ -1,0 +1,25 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D6C2A1CD: Ford Lemma 5.2 (existential constants)}
+Let $S(N,t)=\max_{0<u\le 1}\max_{N<R\le 2N}\bigl|\sum_{N<n\le R}(n+u)^{-it}\bigr|$
+and $\lambda=\log t/\log N$.  We formalise the existential-constant form of
+Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. (3) 85 (2002), Lemma 5.2 (p.~48):
+there exist absolute $C,D>0$ such that for all $N\ge 2$, $t\ge N$ with
+$\lambda\ge 220$ and $N\ge e^{300\lambda^2}$, $N<R\le 2N$, $0<u\le 1$,
+\[
+\Bigl\|\sum_{N<n\le R}(n+u)^{-it}\Bigr\|\le C\,N^{1-1/(D\lambda^2)}.
+\]
+The proof follows Ford's \S5 route: apply Lemma 5.1 (card M02D6C2A1CC) with
+rational parameters $\mu_1=1/4$, $\mu_2=1/5$, $g=\lfloor 4\lambda/3+1/2\rfloor$,
+$h=\lfloor 5\lambda/4+1/2\rfloor$, $T=g-h+1$, $s=\lfloor h(T-1)/2\rfloor+1$,
+$\eta=1/(6g^{3/2})$, $M_1=N^{1/4}$, $M_2=N^{1/5}$, $B=C(M_2,M_2^\eta)$,
+$r$ from Theorem 3 (card M02D6C2A1CA) for $k=\lfloor 20\lambda/11+0.000003\rfloor$.
+Theorem 4 (card M02D6C2A1CB) bounds $J_{s,g,h}(B)$; the weight product satisfies
+Ford (5.10)--(5.11); the smooth cardinality estimate is the strong form
+$|C(M_2,M_2^\eta)|\ge M_2^{4/5}$ derived from the argument of Ford (4.11);
+and the exponent pairs satisfy $H-\frac14\eta_0 k^2-\frac15 E_2\ge \frac1{2000}\lambda^2$.
+The split of this card is documented in
+\texttt{docs/shared/notes/M02D6C2A1CD-split-plan.md}.
+\end{document}

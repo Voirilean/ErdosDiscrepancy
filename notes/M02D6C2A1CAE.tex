@@ -1,0 +1,97 @@
+\section{Ford Lemma 3.2: efficient differencing $K_s \to L_s$ (\texttt{M02D6C2A1CAE})}
+
+This card delivers the module
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Differencing}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}), whose single
+public declaration is
+\begin{verbatim}
+theorem vk_lemma32_differencing : VKLemma32Statement
+\end{verbatim}
+i.e.\ the pinned statement \texttt{VKLemma32Statement} of Ford's Lemma~3.2
+(Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+arXiv:1910.08209, pp.~14--18), the efficient differencing step $K_s \to L_s$.
+
+\subsection{Statement}
+
+For integers $k \ge 4$, $2 \le r \le k$, $d \le r-1$, $s \ge d+1$, reals $M,P,Q$ with
+$P^{1/(k+1)} \le M \le P^{1/r}$, $32 s^2 M < Q \le P$, $M \ge k$, an integer $q \ge 1$, and a system
+$\Psi$ of type $(d,T)$ with $1 \le T \le P^d$, if the interval $(M,2M]$ contains at least $8k^3$ primes,
+then there exist a system $\Phi$ of type $(d,T')$ with $1 \le T' \le 2P^d$, a prime $p \in (M,2M]$ and
+\[
+K_s(P,Q;\Psi;q) \;\le\; 64\,k^3 k!\; p^{2s + (r^2-r+d^2-d)/2}\; L_s(P,Q/p;\Phi;p,q,r).
+\]
+The factor $8k^3$ (Ford prints $k^3$) and the constant $64$ (Ford prints $4$) are harmless weakenings;
+the output bound $T' \le 2P^d$ is the form needed in the iteration of Lemma~3.4.
+
+\subsection{Structure of the proof: assembly of five verified steps}
+
+The module imports the five step modules of \texttt{Lemma32Aux/} and the assembly glue, and the proof
+is the composed chain of inequalities of Ford pp.~14--18. Writing $\Psi_0$ for a maximiser of
+$K_s(P,Q;\cdot\,;q)$ over all systems of type $(d,T)$, $\mathcal{P}$ for the $8k^3$ primes of $(M,2M]$,
+$p$ for the prime produced by step 2, $c < p$ for a maximiser of $S_4(\cdot,p)$ and
+$\Phi = \Phi(\Psi_0,q,c)$ for the binomial transform of step 5,
+\[
+\begin{aligned}
+K_s(\Psi) &\le K_s(\Psi_0) \le 2 S_1
+          \le 2 \cdot 8k^3 S_3(p)
+          \le 16k^3 d!\, p^{2s-d} S_4(c,p) \\
+         &\le 16k^3 d!\, p^{2s-d} \cdot 2 S_6(c,p)
+          \le 32k^3 d!\,(k-d)!\, p^{(2s-d) + ((r-d-1)(r-d)/2 + rd)} L_s(P,Q/p;\Phi;p,q,r) \\
+         &\le 64\,k^3 k!\, p^{2s + (r^2-r+d^2-d)/2} L_s(P,Q/p;\Phi;p,q,r).
+\end{aligned}
+\]
+The five ingredients are exactly the pinned statements of the maintenance cards
+\texttt{FIX\_M02D6C2A1CAE\_CB2}, \texttt{\ldots\_PD}, \texttt{\ldots\_S34C}, \texttt{\ldots\_S46P}
+and \texttt{\ldots\_S6L}:
+\begin{enumerate}
+  \item \textbf{Step 1 (collision bound)}: \texttt{vk\_lemma32\_collision\_bound}:
+        for a maximiser $\Psi_0$ of type $(d,T)$, $K_s(P,Q;\Psi_0;q) \le 2 S_1$, where $S_1$ counts the
+        solutions of (3.1) with both $k$-tuples pairwise distinct. (Ford p.~14--15: if $S_2 \ge S_1$,
+        H\"older gives $K \le (2k^2)^{2k} J_{s,k}(Q)$, contradicting the diagonal lower bound
+        $K \ge (P-1)^k J_{s,k}(Q)$.)
+  \item \textbf{Step 2 (prime divisibility)}: \texttt{vk\_lemma32\_prime\_divisibility}:
+        $S_1 \le 8k^3 S_3(p)$ for some $p \in \mathcal{P}$; by Lemma~3.1 (Vandermonde, $J \ne 0$) and
+        $T \prod_{i<j}(z_i-z_j)(w_i-w_j) < P^{k^2-k} < \prod_{p \in \mathcal{P}} p$, some $p$ divides
+        neither $J_{k-d}(z;\Psi)$ nor $J_{k-d}(w;\Psi)$.
+  \item \textbf{Step 3 (Newton--Girard $+$ AM--GM)}: \texttt{vk\_lemma32\_s3\_to\_s4}:
+        $S_3(p) \le d!\, p^{2s-d} \max_{c<p} S_4(c,p)$ (Ford (3.4)).
+  \item \textbf{Step 4 (H\"older)}: \texttt{vk\_lemma32\_s4\_le\_s6}:
+        $S_4(c,p) \le 2 S_6(c,p)$ when $Q > 16 s^2 p$ (Ford (3.6) and the sentence after it).
+  \item \textbf{Step 5 (Wooley's Lemma 2.4)}: \texttt{vk\_lemma32\_s6\_to\_l}:
+        $S_6(c,p) \le (k-d)!\, p^{(r-d-1)(r-d)/2 + rd} L_s(P,Q/p;\Phi;p,q,r)$ (Ford (3.7)).
+\end{enumerate}
+
+\subsection{Bookkeeping supplied by the assembly glue}
+
+The hypotheses of the five step statements that are not literally among the hypotheses of
+\texttt{VKLemma32Statement} are discharged by the eight glue lemmas of
+\texttt{Lemma32Aux/AssemblyGlue.lean} (\texttt{FIX\_M02D6C2A1CAE\_GLUE}):
+\begin{itemize}
+  \item \texttt{vk\_countK\_maximizer} produces $\Psi_0$ (via \texttt{Nat.findGreatest} and the uniform
+        bound \texttt{VKCountK\_trivial});
+  \item \texttt{vk\_primes\_of\_vkPi} extracts the $8k^3$ primes of $(M,2M]$ from
+        $8k^3 \le \pi(2M) - \pi(M)$;
+  \item \texttt{vk\_lemma32\_M\_bound} and \texttt{vk\_lemma32\_P\_floor} give $4k^3 \le \lfloor M\rfloor + 1$
+        and $4k^4 < \lfloor P\rfloor$ (the hypothesis of step 1; note $P \ge M^r \ge M^2 \ge 9k^6 \ge 4k^4+1$);
+  \item \texttt{vk\_lemma32\_prod\_lower} gives the Vandermonde hypothesis $P^{k^2-k} < \prod_{p \in \mathcal{P}} p$
+        of step 2 (using $P \le M^{k+1}$, $(k+1)(k^2-k) \le 8k^3$);
+  \item \texttt{vk\_lemma32\_prime\_facts} gives $0 < P$, $1 \le Q$, $d < p$, $16 s^2 p < Q$
+        (hence the hypothesis $Q > 16 s^2 p$ of step 4);
+  \item \texttt{vk\_lemma32\_exp\_identity} rewrites the exponent
+        $2s - d + \frac{(r-d-1)(r-d)}{2} + rd = 2s + \frac{r^2-r+d^2-d}{2}$ in $\mathbb{N}$
+        (both halves are even);
+  \item \texttt{vk\_lemma32\_factorial\_le} gives $d!\,(k-d)! \le k!$, so that
+        $32 k^3 d! (k-d)! \le 64 k^3 k!$.
+\end{itemize}
+The maximiser $c < p$ of $S_4(\cdot,p)$ is obtained from \texttt{Finset.exists\_max\_image} on
+\texttt{Finset.range} $p$; the type of $\Phi$ is preserved by \texttt{vk\_lemma32\_defs}
+($\Phi$ has type $(d,T)$, since the leading term $\ell = j$ of the binomial sum is unchanged), and
+$T' = T$ satisfies $1 \le T \le P^d \le 2P^d$.
+
+\subsection{Remarks on the literature}
+
+Two printing slips in Ford's displayed formulas are corrected in the formalisation and recorded in the
+notes of the corresponding maintenance cards: the coefficients of the binomial transform must carry the
+factor $q^{j-\ell}$ (card \texttt{FIX\_M02D6C2A1CAE\_PHI}), and step 4 must use the sharp H\"older constant
+$S_4 \le (4s)^s \int |\tilde F|^2$, since in the discrete floor setting $Q > 16 s^2 p$ alone does not
+suffice (card \texttt{FIX\_M02D6C2A1CAE\_S46P}).

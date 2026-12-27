@@ -1,0 +1,8 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalBound
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalBound
+
+theorem verify_m02d4_parseval_bound : ParsevalBoundStatement :=
+  parseval_short_interval_bound

@@ -1,0 +1,24 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D4: Parseval bound for short averages (MR Lemma 14 / MRT Appendix A)}
+
+Source: Matom\"aki--Radziwi\l\l, arXiv:1501.04585v4, Lemma 14, pp.~21--23, in the form of
+Matom\"aki--Radziwi\l\l--Tao, arXiv:1503.05121v3, Appendix A, p.~21. Lean:
+\texttt{parseval\_short\_interval\_bound : ParsevalBoundStatement} in
+\texttt{ShortSumsAux/ParsevalBound.lean}.
+
+Let $A(s)=\sum_{X\le n\le 4X}a_nn^{-s}$ with $|a_n|\le1$, $10\le X$, $1\le h\le X$. If $M\ge0$
+bounds $\int_{-X/h}^{X/h}|A(1+it)|^2dt$ and $(X/(hT))\int_{-2T}^{2T}|A(1+it)|^2dt$ for all
+$T\ge X/h$, then
+\[
+\frac1X\int_X^{2X}\Big|\frac1h\sum_{x<n\le x+h}a_n\Big|^2dx\le CM
+\]
+with an absolute constant $C$.
+
+The proof is the chain of child cards: M02D4A (definitions, truncated Perron kernel), M02D4B
+(smooth weight), M02D4C (weighted tail bound), M02D4D (mean square of the Perron integral),
+M02D4E (convergence of the truncated Perron integral to the short average) and M02D4F (Fatou's
+lemma). The uniform error bound first planned for M02D4E is false near integers; the assembly
+uses convergence and Fatou's lemma instead, with the same conclusion.
+\end{document}

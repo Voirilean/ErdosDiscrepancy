@@ -1,0 +1,7 @@
+import ErdosDiscrepancy.Specs.VKBigLambda
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.BigLambdaAux.ExponentBound
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+theorem verify_m02d6c2a1cd_exponent : VKBigExponentStatement :=
+  vk_big_exponent

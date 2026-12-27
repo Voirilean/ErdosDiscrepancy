@@ -1,0 +1,31 @@
+\section*{M04B2B: VK Rectangular Contour Shift Bound for the Twisted Perron Integral}
+
+We prove \texttt{twisted\_perron\_integral\_bound\_of\_vk} in
+\texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.ContourShiftVK}.
+
+\subsection*{Proof Summary}
+Given the Vinogradov--Korobov zero-free region and logarithmic-derivative bound \texttt{hVK} for
+$L(s, \psi)$ modulo $r$ with parameters $(c_{\mathrm{vk}}, C_{\mathrm{vk}}, k)$, let $L = \log Z$,
+$c = 1 + 1 / \log X$, $T = \sqrt{X}$, and
+\[
+  \sigma_0 = 1 - \eta, \qquad
+  \eta = \frac{c_{\mathrm{vk}}}{(\log(2Z))^{2/3} (\log\log(2Z))^{1/3}}.
+\]
+For $Z \ge X_0$ sufficiently large, $Z^\delta \le |\tau| \le Z$, and
+$\lfloor \exp(L^{2/3+\varepsilon}) \rfloor \le X \le \lfloor Z^\delta \rfloor$:
+\begin{enumerate}
+  \item Every $s$ in the closed rectangle $\{\sigma_0 \le \operatorname{Re} s \le c,\; |\operatorname{Im} s| \le T\}$
+        satisfies $10 \le |\operatorname{Im}(s + i\tau)| \le 2Z$, so $s + i\tau \ne 1$ and the VK hypothesis
+        yields both non-vanishing of $L(s + i\tau, \psi)$ and
+        $\|-(L'/L)(s + i\tau, \psi)\| \le K := C_{\mathrm{vk}} (\log(2Z + 2))^k$.
+  \item Holomorphicity of $L(\cdot, \psi)$ and $L'(\cdot, \psi)$ away from $1$ gives
+        \texttt{DifferentiableOn} for $g(s) = -(L'/L)(s + i\tau, \psi)$ on the rectangle, so upstream
+        \texttt{Selberg.perron\_contour\_shift\_bound} bounds the vertical integral by
+        \[
+          K\bigl(2 X^{\sigma_0} \log(2T/\sigma_0 + 1) + 2 X^c (c - \sigma_0) / T\bigr).
+        \]
+  \item Since $\log X \ge \tfrac12 L^{2/3+\varepsilon}$ and $\log\log(2Z) \le (\log(2Z))^{3\varepsilon/2}$
+        eventually, we have $\eta \log X \gg L^{\varepsilon/2}$ and $T \ge \exp(\tfrac14 L^{2/3+\varepsilon})$,
+        so both the left-vertical and horizontal contributions are bounded by $X / (2 (\log X)^2)$,
+        and multiplying by $1/(2\pi) \le 1/2$ yields the required bound.
+\end{enumerate}

@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\e}{\mathrm{e}}
+\title{Card \texttt{M02D6C2A1B}: exponential sum bound for $13/5 \le \lambda \le 87$}
+\author{Erd\H{o}s discrepancy project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Formal target and delivered declaration}
+
+The locked target \texttt{src/Targets/M02D6C2A1B.lean} requires
+\[
+  \texttt{verify\_m02d6c2a1b} : \texttt{VKExpSumMidLambdaStatement}
+  := \texttt{vk\_exp\_sum\_mid\_lambda}
+\]
+from \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumMidLambda.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}).
+Specifically, \texttt{VKExpSumMidLambdaStatement} asserts the existence of absolute constants
+$C > 0$ and $c > 0$ such that for all $N \ge 2$, $t \ge N$ with
+\[
+  \frac{13}{5} \le \lambda := \frac{\log t}{\log N} \le 87,
+\]
+and all $N < R \le 2N$, $0 < u \le 1$,
+\[
+  \left\| \sum_{N < n \le R} (n + u)^{-it} \right\| \le C\, N^{1 - c}.
+\]
+
+\section*{Literature alignment}
+
+This card covers the intermediate range $\lambda \in [13/5, 87]$ of the exponential-sum input
+to the Vinogradov--Korobov zero-free region (K.~Ford, \emph{Vinogradov's integral and bounds for
+the Riemann zeta function}, Proc.\ London Math.\ Soc.\ (3) 85 (2002), 565--633,
+arXiv:1910.08209, Theorem~2 and \S6), complementing \texttt{M02D6C2A1A} ($1 \le \lambda \le 13/5$)
+and \texttt{M02D6C2A1C} ($\lambda \ge 87$) under parent card \texttt{M02D6C2A1}.
+Since only an existential fixed power saving $c > 0$ is required on the bounded interval
+$[13/5, 87]$, the proof follows the classical $r$-th van der Corput derivative test via
+iterated Weyl differencing and the Kusmin--Landau first derivative test (H.~L.~Montgomery,
+\emph{Ten Lectures on the Interface between Analytic Number Theory and Harmonic Analysis},
+AMS, 1994, Ch.~8; H.~Iwaniec and E.~Kowalski, \emph{Analytic Number Theory}, AMS, 2004, Ch.~8).
+
+\section*{Sub-DAG assembly and proof summary}
+
+Card \texttt{M02D6C2A1B} was decomposed into a four-card single-sink sub-DAG under
+\texttt{VKZeroFreeAux/ExpSumMidLambdaAux/}:
+\begin{enumerate}
+  \item \texttt{M02D6C2A1BA} (\texttt{KusminLandau.lean}): unit-phase helpers
+    (\texttt{expPhase}, \texttt{delta}, \texttt{iterDelta}, \texttt{shiftProd}, \texttt{KLPhase}),
+    the Kusmin--Landau first derivative bound \texttt{kusmin\_landau} ($\le 16/\rho$), and the
+    one-step Weyl differencing inequality \texttt{weyl\_differencing}.
+  \item \texttt{M02D6C2A1BB} (\texttt{LogPhaseDiff.lean}): derivatives and iterated differences
+    of $\texttt{logPhase}(t,u,x) = -\frac{t}{2\pi}\log(x+u)$, proving
+    \texttt{logPhase\_iterDelta\_KLPhase} with $r = \lceil \lambda \rceil \in \{3,\dots,87\}$ and
+    $\delta = r + 1 - \lambda \in [1, 2)$.
+  \item \texttt{M02D6C2A1BC} (\texttt{IteratedWeyl.lean}): the $r$-fold Weyl-differencing
+    recursion \texttt{iterated\_weyl\_bound} combining Cauchy--Schwarz across $H^j$ shift tuples
+    with the Kusmin--Landau bound at level $r$.
+  \item \texttt{M02D6C2A1BD} (\texttt{FinalAssembly.lean}): defines
+    \texttt{VKExpSumMidLambdaStatement} and proves \texttt{vk\_exp\_sum\_mid\_lambda\_aux} with
+    explicit saving $c = 2^{-100}$ (\texttt{cZero}), choosing $H = \lfloor c_r N^{\delta/r} \rfloor$
+    where $c_r = (2 U_r)^{-1/r}/2$ for $N \ge N_0$ and absorbing bounded $N < N_0$ and short
+    ranges $R - N < 2 r H$ into the explicit constant $C$.
+\end{enumerate}
+
+The module \texttt{ExpSumMidLambda.lean} imports \texttt{ExpSumMidLambdaAux.FinalAssembly}
+and exports \texttt{vk\_exp\_sum\_mid\_lambda := vk\_exp\_sum\_mid\_lambda\_aux}, discharging
+\texttt{verify\_m02d6c2a1b} with no custom axioms or \texttt{sorry}.
+
+\end{document}

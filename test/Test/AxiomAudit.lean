@@ -179,6 +179,7 @@ private def voirileanAuditMain : IO Unit := do
     { module := voirileanMkName ["Targets", "M02D6C2A1CC_MAJORANT"] },
     { module := voirileanMkName ["Targets", "M02D6C2A1CC_SHIFT"] },
     { module := voirileanMkName ["Targets", "M02D6C2A1CD_EXPONENT"] },
+    { module := voirileanMkName ["Targets", "M02D6C2A1CD_FINAL"] },
     { module := voirileanMkName ["Targets", "M02D6C2A1CD_PARAMS"] },
     { module := voirileanMkName ["Targets", "M02D6C2A1CD_PREFACTOR"] },
     { module := voirileanMkName ["Targets", "M02D6C2A1CD_SMOOTH"] },

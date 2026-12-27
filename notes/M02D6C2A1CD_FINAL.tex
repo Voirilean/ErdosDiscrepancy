@@ -1,0 +1,21 @@
+\section*{Card \texttt{M02D6C2A1CD\_FINAL}: Final Assembly of Ford Lemma 5.2}
+
+We prove \texttt{vk\_big\_lambda\_final : VKBigFinalStatement}, establishing that there exist absolute constants $C, D > 0$ such that for all integers $N \ge 2$, reals $t \ge N$ with $\lambda = \log t / \log N \ge 220$ and $N \ge e^{300\lambda^2}$, all $N < R \le 2N$, and all $u \in (0, 1]$,
+\[
+\left\| \sum_{N < n \le R} (n+u)^{-it} \right\| \le C N^{1 - 1/(D \lambda^2)}.
+\]
+
+\paragraph{Constants and Parameters.}
+From Ford Theorem~3 (\texttt{vk\_vinogradov\_integral}), extract absolute constants $\rho, \theta > 0$ and $\eta_0 \in (0, 0.001]$. From \texttt{vk\_big\_prefactor}, obtain $K > 0$ bounding the $\lambda$-dependent prefactor uniformly. Set $D := 1000(\rho + 1)$ and $C := 3 + K$. Given $(N, t)$ with $\lambda \ge 220$ and $N \ge e^{300\lambda^2}$, let $k, g, h, T, s, \eta, M_1, M_2, B$ be the split parameters from \texttt{VKBigLambda.lean}. Choose $r \le \rho k^2$ from Ford Theorem~3; by \texttt{vk\_vinogradov\_integral\_s\_lower\_half}, $r \ge 0.499 k^2$, which implies $r \ge 2$ and $r \ge 13g$.
+
+\paragraph{Bounding the Three Terms of Ford Lemma 5.1.}
+By \texttt{vk\_big\_smooth\_card} applied to $M_2 = N^{1/5} \ge e^{60\lambda^2}$, $|B| \ge M_2^{4/5} > 0$, so $B$ is nonempty with $1 \le b \le M_2$ for all $b \in B$. Applying \texttt{vk\_lemma51\_reduction} yields three terms:
+\begin{enumerate}
+  \item $2 M_1 M_2 = 2 N^{9/20} \le 2 N^{1 - 1/(D\lambda^2)}$ since $D\lambda^2 \ge 2$.
+  \item $t (M_1 M_2)^{k+1} / (k N^k) \le N^{\lambda + \frac{9}{20}(k+1) - k}$. Since $k = \lfloor \lambda / \frac{11}{20} + 0.000003 \rfloor$, we have $\lambda + \frac{9}{20}(k+1) - k < 1 - \frac{33}{2 \cdot 10^7} \le 1 - \frac{1}{D\lambda^2}$, giving $\le N^{1 - 1/(D\lambda^2)}$.
+  \item For the main term, $M_2 / |B| \le M_2^{1/5} = N^{1/25}$. Inside the $(2rs)$-th root, Ford Theorem~3 cancels the $\lfloor M_1 \rfloor^{-2r + k(k+1)/2}$ factor and contributes $k^{\theta k^3} N^{\frac{1}{4}\eta_0 k^2}$. Ford Theorem~4 (\texttt{vk\_smooth\_system\_bound}) and \texttt{vk\_big\_weight} cancel both $M_2^{-2s}$ and $M_2^{\sum_{j=h}^g j} = M_2^{(T/2)(h+g)}$, leaving $e^{\mathrm{VKBigLogC2}(\lambda)} 2^{4g^2} N^{\frac{1}{5} E_2 - H}$. By \texttt{vk\_big\_prefactor}, the $(2rs)$-th root of the prefactor is at most $K$. By \texttt{vk\_big\_exponent.net\_lower} together with $2rs \le \frac{1}{2}(\rho+1)\lambda^4$, the net $N$-exponent is
+  \[
+  1 + \frac{1}{25r} + \frac{\frac{1}{4}\eta_0 k^2 + \frac{1}{5} E_2 - H}{2rs} \le 1 - \frac{\lambda^2 / 2000}{2rs} \le 1 - \frac{1}{D\lambda^2}.
+  \]
+\end{enumerate}
+Summing the three bounds gives $(2 + 1 + K) N^{1 - 1/(D\lambda^2)} = C N^{1 - 1/(D\lambda^2)}$.

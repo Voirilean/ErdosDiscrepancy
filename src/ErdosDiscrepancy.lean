@@ -165,6 +165,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.Theor
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszLinear
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Preliminaries
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.RandomRounding
+import ErdosDiscrepancy.Impl.S4CaseAux.Assembly
 import ErdosDiscrepancy.Impl.S4CaseAux.Defs
 import ErdosDiscrepancy.Impl.S4CaseAux.DivisorExtraction
 import ErdosDiscrepancy.Impl.S4CaseAux.HolderBound

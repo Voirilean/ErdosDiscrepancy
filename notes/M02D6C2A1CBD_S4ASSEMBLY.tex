@@ -1,0 +1,55 @@
+\section*{M02D6C2A1CBD\_S4ASSEMBLY: Assembly of the $S_4$ Case of Ford's Lemma 4.1}
+
+This note accompanies \texttt{src/ErdosDiscrepancy/Impl/S4CaseAux/Assembly.lean}, which
+proves \texttt{vk\_lemma41\_case\_s4\_assembly : VKLemma41CaseS4Statement}
+(Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633, Lemma 4.1, pp.~34--35;
+\texttt{docs/shared/notes/M02D6C2A1CBD-split-plan.md} \S2.3 step 5).
+
+\subsection*{Statement}
+Under \texttt{VKLemma41Hyp k h t s r $\eta$ P R}, if $S_3 < S_4$ and $S_0 \le 4 S_4$, then
+\[
+  S_0 \le B := 4\, H\, |C(P,R)|^{t}\, (Q R)^{e}
+    \left(\sum_{\lfloor Q \rfloor < q \le \lfloor QR \rfloor}
+      J_{s-t,k,h}\bigl(C(P/q,R)\bigr)^{\theta}\right)^{2s-2t},
+\]
+where $Q = P^{1/r}$, $\theta = \frac{1}{2s-2t}$, $e = \frac{(r-h)(r-h+1)}{2}$ and
+$H = k^{2t(1/(r\eta)+1)}$.
+
+\subsection*{Proof Summary}
+The proof combines the four completed sibling modules of the $S_4$ split:
+\begin{enumerate}
+  \item \textbf{Divisor extraction (\texttt{vk\_lemma41\_s4\_extract}):} $S_4 \le T$, hence
+        $S_0 \le 4S_4 \le 4T$.
+  \item \textbf{H\"older step (4.8) (\texttt{vk\_lemma41\_s4\_holder}):}
+        $T \le (\sum_{q \in \mathrm{VKS4WSupport}} W(q)^{\theta})^{1/\theta}$.
+  \item \textbf{ZRD reduction (\texttt{vk\_lemma41\_s4\_zrd}):} for $1 \le q$,
+        $W(q) \le |C(P,R)|^{t} \cdot \max_m B(m) \cdot J_{s-t,k,h}(C(P/q,R))$.
+  \item \textbf{Modular counting (\texttt{vk\_lemma41\_s4\_mod}):} for
+        $q \in \mathrm{VKS4WSupport}$, $\max_m B(m) \le H\, q^{e}$.
+\end{enumerate}
+For $q \in \mathrm{VKS4WSupport}$ we have $1 \le q \le \lfloor QR \rfloor \le QR$
+(from \texttt{mem\_VKSmoothSet}) and $e \ge 0$ (since $h \le r$), so
+\[
+  W(q) \le C^{t} (H q^{e}) J_q \le K J_q,
+  \qquad K := C^{t} H (QR)^{e},
+  \qquad J_q := J_{s-t,k,h}(C(P/q,R)).
+\]
+All quantities are nonnegative, hence raising to the positive power $\theta$ gives
+$W(q)^{\theta} \le K^{\theta} J_q^{\theta}$. Summing over the support, using
+$\mathrm{VKS4WSupport} \subseteq \mathrm{Ioc}\,\lfloor Q\rfloor\,\lfloor QR\rfloor$
+(\texttt{VKS4WSupport\_subset\_Ioc}) and nonnegativity of the summands to extend the range,
+yields
+\[
+  \sum_{q \in \mathrm{VKS4WSupport}} W(q)^{\theta}
+    \le K^{\theta} \sum_{\lfloor Q \rfloor < q \le \lfloor QR \rfloor} J_q^{\theta}.
+\]
+Monotonicity of $x \mapsto x^{2s-2t}$ and the identity
+$(K^{\theta})^{2s-2t} = K^{\theta(2s-2t)} = K$ (valid since $K \ge 0$ and
+$\theta = 1/(2s-2t)$) collapse this to
+\[
+  T \le K \left(\sum_{\lfloor Q\rfloor < q \le \lfloor QR\rfloor} J_q^{\theta}\right)^{2s-2t}.
+\]
+Multiplying by $4$ and inserting the definitions of $K$, $C$, $H$, $e$, $Q$ gives exactly
+$S_0 \le 4 T \le B$.  (The hypothesis $S_3 < S_4$ is part of the statement but is not needed
+for the estimate itself.)

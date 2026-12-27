@@ -47,6 +47,34 @@ Ford's Lemma 3.2 itself has `d ≤ r - 1 ≤ k - 1`, so the application
   `vkExp_orthogonality(_zero)`, `vk_parseval`, `vk_indicator`, `vk_amgm_real`,
   `vk_amgm_complex`.
 
+
+## Partial reference implementation (compiles, no `sorry`)
+
+`docs/shared/notes/M02D6C2A1CAE/S3ToS4-reference-partial.lean` is a **compiling** Lean file
+(555 lines, checked with `vl.sh check --kind LEAN`, no `sorry`/`axiom`/`native_decide`) that
+already contains, for the corrected statement:
+
+* the discrete character toolkit (`vkChar`, `vkVecChar`, `sum_vkVecChar_eq`, ...),
+* `vk34V` / `vk34U` / `vk34W` (the equation vector; `x_i` is represented as `x.val + 1`),
+  `vk34TZ` (`p ∤ J_{k-d}(z)`), `vk34ρ` (`(x_i + 1) mod p`),
+* `vk34_same_fibre` (**fibre rigidity**: `d ≤ k`, `1 ≤ q`, `VKPolyType k d T Ψ`, `W = 0`
+  ⟹ `∑_i x_i^{j+1} = ∑_i y_i^{j+1}` in `ZMod p` for `j < d`),
+* `vk34_master` / `vk34_master_real`: the **master identity** for an arbitrary predicate `Pr`
+  on `x`-tuples,
+* `vk34_sum_fibre_map` and `vk34_g_Xc`: the **factorisation** of the `x`-character sum over
+  residue classes mod `p` (`g_C α = ∑_{c ∈ C} ∏_i G_{c i} α`).
+
+The remaining steps (1–5 of the blueprint above) are untouched.  Two practical pitfalls found
+while extending it:
+
+* `Fintype (ZMod p)` needs `[NeZero p]` (from `hp : p.Prime` via `haveI : NeZero p := ⟨hp.ne_zero⟩`);
+* do **not** use `Fintype.card_congr` between the subtype of `VKS3Count` and a subtype of a
+  different ambient type (`... × {x // Pr x}`): the `Fintype` instances synthesized for
+  `{x // (fun _ => True) x}` are not definitionally equal in different elaboration contexts
+  (`instDecidableTrue` vs `Classical.propDecidable`) and instance unification spins
+  (`whnf` timeout).  Rewrite both counts with `Fintype.card_subtype` and use
+  `Finset.card_bij` between the two filtered `Finset`s instead.
+
 ## Lean-level blueprint for `S3ToS4.lean` (card `FIX_M02D6C2A1CAE_S34C`)
 
 `.../Lemma32Aux/S4VsS6.lean` (COMPLETED, 1094 lines) proves the *neighbouring* statement

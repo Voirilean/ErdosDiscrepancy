@@ -1,0 +1,25 @@
+\section{Ford Lemma 3.2, Step 5 ($S_6 \to L_s$): \texttt{FIX\_M02D6C2A1CAE\_S6L}}
+
+\subsection{Pinned Declaration}
+Module: \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.S6ToL}.
+\begin{itemize}
+  \item \texttt{VKS6ToLStatement}: For $1 \le s$, $d+1 \le r \le k$, prime $p$, $0 \le P, Q$, $c < p$, $\Psi$ of type $(d, T)$ with $1 \le T$, and $\Phi := \mathrm{VKPhiFrom}\Psi(k, q, \Psi, c)$,
+  \[
+    S_6(c,p) \le (k-d)!\, p^{(r-d-1)(r-d)/2 + rd}\, L_s(P, Q/p; \Phi; p, q, r).
+  \]
+  \item \texttt{vk\_lemma32\_s6\_to\_l : VKS6ToLStatement} (Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function}, Proc.\ LMS 85 (2002), arXiv:1910.08209, Lemma 3.2, Step 5, display (3.7), pp.~17--18).
+\end{itemize}
+
+\subsection{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Triangular binomial transform (\texttt{vk\_transform}, \texttt{vk\_s6\_to\_l\_transform})}:
+  Using the $q$-corrected binomial transform $\Phi_j(z) = \sum_{\ell=1}^j \binom{j}{\ell} (qc)^{j-\ell}\Psi_\ell(z)$, expanding $(pu_i - c)^m - (pv_i - c)^m$ and applying the alternating binomial identity eliminates all lower-order terms $1 \le \ell < j$, converting the $S_4/S_6$ equations (3.5) into the $\Phi$-system equations (3.6) with factor $(pq)^j$. By \texttt{vk\_lemma32\_defs} and \texttt{vk\_jacFirst\_phi}, $\Phi$ retains type $(d,T)$ and the same Jacobian $J_{k-d}(z;\Phi) = J_{k-d}(z;\Psi)$.
+  \item \textbf{Congruence fiber bound (\texttt{vk\_zmod\_fiber\_card}, \texttt{vk\_bstar\_bound})}:
+  For any target vector $t \in \mathbb{Z}^k$, let $B^*(t)$ be the set of $\zeta \in (\mathbb{Z}/p^r\mathbb{Z})^k$ with $p \nmid J_{k-d}(\zeta_1,\dots,\zeta_{k-d};\Phi)$ and $\sum_{i=1}^k \Phi_{d+j}(\zeta_i) \equiv t_{d+j} \pmod{p^{\min(d+j,r)}}$ for $1 \le j \le k-d$. Fixing the last $d$ coordinates ($p^{rd}$ choices) and lifting each congruence target from $\mathbb{Z}/p^{\min(d+j,r)}\mathbb{Z}$ to $\mathbb{Z}/p^r\mathbb{Z}$ ($\prod_{j=1}^{k-d} p^{r-\min(d+j,r)} = p^{(r-d-1)(r-d)/2}$ choices) leaves a nonsingular diagonal congruence system modulo $p^r$ in $k-d$ variables. Wooley's Lemma 2.4 (\texttt{vk\_wooley\_diagonal}) bounds each fiber by $\prod_{j=1}^{k-d} \deg \Phi_{d+j} = (k-d)!$, giving $|B^*(t)| \le (k-d)!\, p^{(r-d-1)(r-d)/2 + rd}$.
+  \item \textbf{Cauchy--Schwarz assembly (\texttt{vk\_key\_counting}, \texttt{vk\_lemma32\_s6\_to\_l})}:
+  Define $\mu(z,u)_j = \sum_i \Phi_j(z_i) + (pq)^j \sum_i u_i^j$ and $\mathrm{ze}(z,u) = z \bmod p^r$ on tuples with $p \nmid J_{k-d}(z;\Phi)$. Step 1 injects $S_6(c,p)$ into the diagonal $\{\mu(x_1) = \mu(x_2)\}$. Since $p^{\min(d+j,r)} \mid (pq)^{d+j}$, every $x$ in a $\mu$-fiber satisfies $\mathrm{ze}(x) \in B^*(\mu(x))$. Applying Cauchy--Schwarz per $\mu$-fiber (\texttt{vk\_card\_sq\_le}) and double counting (\texttt{vk\_card\_diag}) yields
+  \[
+    |\{\mu(x_1)=\mu(x_2)\}| \le \max_t |B^*(t)| \cdot |\{(\mu,\mathrm{ze})(x_1)=(\mu,\mathrm{ze})(x_2)\}|,
+  \]
+  and the latter injects into $L_s(P, Q/p; \Phi; p, q, r)$.
+\end{enumerate}

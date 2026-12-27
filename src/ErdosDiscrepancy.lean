@@ -57,6 +57,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux.Smoothi
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux.WeightedTail
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.TypicalDensity
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.G2Reduction
+import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Halasz
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.Definitions
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.DerivativeMeanSquare
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.KeyProposition

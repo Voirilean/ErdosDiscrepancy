@@ -1,0 +1,124 @@
+\section*{H10: Granville--Soundararajan Corollary 1 for nonnegative multiplicative functions}
+
+\paragraph{Target.}
+\texttt{src/Targets/H10.lean} asks for
+\[
+  \texttt{verify\_h10} :
+  \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszNonnegStatement}
+  := \texttt{halaszNonneg}.
+\]
+Both the statement and its proof live in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/UnitReductionAux/Halasz.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux}).
+The statement matches the pinned definition in
+\texttt{docs/shared/notes/statement-pins/H10.md}:
+\begin{quote}
+there is a universal constant $C>0$, independent of $f$ and $x$, such that for
+every real multiplicative $f:\mathbb N\to\mathbb R$ with $0\le f(n)\le 1$
+($n\ge 1$) and every $x\ge 16$,
+\[
+  \frac1x \sum_{n\le x} f(n)
+  \le C\Bigl( (S+1)e^{-S} + \frac{\log\log x}{\log x}\Bigr),
+  \qquad
+  S=\sum_{p\le x}\frac{1-f(p)}{p}=\texttt{primeRecipDeficit}\;f\;x .
+\]
+\end{quote}
+
+\paragraph{Mathematical source.}
+This is Proposition 2.1(iii) of T.~Tao,
+\emph{The logarithmically averaged Chowla and Elliott conjectures for two-point
+correlations}, arXiv:1509.05422v4, derived from Corollary 1 of
+A.~Granville and K.~Soundararajan, \emph{Decay of mean-values of multiplicative
+functions}, arXiv:math/9911246 (Canad.\ J.\ Math.\ 55 (2003), 1191--1230).
+For nonnegative real $f(p)\ge 0$ one has
+$\operatorname{Re}(f(p)p^{-it}) = f(p)\cos(t\log p)\le f(p)$, so the minimum
+$M(x,T)=\min_{|y|\le 2T}\sum_{p\le x}(1-\operatorname{Re}(f(p)p^{-iy}))/p$
+is attained at $y=0$ and equals $S$. Corollary 1 with $T=\log x/2$ gives the
+displayed bound after absorbing the absolute factor and $1/T=2/\log x$ into
+$\log\log x/\log x$ for $x\ge 16$.
+
+\paragraph{Dependencies already in main.}
+\begin{itemize}
+\item \texttt{H09} (\texttt{HalaszAux/TheoremOne.lean}):
+  \texttt{halaszTheoremOne : HalaszTheoremOneStatement}, the Granville--Soundararajan
+  Theorem 1 in the nonnegative real case: with
+  $L=\|F(1)\|/\log x$, $F(s)=\prod_{p\le x}\bigl(1+\sum_{k\ge1}f(p^k)p^{-ks}\bigr)$,
+  \[
+    \frac1x\Bigl|\sum_{n\le x}f(n)\Bigr|
+    \le L\Bigl(\log\frac{e^\gamma}{L}+\frac{12}{7}\Bigr)
+      + C_9\Bigl(\frac1T+\frac{\log\log x}{\log x}\Bigr).
+  \]
+\item \texttt{H02} (\texttt{HalaszAux/MertensProduct.lean}):
+  \texttt{halaszMertensProduct : HalaszMertensProductStatement}, i.e.
+  $\prod_{p\le x}(1-1/p)^{-1}=e^\gamma\log x+O(1)$ for $x\ge3$; for real
+  multiplicative $0\le f\le 1$ and $x\ge2$,
+  \[
+    \|F(1)\|\le \Bigl(\prod_{p\le x}(1-1/p)^{-1}\Bigr)
+      \exp\Bigl(\sum_{p\le x}\frac1{p^2}\Bigr)\exp(-S),
+  \]
+  with $0\le\sum_{p\le x}1/p^2\le 2$.
+\item \texttt{H01}, \texttt{Preliminaries}: definitions of
+  \texttt{halaszEulerProduct}, \texttt{primeRecipDeficit}, and
+  \texttt{primeRecipDeficit\_nonneg}.
+\end{itemize}
+
+\paragraph{Proof outline.}
+Fix $f$ and $x\ge16$. Set $A=e^{\gamma+2}$, $B=C_m e^2$ and $M=A+B>0$.
+From H02 (with $S=\texttt{primeRecipDeficit}\;f\;x\ge0$),
+\[
+  \|F(1)\|\le \bigl(e^\gamma\log x+C_m\bigr)e^2 e^{-S},
+  \qquad\text{hence}\qquad
+  L=\frac{\|F(1)\|}{\log x}\le A e^{-S}+\frac{B}{\log x}.
+\]
+Applying H09 with $T=\log x/2\ge1$ (valid since $x\ge16$ gives
+$\log x>\log16>2$) and using $f\ge0$ to drop the absolute value gives
+\[
+  \frac1x\sum_{n\le x}f(n)
+  \le L\Bigl(\gamma+\frac{12}{7}-\log L\Bigr)
+    + C_9\Bigl(\frac2{\log x}+\frac{\log\log x}{\log x}\Bigr).
+\]
+Since $x\ge16$ implies $\log\log x\ge1$ and $\log x>0$, one has
+$1/\log x\le\log\log x/\log x$, so the H09 error term is at most
+$3C_9\,\log\log x/\log x$.
+
+For the main term $\varphi(L)=L(\gamma+12/7-\log L)$ we use two elementary lemmas
+(proved in the file with the inequality $\log v/v\le1$ for $v\ge1$):
+\begin{itemize}
+\item \texttt{phi\_bound\_of\_le\_exp}: if $L\le M e^{-S}$ ($M>0$, $S\ge0$, $L\ge0$), then
+  \[
+    \varphi(L)\le M\bigl(|\gamma+\tfrac{12}{7}-\log M|+1\bigr)(S+1)e^{-S}.
+  \]
+  Indeed, writing $v=M e^{-S}/L\ge1$, one has
+  $\gamma+\frac{12}{7}-\log L
+   =(\gamma+\frac{12}{7}-\log M+S)+\log v$, and $L\log v
+   =Me^{-S}\frac{\log v}{v}\le Me^{-S}$.
+\item \texttt{phi\_bound\_of\_le\_div}: if $L\le N/u$ with $N,u>0$ and
+  $1\le\log u$, then
+  \[
+    \varphi(L)\le N\bigl(|\gamma+\tfrac{12}{7}-\log N|+2\bigr)\frac{\log u}{u}.
+  \]
+  Here one writes $v=(N/u)/L\ge1$ and uses
+  $L\log v=(N/u)\frac{\log v}{v}\le N/u$, while
+  $|\gamma+\frac{12}{7}-\log(N/u)|\le|\gamma+\frac{12}{7}-\log N|+\log u$.
+\end{itemize}
+Now split on whether $S\le\log\log x$:
+\begin{itemize}
+\item If $S\le\log\log x$, then $e^{-S}\ge e^{-\log\log x}=1/\log x$,
+  so $L\le(A+B)e^{-S}=Me^{-S}$; the first lemma gives
+  $\varphi(L)\le K_1 (S+1)e^{-S}$, and the error term is bounded by
+  $3C_9\log\log x/\log x$.
+\item If $S>\log\log x$, then $e^{-S}\le1/\log x$, so
+  $L\le(A+B)/\log x=M/\log x$; the second lemma (with $u=\log x$,
+  $\log u=\log\log x\ge1$) gives
+  $\varphi(L)\le K_2\,\log\log x/\log x$, and again the error term is at most
+  $3C_9\log\log x/\log x$.
+\end{itemize}
+Taking $C=\max(K_1,K_2)+3C_9+1$ (which depends only on $C_9,C_m,\gamma$)
+absorbs both terms and proves \texttt{HalaszNonnegStatement}.
+
+\paragraph{Integrity.}
+No \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/
+\texttt{implemented\_by}/\texttt{unsafe}; no \texttt{Targets.*} imports in
+\texttt{Impl}. Verified by \texttt{check --kind SOURCE}, \texttt{check --kind LEAN}
+and \texttt{check --kind CHECK} (axiom audit passed); the statement matches the
+pinned form in \texttt{docs/shared/notes/statement-pins/H10.md}.

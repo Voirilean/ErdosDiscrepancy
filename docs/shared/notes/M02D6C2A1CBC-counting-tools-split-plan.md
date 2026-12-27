@@ -394,13 +394,14 @@ zero at infinity" step.  The missing ingredient is then a **0-dimensional affine
 Bézout bound over an algebraically closed field**; the precise statement needed is
 
 ```lean
--- K algebraically closed; f_1,…,f_d with totalDegree ≤ k j; the top homogeneous
--- parts have no common non-zero zero  →  the affine zero set is finite and
+-- K algebraically closed; f_1,…,f_d with totalDegree ≤ k j; writing
+-- `top j = MvPolynomial.homogeneousComponent (k j) (f j)` for the degree-`k j`
+-- homogeneous part, assume the `top j` have no common non-zero zero.
 theorem affine_bezout_bound {K : Type*} [Field K] [IsAlgClosed K] {d : ℕ}
     (f : Fin d → MvPolynomial (Fin d) K) (k : Fin d → ℕ)
     (hdeg : ∀ j, (f j).totalDegree ≤ k j)
-    (hinf : ∀ x : Fin d → K, (∀ i, x i ≠ 0) → ∃ j, MvPolynomial.eval x (f j) ≠ 0)
-    (hne : ∀ j, f j ≠ 0) :
+    (hinf : ∀ x : Fin d → K, (∃ i, x i ≠ 0) →
+      ∃ j, MvPolynomial.eval x (MvPolynomial.homogeneousComponent (k j) (f j)) ≠ 0) :
     Set.Finite {x : Fin d → K | ∀ j, MvPolynomial.eval x (f j) = 0}
     ∧ Nat.card {x : Fin d → K // ∀ j, MvPolynomial.eval x (f j) = 0} ≤ ∏ j, k j
 ```

@@ -1,0 +1,252 @@
+# M02D6C2A1CBC — split plan: counting tools (Proposition ZRD, Wooley Lemma 2.4, `J_{t,k,h} ≤ k^t |B|^t`)
+
+Written by session `cb7d391d-dd80-4fe9-b50a-8425b10f4dc3` when splitting card
+`M02D6C2A1CBC`.  The statement pins are those of
+`docs/shared/notes/M02D6C2A1CB-ford4-split-plan.md` §2 (lines 177–218), which follow
+Kevin Ford, *Vinogradov's integral and bounds for the Riemann zeta function*,
+Proc. London Math. Soc. (3) 85 (2002), 565–633, arXiv:1910.08209
+(`docs/shared/papers/Ford2002-VinogradovIntegral.pdf`):
+
+* Proposition ZRD (p. 12),
+* Lemma 2.4 (p. 11, due to Wooley [33]),
+* the assertion `J_{t,k,h}(C(P,R)) ≤ k^t |C(P,R)|^t` used at the end of the proof of
+  Lemma 4.1 (p. 34).
+
+(The `t = k - h + 1` parameter convention of Ford's §4 is already in force in the pins.)
+
+## 0. Why this card is split
+
+`M02D6C2A1CBC` owns `SmoothSystemAux/CountingTools.lean` and its locked target
+`src/Targets/M02D6C2A1CBC.lean`:
+
+```lean
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.SmoothSystemAux.CountingTools
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+theorem verify_m02d6c2a1cbc : VKCountingToolsStatement :=
+  vk_counting_tools
+```
+
+The target bundles three statements of very different difficulty:
+
+1. `VKZRDStatement` — an elementary finite Cauchy–Schwarz inequality (easy);
+2. `VKNonSingularStatement` — **Wooley's theorem** (the 10-page paper [33] of Ford's
+   bibliography; no algebraic geometry needed thanks to Wooley's elementary proof);
+3. `VKIncompleteCountTopStatement` — a 0-dimensional complete-intersection
+   (`Bézout`-type) count for the power-sum system, of independent interest.
+
+Therefore the card is split into four `PROOF` cards forming a single-sink DAG.  All
+files use the flat namespace
+`ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux` (as in `Defs.lean`).
+
+## 1. Children
+
+Let `Aux = src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/SmoothSystemAux`.
+
+| code | file | statement theorem | depends on |
+| --- | --- | --- | --- |
+| `M02D6C2A1CBC1` | `Aux/CountingToolsAux/ZRD.lean` | `vk_zrd : VKZRDStatement` | — |
+| `M02D6C2A1CBC2` | `Aux/CountingToolsAux/NonSingular.lean` | `vk_non_singular : VKNonSingularStatement` | — |
+| `M02D6C2A1CBC3` | `Aux/CountingToolsAux/TopCount.lean` | `vk_incomplete_count_top : VKIncompleteCountTopStatement` | `M02D6C2A1CBC2` |
+| `M02D6C2A1CBC4` | `Aux/CountingTools.lean` (sink) | `vk_counting_tools : VKCountingToolsStatement` | `CBC1`, `CBC2`, `CBC3` |
+
+`M02D6C2A1CBC` is rewired onto the sink `M02D6C2A1CBC4`.
+
+`CountingToolsAux/TopCount.lean` imports `SmoothSystemAux/Defs.lean` (for
+`VKIncompleteCount`) and `CountingToolsAux/NonSingular.lean`.  The sink
+`CountingTools.lean` imports the three auxiliary files and contains only the
+conjunction definition and its assembly.
+
+## 2. Statement pins (authoritative text)
+
+### `M02D6C2A1CBC1` — `CountingToolsAux/ZRD.lean`
+
+```lean
+def VKZRDStatement : Prop :=
+  ∀ (n : ℕ) (α : Type) [Fintype α] [DecidableEq α]
+    (f : Fin n → α → ℤ) (B : Finset α) (w : Fin n → ℤ),
+    Fintype.card { xy : α × α //
+        xy.1 ∈ B ∧ xy.2 ∈ B ∧ ∀ j : Fin n, f j xy.1 - f j xy.2 = w j } ≤
+      Fintype.card { xy : α × α //
+        xy.1 ∈ B ∧ xy.2 ∈ B ∧ ∀ j : Fin n, f j xy.1 - f j xy.2 = 0 }
+
+theorem vk_zrd : VKZRDStatement
+```
+
+### `M02D6C2A1CBC2` — `CountingToolsAux/NonSingular.lean`
+
+```lean
+def VKJac (d : ℕ) (f : Fin d → MvPolynomial (Fin d) ℤ) (x : Fin d → ℤ) : ℤ :=
+  Matrix.det (fun i j : Fin d => MvPolynomial.eval x (MvPolynomial.pderiv i (f j)))
+
+def VKNonSingularCount (d : ℕ) (f : Fin d → MvPolynomial (Fin d) ℤ) (p s : ℕ) : ℕ :=
+  Fintype.card { x : Fin d → Fin (p ^ s) //
+    (∀ j : Fin d,
+      (MvPolynomial.eval (fun i => ((x i : ℕ) + 1 : ℤ)) (f j)) % ((p ^ s : ℕ) : ℤ) = 0) ∧
+    ¬ (p : ℤ) ∣ VKJac d f (fun i => ((x i : ℕ) + 1 : ℤ)) }
+
+def VKNonSingularStatement : Prop :=
+  ∀ (d : ℕ) (f : Fin d → MvPolynomial (Fin d) ℤ) (kk : Fin d → ℕ) (p s : ℕ),
+    1 ≤ d → p.Prime → 1 ≤ s → (∀ j : Fin d, (f j).totalDegree ≤ kk j) →
+    VKNonSingularCount d f p s ≤ ∏ j : Fin d, kk j
+
+theorem vk_non_singular : VKNonSingularStatement
+```
+
+### `M02D6C2A1CBC3` — `CountingToolsAux/TopCount.lean`
+
+```lean
+def VKIncompleteCountTopStatement : Prop :=
+  ∀ (t k h : ℕ) (B : Finset ℕ), 1 ≤ t → 1 ≤ h → h ≤ k → t + h = k + 1 →
+    (∀ b ∈ B, 1 ≤ b) →
+    (VKIncompleteCount t k h B : ℝ) ≤ (k : ℝ) ^ t * (B.card : ℝ) ^ t
+
+theorem vk_incomplete_count_top : VKIncompleteCountTopStatement
+```
+
+### `M02D6C2A1CBC4` — `CountingTools.lean` (sink)
+
+```lean
+import …SmoothSystemAux.CountingToolsAux.ZRD
+import …SmoothSystemAux.CountingToolsAux.NonSingular
+import …SmoothSystemAux.CountingToolsAux.TopCount
+
+def VKCountingToolsStatement : Prop :=
+  VKZRDStatement ∧ VKNonSingularStatement ∧ VKIncompleteCountTopStatement
+
+theorem vk_counting_tools : VKCountingToolsStatement :=
+  ⟨vk_zrd, vk_non_singular, vk_incomplete_count_top⟩
+```
+
+## 3. Proof routes
+
+### `M02D6C2A1CBC1` (Proposition ZRD) — already proved
+
+A complete Lean proof was verified against Mathlib `v4.16.0` (`check --kind LEAN`
+PASSED in scratch by the splitting session) and is stored at
+**`docs/shared/notes/M02D6C2A1CBC/ZRD.lean`**.  Copy it verbatim into
+`CountingToolsAux/ZRD.lean` (it already contains `VKZRDStatement` and `vk_zrd`).
+
+Outline (Ford p. 12, second proof): put `φ x = (f_j x)_j : Fin n → ℤ` and
+`N v = |{x ∈ B : φ x = v}|`, `V = B.image φ`.  Mapping `(x, y)` to `φ x` gives
+`I(f; w; B) = ∑_{v ∈ V} N v * N (v - w)` and `I(f; 0; B) = ∑_{v ∈ V} N v * N v`.
+Termwise AM–GM `2 N v * N (v - w) ≤ N v * N v + N (v - w) * N (v - w)` and the
+reindexing `∑_{v ∈ V} N (v-w)^2 = ∑_{u ∈ V.image (·-w)} N u^2 ≤ ∑_{u ∈ V} N u^2`
+(using `N u = 0` for `u ∉ V`) finish the proof.
+
+### `M02D6C2A1CBC2` (Wooley's Lemma 2.4)
+
+Reference: T. D. Wooley, *A note on simultaneous congruences*,
+J. Number Theory 58 (1996), no. 2, 288–297 (reference [33] of Ford).  A copy is at
+**`docs/shared/papers/Wooley1996-SimultaneousCongruences.pdf`**.  Wooley gives an
+*essentially elementary* proof (no algebraic geometry) of exactly the required bound.
+
+Its structure (all steps are elementary):
+
+* **Lemma 1 (non-vanishing).**  If `F ∈ ℤ[y_1,…,y_t]` is non-trivial and `n ≠ 0`, then
+  `F(n a) ≠ 0` for some `a ∈ ℤ^t`.  Induction on `t` + "a non-zero univariate
+  polynomial has finitely many roots".
+* **Lemma 2 (effective elimination).**  Let `f_1,…,f_d ∈ ℤ[x_1,…,x_d]` of degrees
+  `≤ k_i`, `p` prime, `s ≥ 1`, and suppose `p ∤ J(f; c)` for some `c ∈ ℤ^d`.  Then for
+  each `j` there are non-trivial `Ψ_j ∈ ℤ[y_1,…,y_{d+1}]` and `g_1,…,g_d ∈ ℤ[x]` with
+  (i) `g_i ≡ f_i (mod p^s)`;  (ii) `Ψ_j(g_1,…,g_d, x_j) ≡ 0`;
+  (iii) `deg_{y_{d+1}} Ψ_j ≤ k_1 ⋯ k_d`;  (iv) `Ψ_j ∉ ℤ[y_1,…,y_d]`.
+  Construction: introduce generic polynomials `F_i` with `δ = ∑_i #I(k_i)`
+  independent transcendental coefficients (`I(k)` = monomials of total degree `≤ k`),
+  and `B = k_1 ⋯ k_d`.  In `T[x_1,…,x_d]`, `T = ℚ(t_1,…,t_δ)`, the polynomials
+  `F_1^{a_1} ⋯ F_d^{a_d} x_j^b` with `k_1 a_1 + ⋯ + k_d a_d + b ≤ D`, `0 ≤ b ≤ B`,
+  are more numerous than `dim_T {deg ≤ D} = C(d+D, d)` once `B ≥ ∏ k_i` and `D` is
+  large (`(B+1)/(∏ k_i) · C(d+D,d) · (1 + O(D^{-1}))`), so they are linearly
+  dependent; the relation is a `Φ_j ∈ ℤ[y_1,…,y_{d+1}, t]` with
+  `Φ_j(F, x_j, t) ≡ 0` and `deg_{y_{d+1}} ≤ B`.  Deform the coefficients
+  `t ↦ a + p^s b` with Lemma 1 to make the relation non-trivial, obtaining `g`, `Ψ`.
+  Part (iv) is proved by a minimal-degree argument using `p ∤ J(g; c)`.
+* **Lemma 3 (Hensel).**  If `a ∈ ℚ_p^d`, `f_j(a) ≡ 0 (mod p^s)` and `p^δ ‖ J(f; a)`
+  with `2δ < s`, then there is a unique `b ∈ ℚ_p^d` with `f_j(b) = 0` and
+  `b ≡ a (mod p^{s-δ})`.
+* **Proof of Theorem 1.**  If `N(f; p^s) > 0`, pick `c` with `p ∤ J(f; c)`.  The `N(f; p^s)`
+  solutions lift uniquely (Lemma 3) to `y^{(1)},…,y^{(N)} ∈ ℚ_p^d`;
+  let `u = max_{i,l<m} v_p(y_i^{(l)} - y_i^{(m)})`; substitute
+  `y_1 = ∑_{i=1}^d p^{2(i-1)u} z_i`, `y_j = z_j` (`j ≥ 2`), `h_j(z) = f_j(y)`.  Then
+  `N(f;p^s) = N(h; p^{2du})` and the `N` solutions have *distinct first coordinates*
+  mod `p^{2du}`.  Apply Lemma 2 to `h` (with modulus `p^{2du}`): `z_1` is counted by
+  `N_1(g - p^{2du} a; p^{2du})` for suitable `a` with `Ψ_1(p^{2du} a, ·)` non-trivial
+  in `x_1` of degree `≤ k_1⋯k_d`; every solution lifts (Lemma 3) to a `w_1 ∈ ℚ_p`
+  with `Ψ_1(p^{2du} a, w_1) = 0`.  A non-zero univariate polynomial over `ℚ_p` has at
+  most `deg` roots, so `N ≤ k_1⋯k_d`.
+
+Alternative (Wooley's §3 sketch): derive Theorem 1 from Bézout's theorem
+(Hartshorne I.7.7).  This is much heavier (intersection multiplicities, degrees of
+projective varieties) and is not recommended.
+
+Formalization hints: Mathlib has `Padic`/`PadicInt` (`ℚ_[p]`, `ℤ_[p]`), and it may be
+convenient to reduce `s` to `1` by the Hensel bijection between non-singular solutions
+mod `p` and mod `p^s` (then `ℚ_p^d` can be replaced by `ZMod (p^s)`-lifting arguments
+if desired; note however that Wooley's proof handles all `s` at once).  The owner may
+split this card further (e.g. Lemma 1 / Lemma 2 / Lemma 3 / assembly).
+
+### `M02D6C2A1CBC3` (the bound `J_{t,k,h}(B) ≤ k^t |B|^t`)
+
+Ford p. 34.  Note `t = k - h + 1` is the number of equations `h ≤ j ≤ k`, and
+`VKIncompleteCount t k h B` counts pairs of `t`-tuples; for fixed
+`y ∈ B^t` one must bound the number of `x ∈ B^t` with
+`∑_i x_i^j = ∑_i y_i^j` for all `h ≤ j ≤ k`.
+
+Two routes:
+
+**(A) Reduction to a 0-dimensional complete-intersection (Bézout) bound.**
+The affine system `∑_{i=1}^t x_i^j = u_j` (`h ≤ j ≤ k`) in `t` variables has
+degrees `h, h+1, …, k`.  Its top homogeneous parts are
+`∑_i X_i^j = 0` (`h ≤ j ≤ k`, `t` consecutive power sums in `t` variables); these
+have no common non-zero zero as soon as the characteristic does not divide any
+`1 ≤ j ≤ k`:
+
+> **Lemma (no zeros at infinity).**  Let `K` be a field, `t ≥ 1`, `h ≥ 1`,
+> `k = h + t - 1`, and assume `j ≠ 0` in `K` for `1 ≤ j ≤ k` (e.g. `CharZero K`,
+> or `K = ZMod p` with `p > k`).  If `X : Fin t → K` satisfies
+> `∑_i (X i)^j = 0` for all `h ≤ j ≤ k`, then `X i = 0` for all `i`.
+>
+> Proof (induction on `t`):  if some `X i = 0`, delete it and use the induction
+> hypothesis on the remaining `t-1` variables (the first `t-1` of the `t` vanishing
+> conditions are `t-1` consecutive ones).  Otherwise `e_t = ∏_i X_i ≠ 0` is the
+> product of the (non-zero) roots, so every `X_i` is a root of
+> `T^t - e_1 T^{t-1} + … + (-1)^t e_t`, giving the Newton recurrence
+> `p_n = e_1 p_{n-1} - … + (-1)^{t-1} e_t p_{n-t}` for all `n ≥ t` (where
+> `p_n = ∑_i X_i^n`).  From `p_h = … = p_{h+t-1} = 0` the recurrence gives
+> `p_n = 0` for all `n ≥ h` (forward) and, solving backwards from `n = h+t-1` down to
+> `n = t+1`, also `p_{h-1} = … = p_1 = 0`.  Newton's identities for `1 ≤ n ≤ t`,
+> with `n` invertible, then give `e_1 = … = e_t = 0`, contradicting `e_t ≠ 0`.
+> (Mathlib has `MvPolynomial.esymm`, `MvPolynomial.psum` and
+> `MvPolynomial.psum_eq_mul_esymm_sub_sum` in
+> `Mathlib.RingTheory.MvPolynomial.Symmetric.NewtonIdentities`.)
+
+Consequently, over `K = ℂ` (or over `F̄_p` with `char p > k`), the projective closure
+of the system meets `{Z = 0}` in no point, so the intersection is finite and Bézout
+gives at most `h(h+1)⋯k ≤ k^t` solutions; hence
+`J_{t,k,h}(B) ≤ k^t |B|^t`.  This route needs a formalized affine Bézout bound for
+`t` equations of degrees `d_1,…,d_t` with no common zero at infinity
+(`# solutions ≤ ∏ d_i`), e.g. via the Koszul/Hilbert-series argument or via a
+projective intersection theorem.
+
+**(B) Ford's mod-`p` route using `M02D6C2A1CBC2`.**
+Fix `y ∈ B^t`, put `u_j = ∑_i y_i^j`, choose a prime `p > t · max B` and count
+`x ∈ B^t` with `∑_i x_i^j ≡ u_j (mod p)`; the congruence is implied by the exact
+equations, and `x ↦ x mod p` is injective on `B`.  If `p ≤ k` then
+`|B|^t ≤ (max B)^t ≤ (p/t)^t ≤ k^t`, so the statement is trivial; assume `p > k`.
+Then `char = p > k` and the Lemma above applies in `F̄_p`; a Bézout bound over `F̄_p`
+gives at most `∏_{j=h}^k j ≤ k^t` solutions modulo `p` — this counts *all* solutions,
+not only the non-singular ones.  If only Lemma 2.4 is available (non-singular
+solutions `≤ k^t`), the singular tuples (`x_i = x_{i'}`) have to be handled
+separately: group `x` by its multiplicity pattern `(m_1,…,m_r)` (`r < t`,
+`∑ m_l = t`, distinct `v_l`), the equations becoming
+`∑_l m_l v_l^j = u_j`; a clean way to finish this induction was not found by the
+splitting session, so route (A) (or a full proof of the complete-intersection bound)
+is recommended.
+
+## 4. Notes on `M02D6C2A1CBC`'s own target
+
+The locked target `src/Targets/M02D6C2A1CBC.lean` needs
+`VKCountingToolsStatement` and `vk_counting_tools` in
+`SmoothSystemAux/CountingTools.lean`, which is exactly what `M02D6C2A1CBC4` writes.
+No change to `src/Targets/` or `src/…/Specs/` is needed.

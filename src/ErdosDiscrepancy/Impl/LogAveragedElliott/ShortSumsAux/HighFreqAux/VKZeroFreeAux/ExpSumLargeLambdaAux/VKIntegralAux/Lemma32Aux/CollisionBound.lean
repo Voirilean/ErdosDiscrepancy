@@ -1716,7 +1716,6 @@ theorem vk_lemma32_collision_bound : VKCollisionBoundStatement := by
   have hK1 : (VKCountK k s P Q Ψ q : ℝ) =
       (VKCountK k s P Q Ψ q : ℝ) ^ (w1 + w2) * (VKCountK k s P Q Ψ q : ℝ) ^ w2 := by
     rw [← Real.rpow_add hKpos]
-    congr 1
     have h : w1 + w2 + w2 = 1 := by linarith [hw1]
     rw [h, Real.rpow_one]
   have hKw2 : (VKCountK k s P Q Ψ q : ℝ) ^ w2 ≤

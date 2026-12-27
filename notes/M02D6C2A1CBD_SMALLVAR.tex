@@ -1,0 +1,118 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\begin{document}
+\section*{M02D6C2A1CBD\_SMALLVAR: Small-variation elimination for Ford's Lemma 4.1}
+
+This card proves the small-variation elimination of Ford's Lemma 4.1
+(Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+function}, Proc. London Math. Soc. (3) 85 (2002), 565--633,
+arXiv:1910.08209, pp.~30--31):
+\[
+  S_0 \le 4 \max(S_3, S_4),
+\]
+where $S_0=J_{s,k,h}(C(P,R))$ is the full incomplete Vinogradov count and
+$S_1,\dots,S_4$ are the four classes of solutions defined in
+\texttt{SmoothSystemAux/Lemma41Statement.lean}.
+The formal statement is
+\texttt{VKLemma41SmallVarStatement} and the theorem proved is
+\[
+  \texttt{vk\_lemma41\_small\_var : VKLemma41SmallVarStatement}.
+\]
+The target \texttt{src/Targets/M02D6C2A1CBD\_SMALLVAR.lean} proves
+\texttt{verify\_m02d6c2a1cbd\_smallvar} by applying it directly.
+
+\paragraph{Hypotheses.}
+\texttt{VKLemma41Hyp k h t s r $\eta$ P R} gives $8\le h\le k$,
+$t+h=k+1$, $t+1\le s$, $h\le r\le k$, $(8s)^{20}<P$, $R=P^\eta$,
+$k^2<R$ and $P^{1/2}\le |C(P,R)|$; in particular $s\ge 2$, $1\le t<s$
+and $P>0$.
+
+\paragraph{Proof outline.}
+By \texttt{vk\_lemma41Defs} (already available in mainline,
+\texttt{Lemma41Statement.lean}) the four classes partition the solution
+set:
+\[
+  S_0 = S_1+S_2+S_3+S_4.
+\]
+It therefore suffices to prove the two strict bounds
+$4S_1<S_0$ and $4S_2<S_0$ in $\mathbb{R}$.
+
+\emph{The $S_1$ bound.}
+Writing $Q=P^{1/5}$, \texttt{S1\_le\_TA} and coordinate-symmetry
+(\texttt{VKSolAux\_coord\_le}, \texttt{VKSolAux\_swap}) give
+\[
+  S_1 \le 2s\, T_A,
+  \qquad
+  T_A = \#\{(x,y)\in C(P,R)^s\times C(P,R)^s : \Phi(x)=\Phi(y),\ x_0\le Q\}.
+\]
+For the finite Fourier bound, choose a modulus $N$ larger than every
+sum $\sum_i y_i^j$ of $s$ coordinates (explicitly
+$N=(2s+1)M+1$ with $M=\max_{y\in C(P,R)}(y+1)^k$), so that the
+exponential weights are well-defined. Discrete orthogonality
+(\texttt{sum\_exp\_orthog}, \texttt{fourier\_momentW},
+\texttt{fourier\_TA}) expresses $T_A$ and $S_0$ as
+$\sum_\xi$ sums of Fourier coefficients, and H\"older's inequality with
+the conjugate exponents $2s$ and $2s/(2s-1)$ (\texttt{holder\_TA},
+\texttt{TA\_norm\_step}, \texttt{TA\_fourier\_bound}) yields
+\[
+  T_A \le S_0^{1-1/(2s)}\,|\{w\in C(P,R): w\le P^{1/5}\}|
+      \le S_0^{1-1/(2s)}\,P^{1/5}.
+\]
+If $4S_1\ge S_0$, then $S_0\le 8s\,S_0^{1-1/(2s)}P^{1/5}$, hence
+$S_0^{1/(2s)}\le 8sP^{1/5}$. On the other hand
+$S_0\ge |C(P,R)|^s\ge P^{s/2}$ (\texttt{VKIncompleteCount\_diag\_lower}),
+so $P^{1/4}\le S_0^{1/(2s)}$ and hence $P^{1/20}\le 8s$, i.e.
+$P\le(8s)^{20}$, contradicting $(8s)^{20}<P$.
+
+\emph{The $S_2$ bound.}
+For the class $S_2$, the same permutation invariance of
+\texttt{VKSolAux} (\texttt{VKSolAux\_perm}, \texttt{VKSolAux\_pair\_eq},
+\texttt{exists\_perm\_pair}) reduces the union over repeated
+coordinates to the canonical pair $(0,1)$:
+\[
+  S_2 \le 2t^2\, T_{\mathrm{eq}},
+  \qquad
+  T_{\mathrm{eq}}=\#\{(x,y) : \Phi(x)=\Phi(y),\ x_0=x_1\}.
+\]
+The second Fourier moment identity (\texttt{fourier\_TEq},
+\texttt{TEq\_norm\_step}, \texttt{holder\_TEq}) gives
+\[
+  T_{\mathrm{eq}} \le S_0^{1-1/(2s)}.
+\]
+If $4S_2\ge S_0$, then $S_0^{1/(2s)}\le 8t^2$; combined with
+$P^{1/4}\le S_0^{1/(2s)}$ this gives $P^{1/4}\le 8t^2$, hence
+$P\le(8t^2)^4$. Since $t<s$ and $s\ge 2$, one has
+$(8t^2)^4=8^4t^8<(8s)^{20}$, again contradicting $(8s)^{20}<P$.
+
+\emph{Conclusion.}
+From $4S_1<S_0$ and $4S_2<S_0$ together with
+$S_0=S_1+S_2+S_3+S_4$ we get $S_3+S_4>S_0/2$, so
+$\max(S_3,S_4)\ge (S_3+S_4)/2>S_0/4$ and therefore
+$S_0\le 4\max(S_3,S_4)$.
+
+\paragraph{Module layout.}
+\begin{itemize}
+  \item \texttt{SmallVarAux/Fourier.lean}: 1D discrete orthogonality
+        \texttt{sum\_exp\_orthog}, weighted exponential sums
+        \texttt{expSumW}, moment identities \texttt{fourier\_momentW},
+        \texttt{fourier\_TA} and \texttt{fourier\_TEq}.
+  \item \texttt{SmallVarAux/Counting.lean}: set-filter description of
+        \texttt{VKSolAux}, permutation invariance, coordinate and pair
+        canonicalization, and the bijections
+        \texttt{card\_TA\_cons}, \texttt{card\_TEq\_cons}.
+  \item \texttt{SmallVarAux/Analysis.lean}: H\"older inequalities,
+        norm identities and the Fourier bounds
+        \texttt{TA\_fourier\_bound}, \texttt{TEq\_fourier\_bound},
+        together with the reduction lemmas \texttt{S1\_le\_TA} and
+        \texttt{S2\_le\_teq}.
+  \item \texttt{SmallVar.lean}: the two real-power contradiction
+        lemmas \texttt{small\_var\_S1\_lt} and
+        \texttt{small\_var\_S2\_lt}, and the final theorem
+        \texttt{vk\_lemma41\_small\_var}.
+\end{itemize}
+All files live in the flat namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux};
+the target contract is untouched and no \texttt{Targets} module is
+imported from the implementation.
+\end{document}

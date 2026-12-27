@@ -1,0 +1,29 @@
+\section*{M04B1D: Vinogradov--Korobov zero-free region for Dirichlet $L$-functions}
+
+\textbf{Lean.} \texttt{vk\_dirichlet\_zero\_free\_region}, with the statement
+\texttt{VKDirichletZeroFreeStatement}, in \texttt{VKDirichlet/ZeroFreeRegion.lean}.
+
+\textbf{Statement.} For a fixed modulus $r$ there is $c>0$ such that $L(s,\psi)\ne0$ for every
+character $\psi$ modulo $r$ whenever $s=\sigma+it$ with $|t|\ge10$, $\sigma\le3$ and
+\[
+\sigma\ge1-\frac{c}{(\log|t|)^{2/3}(\log\log|t|)^{1/3}} .
+\]
+
+\textbf{Proof} (Titchmarsh, Theorem 3.10). Let $T=|t|$ be large, $L=\log T$,
+$\theta=(\log L/L)^{2/3}$ and $\delta=a\theta/\log L$, so that
+$\delta=a\,L^{-2/3}(\log L)^{-1/3}$. On the closed disc of radius $\theta$ about
+$1+\delta+i\tau$, $T\le|\tau|\le 2T$, the bounds of card M04B1C give $|L(z,\chi)|\le C_1L^m$,
+because $|\operatorname{Im}z|^{B\theta^{3/2}}\le L^{2B}$. Together with
+$|L(1+\delta+i\tau,\chi)|^{-1}\le 2/\delta$, Landau's lemma yields
+\[
+-\operatorname{Re}\frac{L'}{L}(1+\delta+i\tau,\chi)\le\frac{4\log M+\#Z/2}{\theta}
+ -\sum_{\rho\in Z}\operatorname{Re}\frac1{1+\delta+i\tau-\rho},
+\qquad \log M\le(m+2)\log L,
+\]
+for any set $Z$ of zeros within $\theta/2$ of the centre. Apply this to $(\psi,t)$ with
+$Z=\{\rho\}$, to $(\psi^2,2t)$ with $Z=\emptyset$, bound
+$-\zeta'/\zeta(1+\delta)\le\delta^{-1}+C_0$, and insert into the $3$--$4$--$1$ inequality.
+With $a=1/(4(20(m+2)+2))$ and a zero with $1-\operatorname{Re}\rho\le\delta/10$ one gets a
+contradiction. Principal characters need no separate treatment since the growth bounds hold for
+them and the discs avoid $s=1$. Heights $10\le T\le T_0$ follow from the classical zero-free
+region, and $\sigma>1$ is non-vanishing of the Euler product.

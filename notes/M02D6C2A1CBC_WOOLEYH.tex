@@ -1,0 +1,30 @@
+\section*{M02D6C2A1CBC\_WOOLEYH: Pinned Definitions and $\bmod p^s \to \bmod p$ Hensel Bridge}
+
+We define the pinned declarations \texttt{VKJac}, \texttt{VKNonSingularCount},
+\texttt{VKNonSingularStatement}, \texttt{VKNonSingularZModCount}, and
+\texttt{VKNonSingularModPrimeStatement}, and prove
+\texttt{vk\_non\_singular\_mod\_prime}: for any prime $p$, $d \ge 1$, $s \ge 1$,
+and $f_1,\dots,f_d \in \mathbb{Z}[X_1,\dots,X_d]$,
+\[
+  \mathrm{VKNonSingularCount}(d, f, p, s) = \mathrm{VKNonSingularZModCount}(d, f, p).
+\]
+
+\paragraph{Proof outline.}
+\begin{enumerate}
+  \item Identifying $\mathrm{Fin}(p^s) \simeq \mathbb{Z}/p^s\mathbb{Z}$ via $x \mapsto x + 1$,
+        the congruence $f_j(x+1) \equiv 0 \pmod{p^s}$ and non-singularity $p \nmid \det(\partial_i f_j(x+1))$
+        identify $\mathrm{VKNonSingularCount}(d,f,p,s)$ with the cardinality of the set
+        $\mathrm{NonSingMod}(d,f,p,s)$ of solutions over $\mathbb{Z}/p^s\mathbb{Z}$ whose Jacobian
+        determinant modulo $p$ is nonzero.
+  \item For $m \ge 1$, reduction modulo $p^m$ defines a map
+        $\mathrm{NonSingMod}(d,f,p,m+1) \to \mathrm{NonSingMod}(d,f,p,m)$.
+        Given $a \in \mathrm{NonSingMod}(d,f,p,m)$ with integer lift $y$ and $f_j(y) = p^m q_j$,
+        any lift of $a$ modulo $p^{m+1}$ has the form $y + p^m h$.
+        Applying the first-order Taylor expansion (\texttt{vk\_taylor}) with $t = p^m$ and using
+        $p^{m+1} \mid p^{2m}$ for $m \ge 1$, the system $f_j(y + p^m h) \equiv 0 \pmod{p^{m+1}}$
+        reduces to the linear system $(h \bmod p)\, J = -(q \bmod p)$ over $\mathbb{F}_p$.
+        Since $\det(J) \neq 0$ in the field $\mathbb{F}_p$, $J$ is invertible, yielding a unique
+        lift modulo $p^{m+1}$.
+  \item Induction on $s \ge 1$ gives
+        $|\mathrm{NonSingMod}(d,f,p,s)| = |\mathrm{NonSingMod}(d,f,p,1)| = \mathrm{VKNonSingularZModCount}(d,f,p)$.
+\end{enumerate}

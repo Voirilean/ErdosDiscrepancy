@@ -1,0 +1,24 @@
+\section*{M02D6C2A2B: Weighted Dyadic Block Bound from \texttt{VKExpSumStatement}}
+
+We prove \texttt{DyadicWeightedBlockStatement} in
+\texttt{GrowthBoundAux/DyadicExpSum.lean} from \texttt{vk\_exp\_sum\_bound}.
+
+\begin{enumerate}
+  \item \textbf{Conjugation reduction}: For $n \ge 1$ and $s \in \mathbb{C}$,
+  $\overline{n^{-s}} = n^{-\bar s}$, so $\left\|\sum_{N < n \le R} n^{-s}\right\|
+  = \left\|\sum_{N < n \le R} n^{-\bar s}\right\|$. This reduces the bound to
+  the case $\operatorname{Im} s = t \ge N$.
+  \item \textbf{Limit $u \to 0^+$}: For each $n \in (N, R]$, $n > 0$ lies in the
+  slit plane, so $u \mapsto (n + u)^{-it}$ is continuous at $u = 0$. Passing to
+  the limit along $u \in (0, 1]$ via \texttt{le\_of\_tendsto} transfers
+  \texttt{vk\_exp\_sum\_bound} to the unshifted exponential sum
+  $\sum_{N < n \le R} n^{-it}$.
+  \item \textbf{Discrete Abel summation}: Writing $n^{-s} = n^{-\sigma} n^{-it}$
+  with $w_n = n^{-\sigma}$ nonincreasing and nonnegative on $(N, R]$, summation
+  by parts yields
+  \[
+    \left\|\sum_{N < n \le R} w_n n^{-it}\right\|
+    \le w_{N+1} \cdot C N^{1 - 1/(D(\log t/\log N)^2)}
+    \le C N^{1 - \sigma - 1/(D(\log t/\log N)^2)}.
+  \]
+\end{enumerate}

@@ -1,0 +1,13 @@
+\section*{M02D6C2A1CBD\_S4ZRD: ZRD Reduction for $W(q)$}
+
+This note accompanies \texttt{src/ErdosDiscrepancy/Impl/S4CaseAux/ZRDBound.lean}, which proves \texttt{vk\_lemma41\_s4\_zrd : VKLemma41S4ZRDStatement} (Ford, Proc.\ LMS~85 (2002), p.~35): for every $q \ge 1$,
+\[
+  W(q) \le |\mathcal{C}(P, R)|^t \cdot \max_m B(m) \cdot J_{s-t, k, h}(\mathcal{C}(P/q, R)).
+\]
+
+\subsection*{Proof Summary}
+\begin{enumerate}
+  \item \textbf{Fiber decomposition}: Projecting a valid weighted tuple $(x, y, u, v)$ onto $(y, x)$ shows that $x$ satisfies $(q, J(x)) = 1$ and $\sum_a x_a^{h+j} \equiv \sum_a y_a^{h+j} \pmod{q^{h+j}}$ for all $0 \le j < t$, while $(u, v)$ satisfies $\sum_i u_i^{h+j} - \sum_i v_i^{h+j} = w_j(y, x)$ with $w_j(y, x) = (\sum_a y_a^{h+j} - \sum_a x_a^{h+j}) / q^{h+j} \in \mathbb{Z}$.
+  \item \textbf{Proposition ZRD (\texttt{vk\_zrd})}: For each fixed $(y, x)$, applying \texttt{vk\_zrd} on $\alpha = (\mathrm{Fin}(s-t) \to \mathcal{C}(P/q, R))$ with $f_j(u) = \sum_i u_i^{h+j}$ bounds the $(u, v)$-fiber cardinality by $J_{s-t, k, h}(\mathcal{C}(P/q, R))$.
+  \item \textbf{Modular count bound}: For each fixed $y \in \mathcal{C}(P, R)^t$, the number of admissible $x$ embeds into $B(m)$ with $m_j = \sum_a y_a^{h+j}$, hence is at most \texttt{VKModMaxB} via \texttt{VKModCountB\_le\_VKModMaxB}. Summing over $y \in \mathcal{C}(P, R)^t$ yields the result.
+\end{enumerate}

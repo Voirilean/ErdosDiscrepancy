@@ -1,0 +1,108 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{Card \texttt{M02D6C2A1}: exponential sum bound
+$S(N,t) \ll N^{1-1/(D\lambda^2)}$}
+\author{Erd\H{o}s discrepancy project}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Formal target and delivered declarations}
+
+The locked target \texttt{src/Targets/M02D6C2A1.lean} requires
+\[
+  \texttt{verify\_m02d6c2a1} : \texttt{VKExpSumStatement}
+  := \texttt{vk\_exp\_sum\_bound}
+\]
+from
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumBound.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}).
+The statement \texttt{VKExpSumStatement} is
+\[
+  \exists\, C,D>0\ \forall N\ge 2,\ \forall t\ge N,\ \forall N<R\le 2N,\ \forall 0<u\le 1:
+  \quad
+  \Bigl\|\sum_{N<n\le R} (n+u)^{-it}\Bigr\|
+    \le C\,N^{\,1 - 1/(D\lambda^2)},
+  \qquad \lambda := \frac{\log t}{\log N}.
+\]
+The main theorem \texttt{vk\_exp\_sum\_bound} proves exactly this statement.
+
+\section*{Literature alignment}
+
+This is the exponential-sum input to the Vinogradov--Korobov zero-free region,
+in the existential-constant form pinned by the split plan
+\texttt{docs/shared/notes/M02D6C2A-vk-split-plan.md}.  It is a weakening of
+Theorem~2 of K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann
+zeta function}, Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633,
+arXiv:1910.08209
+(\texttt{docs/shared/papers/Ford2002-VinogradovIntegralRiemannZeta.pdf}),
+which states the explicit bound
+$S(N,t)\le 9.463\,N^{1-1/(133.66\lambda^2)}$; compare also Khale,
+arXiv:2210.06457, (2.5).  Only absolute constants are required here, so no
+explicitness is claimed.
+
+\section*{Proof: assembly of the three range slices}
+
+Because $N\ge 2$ and $t\ge N$, one has $\log N>0$ and
+$\lambda=\log t/\log N\ge 1$.  The three completed children of this card cover
+the three ranges of $\lambda$:
+\begin{enumerate}
+  \item \texttt{M02D6C2A1A}
+    (\texttt{VKZeroFreeAux/ExpSumSmallLambda.lean},
+    \texttt{vk\_exp\_sum\_small\_lambda}): for $1\le\lambda\le 13/5$,
+    \[
+      \Bigl\|\sum_{N<n\le R}(n+u)^{-it}\Bigr\|\le C_s\,N^{1-c_s}
+    \]
+    with absolute $C_s,c_s>0$ (in fact $C_s=2097152$, $c_s=1/100$), via the
+    classical van der Corput derivative test / Weyl differencing
+    (Ford, Lemma~6.2).
+  \item \texttt{M02D6C2A1B}
+    (\texttt{VKZeroFreeAux/ExpSumMidLambda.lean},
+    \texttt{vk\_exp\_sum\_mid\_lambda}): for $13/5\le\lambda\le 87$,
+    \[
+      \Bigl\|\sum_{N<n\le R}(n+u)^{-it}\Bigr\|\le C_m\,N^{1-c_m}
+    \]
+    with absolute $C_m,c_m>0$, via the $r$-th van der Corput derivative test
+    with iterated Weyl differencing and Kusmin--Landau (Ford \S6).
+  \item \texttt{M02D6C2A1C}
+    (\texttt{VKZeroFreeAux/ExpSumLargeLambda.lean},
+    \texttt{vk\_exp\_sum\_large\_lambda}): for $\lambda\ge 87$,
+    \[
+      \Bigl\|\sum_{N<n\le R}(n+u)^{-it}\Bigr\|
+        \le C_l\,N^{\,1-1/(D_l\lambda^2)}
+    \]
+    with absolute $C_l,D_l>0$, via Vinogradov-integral and smooth Weyl-sum
+    bounds (Ford \S5).
+\end{enumerate}
+
+The assembly sets
+\[
+  D := \max\!\Bigl(D_l,\ \max\bigl(1/c_s,\ 1/(c_m(13/5)^2)\bigr)\Bigr),
+  \qquad
+  C := \max(C_s, C_m, C_l).
+\]
+For $1\le\lambda\le 13/5$ we have $\lambda^2\ge 1$ and $D\ge 1/c_s$, hence
+$1/(D\lambda^2)\le c_s$.  For $13/5\le\lambda\le 87$ we have
+$\lambda^2\ge(13/5)^2$ and $D\ge 1/(c_m(13/5)^2)$, hence
+$1/(D\lambda^2)\le c_m$.  In both ranges, since $N\ge 2>1$ and
+$1-c_s,1-c_m\le 1-1/(D\lambda^2)$, monotonicity of $x\mapsto N^x$ gives
+\[
+  N^{1-c_s}\le N^{1-1/(D\lambda^2)},\qquad
+  N^{1-c_m}\le N^{1-1/(D\lambda^2)},
+\]
+and enlarging the constant to $C$ absorbs $C_s$ and $C_m$.  For
+$\lambda\ge 87$ we have $D\ge D_l$, so $1/(D\lambda^2)\le 1/(D_l\lambda^2)$;
+again monotonicity of $N^x$ and $C_l\le C$ give the required bound.  The
+identity of the target definition with the assembled bounds is checked in
+Lean by \texttt{vk\_exp\_sum\_bound}.
+
+\section*{Use downstream}
+
+The bound is the analytic input to card \texttt{M02D6C2A2}, which performs
+Abel summation on dyadic blocks $2^j<n\le 2^{j+1}$ as in Ford, Lemma~7.3, to
+obtain the zeta growth bound used for the Vinogradov--Korobov zero-free
+region.
+
+\end{document}

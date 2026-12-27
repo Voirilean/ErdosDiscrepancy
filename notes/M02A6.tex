@@ -1,0 +1,28 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{M02A6: the $g_1$-reduction in Proposition 2.1}
+\date{}
+\begin{document}
+\maketitle
+\paragraph{Statement.} \verb|unitReductionG1 : ElliottUnitFirstStatement → LogAveragedElliottStatement|
+(Tao, arXiv:1509.05422v4, proof of Proposition 2.1; used to reduce to $g_1$ with values in $S^1$).
+
+\paragraph{Constants.} Let $A_1$ be the constant of the input statement at $\varepsilon/2$, $A_0$ the
+threshold of the linear-form Hal\'asz bound at $(a_1,b_1,\varepsilon)$,
+$B=\max(A_0,4/\varepsilon,3)$, and $A=A_1+B+B^2$.
+
+\paragraph{Proof.} Write $g_1=fu$ with $f=|g_1|$ and $u$ unimodular multiplicative, and let
+$S=\sum_{p\le x}(1-f(p))/p$.
+
+If $S\ge B$, bound $|g_2|\le 1$ and apply the linear-form bound to $\sum f(a_1n+b_1)/n$.
+
+If $S<B$, let $h$ be random multiplicative $\pm1$ with $\mathbb E h(n)=f(n)$ for
+$n\le N=a_1\lfloor x\rfloor+|b_1|+1$. Then the sum equals the expectation of the same sum with
+$g_1$ replaced by $hu$. Put $S_h=\sum_{p\le x}(1-h(p))/p\ge0$; then $\mathbb E S_h=S$.
+Since $|h(p)-f(p)|\le(1-h(p))+(1-f(p))$, the pretentious distances satisfy
+$D(g_1)-D(hu)\le S_h+S$. Hence on $\{S_h<B^2\}$ the input statement applies to $(hu,g_2)$ and gives
+$\tfrac\varepsilon2\log\omega$. In all cases the sum is at most the logarithmic mass
+$\le\log\omega+\log 2\le 2\log\omega$. Therefore each realisation is bounded by
+\[\tfrac\varepsilon2\log\omega+\frac{S_h}{B^2}\,2\log\omega,\]
+and taking expectations, using $S/B^2\le 1/B\le\varepsilon/4$, gives $\varepsilon\log\omega$.
+\end{document}

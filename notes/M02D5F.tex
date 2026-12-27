@@ -1,0 +1,26 @@
+\section*{M02D5F：MRT Lemma A.6（求和形式）}
+
+声明：\texttt{LowFreqBound.LemmaA6Statement} 与定理 \texttt{LowFreqBound.lemmaA6}
+（文件 \texttt{ShortSumsAux/LowFreqBound/LemmaA6.lean}）。
+
+\subsection*{结论}
+在 \texttt{ValidIntervals}、$\sqrt X\le X_0\le X$、$f$ 完全乘性且 $1$ 有界、
+$|t|\le X/2$、$|t-t_1|\le(\log X)^{1/16}$、
+$\mathbb D(f,n^{it_1};X)^2<\frac18\log\log X$、
+$0\le M\le\mathbb D(f,n^{iu};X)^2$（$|u|\le X$）下，
+\[
+  \frac1X\Bigl\|\sum_{I\subseteq\{1..J\}}(-1)^{\#I}\sum_{n\le X}g_I(n)f(n)n^{-it}\Bigr\|
+  \le C\Bigl(\frac{e^{-M/2}}{1+|t-t_1|}+(\log X)^{-1/16}\Bigr).
+\]
+
+\subsection*{证明}
+\begin{enumerate}
+\item 对每个 $I$ 用重整化引理（M02D5C），把 $t$ 处的和换成
+  $c\cdot$（$t_1$ 处的和），$c=X^{i(t_1-t)}/(1+i(t_1-t))$，误差 $\ll X(\log X)^{-1/10}$。
+  所需 $|t_1|\le X$ 由 $|t|\le X/2$ 与 $|t-t_1|\le(\log X)^{1/16}$ 推出。
+\item $t_1$ 处的容斥和用 M02D5E 的界；$|c|\le\min(1,\,2/(1+|t-t_1|))$。
+\item 误差共 $2^J$ 项。由条件 A2 与 $\eta<1/6$，对 $j\ge16$ 有
+  $\log Q_j\ge10800\log Q_{j-1}$，又 $\log Q_J\le\sqrt{\log X}$、$10800^{3/40}\ge2$，
+  故 $2^J\le 2^{15}(\log X)^{3/80}$，于是
+  $2^J(\log X)^{-1/10}\le 2^{15}(\log X)^{-1/16}$。
+\end{enumerate}

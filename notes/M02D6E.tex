@@ -1,0 +1,29 @@
+\section*{M02D6E: General Complex Hal\'asz Theorem and Dyadic Twisted Form}
+
+\subsection*{Formalized Statements}
+In \texttt{ShortSumsAux/HighFreqAux/ComplexHalasz.lean} (namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}), we provide:
+\begin{enumerate}
+  \item \texttt{complex\_halasz : ComplexHalaszStatement}, imported from \texttt{ComplexHalaszAux/Corollary.lean} (\texttt{M02D6E3}), establishing Granville--Soundararajan Corollary~1 (arXiv:math/9911246, \S\S 1--4) for general $1$-bounded completely multiplicative functions $f : \mathbb{N} \to \mathbb{C}$:
+  \[
+    \Bigl\|\sum_{1 \le n \le x} f(n)\Bigr\| \le C x \Bigl((M_0 + 1) e^{-M_0} + \frac{1}{T} + \frac{\log\log x}{\log x}\Bigr).
+  \]
+  \item \texttt{complex\_halasz\_interval : ComplexHalaszIntervalStatement}, establishing the dyadic twisted bound for $3 \le Y \le x \le Y^4$, $T \ge 1$, $M_0 \ge 0$, and $t \in \mathbb{R}$ with $M_0 \le D(f, n^{iy}; x)^2$ for all $|y - t| \le 2T$:
+  \[
+    \Bigl\|\sum_{\lfloor Y\rfloor \le n \le \lfloor 2Y\rfloor} f(n) n^{-1-it}\Bigr\| \le C \Bigl((M_0 + 1) e^{-M_0} + \frac{1}{T} + \frac{\log\log x}{\log Y}\Bigr).
+  \]
+\end{enumerate}
+
+\subsection*{Proof Outline for \texttt{complex\_halasz\_interval}}
+\begin{enumerate}
+  \item \textbf{Twisting}: Let $g(n) = f(n) n^{-it}$ for $n \ge 1$ ($g(0)=0$). Then $g$ is $1$-bounded and completely multiplicative, and $\texttt{primeDist}\;g\;y\;u = \texttt{primeDist}\;f\;(y+t)\;u$.
+  \item \textbf{Scale transfer}: For every integer $k \in [\lfloor Y\rfloor, \lfloor 2Y\rfloor]$ (so $k \ge 3$ and $Y \le k^2$), if $k < x$ then $\log x / \log k \le 4 \log Y / \log k \le 8$, so by \texttt{Selberg.mertens\_prime\_reciprocal\_interval},
+  \[
+    \texttt{primeDist}\;g\;y\;x - \texttt{primeDist}\;g\;y\;k \le 2 \sum_{k < p \le x} \frac{1}{p} \le 2(\log 8 + C_M) =: C_0.
+  \]
+  Setting $M_0' = \max(0, M_0 - C_0)$ yields $M_0' \le \texttt{primeDist}\;g\;y\;k$ for all $|y| \le 2T$, and $(M_0' + 1)e^{-M_0'} \le e^{C_0}(M_0 + 1)e^{-M_0}$. Applying \texttt{complex\_halasz} at scale $k$ gives $\|S(k)\| \le K_1 k E$ uniformly for $a = \lfloor Y\rfloor \le k \le b = \lfloor 2Y\rfloor$, where $S(k) = \sum_{n=1}^k g(n)$ and $E = (M_0 + 1)e^{-M_0} + 1/T + \log\log x / \log Y$.
+  \item \textbf{Summation by parts}: Rewriting
+  \[
+    \sum_{n=a}^{b} \frac{g(n)}{n} = \frac{g(a)}{a} + \frac{S(b)}{b} - \frac{S(a)}{a} + \sum_{k=a}^{b-1} S(k)\Bigl(\frac{1}{k} - \frac{1}{k+1}\Bigr)
+  \]
+  and bounding each term (noting $1/a \le 2/\log Y \le 26 \log\log x / \log Y$ and $(b-a)/a \le 2$) yields the desired bound with $C = 26 + 4 K_1$.
+\end{enumerate}

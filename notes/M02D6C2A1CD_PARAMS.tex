@@ -1,0 +1,126 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{Notes for card \texttt{M02D6C2A1CD\_PARAMS}: parameter ranges for the Ford Lemma~5.2 split}
+\author{Voirilean session \texttt{6f70d0ce-5d86-44c4-8145-1f3720307d70}}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Delivered module.}
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/%
+VKZeroFreeAux/ExpSumLargeLambdaAux/BigLambdaAux/Params.lean},
+namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}.
+The locked target \texttt{Targets.M02D6C2A1CD\_PARAMS} asks for
+\[
+  \texttt{verify\_m02d6c2a1cd\_params : VKBigLambdaParamsStatement :=
+    vk\_big\_lambda\_params}.
+\]
+All definitions and the structure \texttt{VKBigLambdaParamsStatement} are taken
+from the immutable spec \texttt{Specs/VKBigLambda.lean}.
+
+\paragraph{Reference.}
+K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633,
+arXiv:1910.08209, Lemma~5.2 (p.~48) and \S5 (pp.~45--50); the parameter choices
+follow \texttt{docs/shared/notes/M02D6C2A1CD-split-plan.md}, \S1 and \S3.
+
+\paragraph{Parameters.}
+With $\lambda\ge 220$ we use $\mu_1=1/4$, $\mu_2=1/5$ (so
+$1-\mu_1-\mu_2=11/20$), $\varphi=4/3$, $\gamma=5/4$, $\sigma=1/2$, $D=30$, and
+\[
+  k=\Big\lfloor\frac{\lambda}{11/20}+0.000003\Big\rfloor,\quad
+  g=\Big\lfloor\frac{4\lambda}{3}+\frac12\Big\rfloor,\quad
+  h=\Big\lfloor\frac{5\lambda}{4}+\frac12\Big\rfloor,
+\]
+\[
+  T=g-h+1,\qquad s=\Big\lfloor\frac{h(T-1)}2\Big\rfloor+1,\qquad
+  \eta=\frac1{6g^{3/2}},\qquad M_1=N^{1/4},\quad M_2=N^{1/5}.
+\]
+The theorem \texttt{vk\_big\_lambda\_params} proves every field of
+\texttt{VKBigLambdaParamsStatement} simultaneously.
+
+\paragraph{Floor and range estimates.}
+Writing $x=\lambda/(11/20)+0.000003=\frac{20}{11}\lambda+3/10^6$ and using
+$\lfloor x\rfloor>x-1$ and $\lfloor x\rfloor\le x$ gives
+$1.8\lambda\le k\le1.82\lambda$ (hence $k\ge129$); similarly
+$\frac43\lambda-\frac12\le g\le\frac43\lambda+\frac12$ (hence $g\ge293$ and
+$g\le k$), and $\frac54\lambda-\frac12\le h\le\frac54\lambda+\frac12$
+(hence $h\ge275$ and $\lambda\le h$).  Since $h\le g$,
+$T=g-h+1$ fits
+\[
+  \frac{\lambda}{12}\le T\le\frac{\lambda}{12}+2,
+  \qquad T\ge19.
+\]
+For $s$, the floor inequalities give
+\[
+  \frac{h(T-1)}2 < s\le \frac{h(T-1)}2+1,
+\]
+which yields
+\[
+  \frac{\lambda^2}{22}\le s\le 0.0556\,\lambda^2,\qquad s\ge2.
+\]
+The non-polynomial bound $s\le2^g$ follows by first deriving $\lambda\le g$
+from the lower bound for $g$, hence $s\le0.0556\lambda^2\le g^2$, and then
+using $n^2\le2^n$ for all $n\ge4$ (proved by induction).
+
+\paragraph{The CC and CB hypotheses.}
+The bound $\lambda\le h$ proves the last clause of \texttt{hcc}; the first three
+are $1\le h$, $h\le g$ and $g\le k$.  For \texttt{hcb} we use the same range
+bounds to get $60\le g$, $9g\le10h$ and $h+2\le g$; the identity
+$T+h=g+1$ is immediate from $T=g-h+1$ and $h\le g$.  The estimate
+$2T\le s$ follows from $s\ge\lambda^2/22$ and
+$2T\le\lambda/6+4\le\lambda^2/22$.  Finally,
+\[
+  s\le\frac{h(T-1)}2+1\le\frac{(h-1)T}{2}\le\Big\lfloor\frac h2\Big\rfloor T,
+\]
+where the middle inequality is equivalent to $T\le h-2$, a consequence of
+$T\le\lambda/12+2$ and $h\ge5\lambda/4-1/2$ (indeed $h-T\ge7\lambda/6-5/2$).
+
+\paragraph{The \texttt{heta} inequalities.}
+Let $G=g$ (as a real number).  From \texttt{eta\_pow\_eq} we use
+$G^{3/2}=G\sqrt G$.  Then $\eta=1/(6G^{3/2})>0$.
+The inequalities $2/G^3<\eta$, $\eta\le1/(2G)$ reduce respectively to
+$12<G^{3/2}$ and $G\le G^{3/2}$, both following from
+$G\ge293$ and $\sqrt G\ge17$.  For the logarithmic hypotheses the key
+simplification is
+\[
+  D G^2\eta = 30G^2\cdot\frac1{6G^{3/2}} = 5\sqrt G,
+\]
+proved in \texttt{D\_g\_sq\_eta\_eq}.  Thus both logarithmic bounds reduce to
+\[
+  \frac{18}{G}\le\frac{4\log G}{5\sqrt G}\le\frac4{10}.
+\]
+For $x\ge293$ we show $4\log x/(5\sqrt x)\le4/10$ by writing
+$\log x=2\log\sqrt x$ and using $4\log u\le u$ for $u\ge17$; the latter follows
+from $\log u\le\log8+\log(u/8)\le\log8+u/8-1$ together with
+$\log8=\log(2^3)=3\log2<2.1$.  The lower bound follows from
+$\log x\ge4$ (since $e^4<60<293\le x$) and $\sqrt x\ge17$: after clearing
+positive denominators it becomes $22.5\le\sqrt x\log x$, which is immediate
+from $17\cdot4=68>22.5$.
+
+\paragraph{The $N$-dependent bounds (\texttt{hN}).}
+Assume $N\ge2$ and $e^{300\lambda^2}\le N$.  Then
+$\log N\ge300\lambda^2$.  The bounds $1\le M_1,M_2\le N$ follow from
+monotonicity of real powers.  To compare $M_2=N^{1/5}$ with $\lfloor M_1\rfloor$
+we first prove $N^{1/20}\ge2$; then
+\[
+  M_1=N^{1/4}=N^{1/5}N^{1/20}\ge2M_2,
+\]
+so $M_1\ge2$ and
+\[
+  \lfloor M_1\rfloor>M_1-1\ge\frac{M_1}{2}\ge M_2.
+\]
+Also $1\le\lfloor M_1\rfloor$ follows from $M_1\ge1$.
+Next, $M_2=N^{1/5}\ge e^{60\lambda^2}$, while $e^{60\lambda^2}\ge 60\lambda^2+1
+\ge200\lambda\ge100g$ (as $g\le2\lambda$ and $\lambda\ge220$), giving
+$100g\le M_2$.  Finally, $Dg^2\le60\lambda^2$ (from $g\le7\lambda/5$ and
+$D=30$), so
+\[
+  e^{Dg^2}\le e^{60\lambda^2}\le M_2.
+\]
+All of these are elementary real inequalities; no analysis, asymptotic or
+external theorems are used beyond Mathlib's basic lemmas on floors, real powers
+and logarithms.
+
+\end{document}

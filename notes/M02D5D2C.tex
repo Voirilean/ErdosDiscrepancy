@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D5D2C: Rankin / Euler-product bounds (Shiu, Lemmas 1, 3, 4)}
+All three bounds use one lemma: for a nonnegative completely multiplicative
+$f$ with $f(p)<1$ and a finite set $S$ of $M$-smooth integers,
+$\sum_{n\in S}f(n)\le\prod_{p\le M}(1-f(p))^{-1}$, together with
+$(1-x)^{-1}\le \exp\bigl(x/(1-x)\bigr)$.
+
+\textbf{C1 (\texttt{shiu\_smooth\_rankin}).} Count $n$ by $(z/n)^{\delta}\ge1$ and
+apply the lemma with $f(n)=n^{-\delta}$; $p^{\delta}-1\ge\delta\log p$.
+
+\textbf{C2 (\texttt{shiu\_smooth\_recip\_sum\_le}).} $f(n)=g(n)/n$, $x\le 1/2$,
+$x/(1-x)\le x+2x^2$, $\sum_p p^{-2}\le1$; $C=e^2$.
+
+\textbf{C3 (\texttt{shiu\_rough\_recip\_sum\_le}).} With $L=\log z$,
+$\delta=1-r\log r/(4L)\in[3/4,1]$, $y=z^{1/r}\ge2$ and $f(n)=g(n)/n^{\delta}$:
+$g(b)/b\le e^{-r\log r/8}f(b)$ for $b\ge z^{1/2}$,
+$x/(1-x)\le x+3x^2$ ($x\le 2/3$),
+$f(p)\le g(p)/p+(1-\delta)r^{1/4}\log p/p$, $f(p)^2\le p^{-3/2}$, and
+$\sum_{p\le y}\log p/p\le C_1\log y$. The error
+$\tfrac{C_1}{4}r^{1/4}\log r$ is at most $r\log r/16+K_3$. One may take
+$z_0=e^3$.
+
+Source: P. Shiu, J. Reine Angew. Math. 313 (1980), 161--170.
+\end{document}

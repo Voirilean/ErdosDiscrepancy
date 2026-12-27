@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D5D5: GHS Lemma 2.4, the two error sums of (2.4)}
+
+Source: Granville--Harper--Soundararajan, \emph{A new proof of Hal\'asz's theorem, and its
+consequences}, arXiv:1706.03749, Lemma 2.4. Lean: \texttt{ghsLemma24 : GHSLemma24Statement} in
+\texttt{HalaszProp/ErrorBound.lean}. For completely multiplicative $1$-bounded $f$,
+$y\ge 10$, $x\ge y^2$, $\eta=1/\log y$:
+\[
+\|\mathrm{TermA}\|+\|\mathrm{TermB}\|\le C\,x\log y/\log x .
+\]
+
+\paragraph{Term A.} Let $g(n)=\|f(n)\|\,w(n)$, where $w$ is completely multiplicative with
+$w(p)=1$ for $p\le y$ and $w(p)=p^{-\eta}$ for $p>y$. The norm of each summand is the
+corresponding term of the smooth/rough convolution for $g$ (\texttt{ghs\_convolution}), so
+$\|\mathrm{TermA}\|\le\sum_{n\le x}g(n)$. Apply \texttt{ghsShiu}, with
+$\sum_{p\le x}g(p)/p\le\sum_{p\le y}1/p+\sum_{y<p\le x}p^{-1-\eta}\le\log\log y+O(1)$.
+The second sum is bounded by cutting into blocks $y^k<p\le y^{k+1}$: each prime there has
+$p^{-\eta}\le e^{-k}$ and Mertens gives $\sum 1/p=O(1)$ on the block.
+
+\paragraph{Term B.} Take norms under the integral, use $|\Lambda_f|\le\Lambda$, and rearrange by
+the hyperbola identity
+$\sum_{N\le X}\sum_{m\mid N}F(m,N/m)=\sum_{m\le X}\sum_{j\le X/m}F(m,j)$ (twice). For
+$0\le\alpha\le 1/2$, $\sum_{k\le K}\Lambda(k)k^{-\alpha}\ll K^{1-\alpha}$ (from
+$\psi(N)\ll N$: first $\sum_{k\le N}\Lambda(k)/\sqrt k\ll\sqrt N$ by dyadic induction).
+This gives the bound
+\[
+x^{1-\alpha}\Big(\sum_{m\le x,\ y\text{-smooth}} m^{\alpha-1}\Big)
+\Big(\sum_{n\le x,\ y\text{-rough}} n^{-1-2\eta}\Big).
+\]
+The first factor is at most $\prod_{p\le y}(1-p^{\alpha-1})^{-1}\ll\log y$ (here
+$p^{\alpha}\le e$, $p^\alpha-1\le 3\alpha\log p$, and $\sum_{p\le y}\log p/p\ll\log y$); the
+second is at most $\prod_{y<p\le x}(1-p^{-1-2\eta})^{-1}\ll 1$. Finally
+$\int_0^{\eta}x^{1-\alpha}\,d\alpha\le x/\log x$.
+\end{document}

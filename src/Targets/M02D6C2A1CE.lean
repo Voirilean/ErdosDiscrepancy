@@ -1,0 +1,6 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.MidLambda
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+theorem verify_m02d6c2a1ce : VKExpSumLargeLambdaMidStatement :=
+  vk_exp_sum_large_lambda_mid

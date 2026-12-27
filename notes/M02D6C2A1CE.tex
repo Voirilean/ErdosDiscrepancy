@@ -1,0 +1,26 @@
+\section*{Card M02D6C2A1CE: Exponential Sum Bound for $87 \le \lambda \le 220$}
+
+\subsection*{Target and Declarations}
+\begin{itemize}
+  \item Target file: \texttt{src/Targets/M02D6C2A1CE.lean} (\texttt{verify\_m02d6c2a1ce : VKExpSumLargeLambdaMidStatement}).
+  \item Implementation file: \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/MidLambda.lean}.
+  \item Main theorem: \texttt{vk\_exp\_sum\_large\_lambda\_mid : VKExpSumLargeLambdaMidStatement}, in namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}.
+\end{itemize}
+
+\subsection*{Literature Alignment}
+This card establishes the existential-constant form of Lemma~5.3 of K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function}, Proc.~London Math.~Soc.~(3) \textbf{85} (2002), 565--633 (arXiv:1910.08209, \texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf}, p.~50), without a lower-bound restriction on $N$ since $\lambda = \log t / \log N$ lies in the compact interval $[87, 220]$. Following the split plan in \texttt{docs/shared/notes/M02D6C2A1C-ford5-split-plan.md}, we use the self-contained $r$-th van der Corput derivative test built on the general-$r$ modules already in mainline (\texttt{ExpSumMidLambdaAux.KusminLandau}, \texttt{ExpSumMidLambdaAux.LogPhaseDiff}, and \texttt{ExpSumMidLambdaAux.IteratedWeyl}).
+
+\subsection*{Proof Summary}
+Given $N \ge 2$, $t \ge N$ with $\lambda = \log t / \log N \in [87, 220]$, $N < R \le 2N$, and $0 < u \le 1$:
+\begin{enumerate}
+  \item Rewrite the summand $(n+u)^{-it} = e(f(n))$ with $f(x) = -\frac{t}{2\pi}\log(x+u)$ (\texttt{logPhase t u}).
+  \item Choose $r = \lceil \lambda \rceil \in [87, 220]$, $\delta = r + 1 - \lambda \in [1, 2)$, and $\theta = \delta / r \in [1/220, 2/3]$.
+  \item Set $c_r = \frac{1}{2}\bigl(1/(2 U_r)\bigr)^{1/r} \in [1/440, 1/2]$ and $H = \lfloor c_r N^\theta \rfloor$. For $N$ above an explicit absolute threshold $N_0$, we have $c_{\mathrm{low}} N^\theta \le H \le N$ with $c_{\mathrm{low}} = 1/880$ and $\log N \le N^{2^{-221}}$.
+  \item If $rH \le (R - N)/2$, every $r$-tuple of shifts $1 \le h_1,\dots,h_r \le H$ satisfies the \texttt{KLPhase} derivative bounds from \texttt{logPhase\_iterDelta\_KLPhase}, and \texttt{iterated\_weyl\_bound} yields
+  \[
+    \Bigl\|\sum_{N < n \le R} (n+u)^{-it}\Bigr\| \le C_{\mathrm{res}} N^{1 - c_0}, \qquad c_0 = 2^{-230}.
+  \]
+  If $rH > (R - N)/2$, the trivial bound $R - N < 2rH \le 220 N^{2/3} \le C_{\mathrm{res}} N^{1 - c_0}$ applies.
+  \item For $N < N_0$, the trivial bound $N = N^{c_0} N^{1 - c_0} \le N_0^{c_0} N^{1 - c_0}$ absorbs small $N$ into $C_0 = \max(C_{\mathrm{res}}, N_0^{c_0})$.
+  \item Finally, setting $D_0 = \frac{1}{87^2 c_0} > 0$, for every $\lambda \ge 87$ we have $1/(D_0 \lambda^2) = c_0 (87/\lambda)^2 \le c_0$, hence $N^{1 - c_0} \le N^{1 - 1/(D_0 \lambda^2)}$, completing the proof.
+\end{enumerate}

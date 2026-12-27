@@ -1,0 +1,61 @@
+\section*{M02D6C2A1CAI: Uniform Deficit Decay $\delta_0(k, r, \Delta)$ for $k \ge 129$}
+
+\subsection*{Target and Formal Declarations}
+\begin{itemize}
+  \item Target theorem: \texttt{Targets.M02D6C2A1CAI.verify\_m02d6c2a1cai}
+  \item Implementation module:
+    \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.DeficitDecay}
+  \item Exported declarations: \texttt{VKDeficitDecayStatement}, \texttt{vk\_deficit\_decay}
+\end{itemize}
+
+\subsection*{Literature Alignment}
+This card formalizes the uniform deficit decay estimate replacing Lemma~3.6 and
+Appendix Program~1 of Kevin Ford, \emph{Vinogradov's integral and bounds for the
+Riemann zeta function}, Proc.\ LMS 85 (2002), arXiv:1910.08209
+(\texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf}, \S\S3.5--3.6, pp.~22--28;
+see also \texttt{docs/shared/notes/M02D6C2A1CA-ford3-split-plan.md}).
+Because the parent card \texttt{M02D6C2A1CA} only asks for existential constants
+$\rho, \theta > 0$ and $\eta \le 0.001$, the uniform bound
+$\Delta(1 - 2/k) \le \delta_0(k, r, \Delta) \le \Delta(1 - 1/k)$ for all $k \ge 129$
+and $0.001 k^2 \le \Delta \le 0.5 k^2$ suffices to reach $\Delta_N \le 0.001 k^2$ in
+at most $4k$ steps without needing Program~1.
+
+\subsection*{Proof Outline}
+Write $y = 2\Delta - (k-r)(k-r+1)$ and $\varphi^* = \frac{2k}{2rk + y}$.
+Using the polynomial identity $k^2 + k + r^2 - r - 2\Delta = 2rk - y$, the
+one-step deficit becomes
+\[
+  \delta_0(k, r, \Delta) = \Delta - \frac{2ky}{2rk + y}
+    + \frac{\theta_1}{2}(2rk - y),
+\]
+where $\theta_i = \varphi_i - \varphi^*$. From Ford's recurrence (3.12),
+$\theta_J = \frac{2rk - y + J^2 - J}{4kr}\,\theta_{J+1} + \frac{J^2 - J}{4kr}\varphi^*$,
+where $0 \le \frac{2rk - y + J^2 - J}{4kr} \le \frac{1}{2}$ for $1 \le J \le j-1$.
+An elementary induction using the identity $\frac{1}{2}A(J+1) + (J^2 - J) = A(J)$
+for $A(J) = 2J^2 + 2J + 4$ yields
+\[
+  0 \le \theta_1 \le \frac{\theta_j}{2^{j-1}} + \frac{2\varphi^*}{kr},
+  \qquad \theta_j = \frac{1}{r} - \varphi^* = \frac{y}{r(2rk+y)}.
+\]
+
+\begin{enumerate}
+  \item \textbf{Small deficit ($\Delta \le k$)}: choose $r = k$, so $y = 2\Delta$,
+    $\varphi^* = \frac{k}{k^2+\Delta} \ge \frac{1}{k+1}$, and $j = \mathrm{VKJ}(k,k,\Delta) \ge 2$.
+    Since $\theta_1 \ge 0$, $\delta_0 \ge \Delta - \frac{2k\Delta}{k^2+\Delta} \ge \Delta(1 - 2/k)$.
+    Since $\Delta \ge 0.001\cdot 129^2 > 16$, we have
+    $\theta_1 \le \frac{\Delta/2 + 2}{k(k^2+\Delta)} \le \frac{\Delta}{k(k^2+\Delta)}$,
+    which directly yields $\delta_0 \le \Delta(1 - 1/k)$.
+  \item \textbf{Large deficit ($k < \Delta \le 0.5 k^2$)}: choose
+    $r = \lfloor k - \Delta/k + 1 \rfloor \in [65, k]$, and set $t = k - r \in [\Delta/k - 1, \Delta/k)$.
+    Then $2rk + y \le 2k(k+1)$ (giving (3.11)) and
+    $y \ge 1.5\Delta - \Delta/k \ge 182 = (15-1)(15-2)$, so $j \ge 15$.
+    For the lower bound, the polynomial identity
+    \[
+      \Delta(2rk + y) - k^2 y = (kt - \Delta)^2 + (\Delta - t^2)\Delta + (k^2 - \Delta)t \ge 0
+    \]
+    gives $\frac{2ky}{2rk+y} \le \frac{2\Delta}{k}$, hence $\delta_0 \ge \Delta(1 - 2/k)$.
+    For the upper bound, $\frac{2ky}{2rk+y} \ge \frac{2k(1.5\Delta - \Delta/k)}{2k(k+1)} \ge 1.4\,\frac{\Delta}{k}$,
+    while $2^{j-1} \ge 2^{14} = 16384$ and $r \ge k/2$ give
+    $\frac{\theta_1}{2}(2rk - y) \le 0.01\,\frac{\Delta}{k} + 0.1\,\frac{\Delta}{k} = 0.11\,\frac{\Delta}{k}$,
+    yielding $\delta_0 \le \Delta(1 - 1.29/k) \le \Delta(1 - 1/k)$.
+\end{enumerate}

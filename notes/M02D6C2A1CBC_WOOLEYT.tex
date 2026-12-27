@@ -1,0 +1,85 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{Card \texttt{M02D6C2A1CBC\_WOOLEYT}}
+
+This note records the module
+\texttt{src/ErdosDiscrepancy/Impl/VKNonSingularAux/Taylor.lean}
+(flat namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}),
+which provides the declaration \texttt{VKTaylorStatement} and its proof
+\texttt{vk\_taylor}.  It is the base child (\texttt{T}) of the split
+\texttt{M02D6C2A1CBC\_WOOLEY} of Ford's Lemma~2.4 (T.~D.~Wooley, \emph{A note
+on simultaneous congruences}, J.\ Number Theory 58 (1996) 288--297; see
+\texttt{docs/shared/papers/Wooley1996-SimultaneousCongruences.pdf}), item~1 of
+the elementary route in \texttt{docs/shared/notes/M02D6C2A1CBC\_WOOLEY-plan.md}.
+The same first-order expansion is Theorem~9.2 / \S9.2 of J.~Matoušek,
+\emph{Polynomials} (Mathematics++ lecture notes), and \S5 of X.~Chen,
+N.~Kayal, A.~Wigderson, \emph{Partial derivatives in arithmetic complexity
+and beyond}.
+
+\paragraph{Statement (\texttt{VKTaylorStatement}).}
+For every commutative ring $S$ (no field assumption), every $d\in\mathbb{N}$,
+every $f\in S[X_1,\dots,X_d]$, every $y,h:\mathrm{Fin}\ d\to S$ and every
+$t\in S$ there exists $r\in S$ with
+\[
+  f(y + t\,h) \;=\; f(y) \;+\; t\sum_{i=1}^{d} h_i\,(\partial_i f)(y)
+  \;+\; t^2\,r,
+\]
+where $(\partial_i f)$ is \texttt{MvPolynomial.pderiv i f}.  In Lean:
+\[
+\begin{array}{l}
+\texttt{def VKTaylorStatement : Prop :=}\\
+\quad \texttt{forall (S : Type) [CommRing S] (d : Nat)
+  (f : MvPolynomial (Fin d) S)}\\
+\quad\quad \texttt{(y h : Fin d -> S) (t : S), exists r : S,}\\
+\quad\quad\quad \texttt{MvPolynomial.eval (fun i => y i + t * h i) f =}\\
+\quad\quad\quad\quad \texttt{MvPolynomial.eval y f +}\\
+\quad\quad\quad\quad\quad \texttt{t * (sum i : Fin d,
+  h i * MvPolynomial.eval y (MvPolynomial.pderiv i f)) +}\\
+\quad\quad\quad\quad\quad \texttt{t \string^ 2 * r}
+\end{array}
+\]
+and \texttt{theorem vk\_taylor : VKTaylorStatement}.
+
+\paragraph{Proof route.}
+Induction on $f$ via \texttt{MvPolynomial.induction\_on} (cases
+\texttt{C}, \texttt{+}, \texttt{*\,X i}); the predicate
+\texttt{VKTaylorAt f} is the statement above with $f$ fixed.
+\begin{enumerate}
+  \item $f = C(a)$: $\partial_i C(a) = 0$, so $r = 0$ works.
+  \item $f = X_n$: $\partial_i X_n = \delta_{in}$, hence
+    $\sum_i h_i(\partial_i X_n)(y) = h_n$ and again $r = 0$ works.
+  \item $f = g + g'$: if $r_g$, $r_{g'}$ are the remainders for $g$, $g'$, then
+    $\partial_i(g+g') = \partial_i g + \partial_i g'$ (additivity of the
+    derivation) so $r = r_g + r_{g'}$ works; all manipulations are ring
+    identities.
+  \item $f = g \cdot q$: writing $G = g(y)$, $Q = q(y)$,
+    $A = \sum_i h_i(\partial_i g)(y)$, $B = \sum_i h_i(\partial_i q)(y)$ and
+    $g(y+th) = G + tA + t^2 r_g$, $q(y+th) = Q + tB + t^2 r_q$, one has
+    \[
+      g(y+th)\,q(y+th) = GQ + t\,(AQ + GB) + t^2 R
+    \]
+    with
+    \[
+      R = r_g Q + r_q G + AB + t\,(r_g B + r_q A) + t^2\, r_g r_q,
+    \]
+    and the linear coefficient matches because
+    $\partial_i(gq) = (\partial_i g)\,q + g\,(\partial_i q)$
+    (\texttt{MvPolynomial.pderiv\_mul}).  All terms of order $\ge 3$ in $t$
+    are absorbed into $t^2 R$.
+\end{enumerate}
+The case $f = g \cdot X_n$ of \texttt{MvPolynomial.induction\_on} is closed by
+the product case applied to $g$ and $X_n$.  Every step is a polynomial
+identity over an arbitrary commutative ring; no invertibility of $2$ or domain
+assumption is needed.
+
+\paragraph{Usage downstream.}
+\texttt{vk\_taylor} is consumed by the sibling children of the Wooley split:
+the formal implicit function theorem over $K[[X]]$ (\texttt{FormalIFT}) uses it
+with $t = X^n$ to identify the coefficient of $X^n$, and the Hensel bridge
+(\texttt{HenselBridge}) uses it with $t = p^m$ to lift non-singular solutions
+modulo $p^m$ to modulo $p^{m+1}$.
+
+\end{document}

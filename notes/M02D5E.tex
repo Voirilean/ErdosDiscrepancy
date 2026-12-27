@@ -1,0 +1,37 @@
+\section*{M02D5E：容斥和在 $t_1$ 处的 Hal\'asz 界（MRT (A.9)）}
+
+声明：\texttt{LowFreqBound.HalaszSummatoryBoundStatement} 与定理
+\texttt{LowFreqBound.halaszSummatoryBound}（文件
+\texttt{ShortSumsAux/LowFreqBound/HalaszBound.lean}）。
+
+\subsection*{结论}
+在 \texttt{ValidIntervals}、$\sqrt X\le X_0\le X$、$f$ 完全乘性且 $1$ 有界、
+$|t_1|\le X/2+(\log X)^{1/16}$、$\mathbb D(f,n^{it_1};X)^2<\frac18\log\log X$、
+$0\le M\le\mathbb D(f,n^{iu};X)^2$（$|u|\le X$）下，
+\[
+  \frac1X\Bigl\|\sum_{I\subseteq\{1..J\}}(-1)^{\#I}\sum_{n\le X}g_I(n)f(n)n^{-it_1}\Bigr\|
+  \le C\bigl(e^{-M/2}+(\log X)^{-1/16}\bigr).
+\]
+
+\subsection*{证明结构}
+\begin{enumerate}
+\item $\log X\le 100$ 时用平凡界。
+\item 对每个 $I$，$F_I=g_I\cdot f\cdot n^{-it_1}$ 完全乘性且 $1$ 有界，应用
+  \texttt{ghsProp21}，取 $y=Q_J$、$T=(\log X)^2$。条件 $4T^2\le y$ 来自
+  $P_J>(\log X/2)^{48}$（由 $J$ 的极大性与 A1 得到）。
+\item 带符号的 $I$ 求和只作用在光滑部分 \texttt{ghsS} 上；大素数部分
+  \texttt{ghsL} 与 $\Lambda$ 和 \texttt{ghsLambdaSum} 与 $I$ 无关。
+  光滑部分与粗糙部分的乘积用 \texttt{lemmaA8} 化为单个 Euler 积。
+\item 两个 $\Lambda$ 和用权为 $\Lambda(m)$ 的均值定理
+  （\texttt{primeMeanValue}：光滑截断、Plancherel 与短区间 Chebyshev 界）。
+\item Euler 积在矩形上的上确界用最大模原理从直线 $\Re s=1+1/\log X$ 传到内部。
+\item 对 $\alpha,\beta$ 积分，乘以 $\#\mathcal P(\{1..J\})=2^J\le 2(\log X)^{1/4}$
+  吸收余项。
+\end{enumerate}
+
+\subsection*{说明}
+\begin{itemize}
+\item 结论里没有用到假设 $\mathbb D(f,n^{it_1};X)^2<\frac18\log\log X$；
+  按任务卡保留在陈述中。
+\item 供 M02D5F 使用。
+\end{itemize}

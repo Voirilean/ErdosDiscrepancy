@@ -1,0 +1,76 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\section*{Wooley's Lemma 2.4 for diagonal systems}
+
+This module provides the reusable counting tool needed by Ford's Lemma 3.2
+(and later Vinogradov-integral arguments): the diagonal specialisation of
+Wooley's Lemma 2.4, i.e. the nonsingular congruence-counting lemma for a
+square system
+\[
+  \sum_{i=1}^{n}\varphi_j(z_i)\equiv m_j \pmod{p^s}\qquad(1\le j\le n),
+\]
+where the Jacobian determinant
+\[
+  J(z)=\det\bigl(\varphi_j'(z_i)\bigr)_{1\le i,j\le n}
+\]
+is coprime to $p$.  The statement is `VKWooleyDiagonalStatement`, proved
+as `vk_wooley_diagonal`.
+
+\paragraph{Literature alignment.}
+The result is the diagonal form of Lemma 2.4 of K. Ford,
+\emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. 85 (2002), 385--420, which is attributed there to
+T. D. Wooley.  The elementary proof follows T. D. Wooley,
+\emph{Note on simultaneous congruences}, J. Number Theory 58 (1996),
+288--297; see also the diploma/paper copy in
+\nolink{http://www.math.purdue.edu/~twooley/publ/1996%20SIMCON.pdf}
+(the paper is available in `docs/shared/papers/Wooley1996-SimultaneousCongruences.pdf`).
+The key elementary ingredient is an effective elimination bound: a
+univariate eliminant polynomial of degree at most the product of the
+degrees $d_j=\deg\varphi_j$.
+
+\paragraph{Proof structure.}
+\begin{enumerate}
+\item \textbf{Reduction modulo $p$.}  Hensel uniqueness (proved here by an
+  elementary induction on $s$, using first-order Taylor expansion for
+  square-zero differences in $\mathbb Z/p^s$) shows that reduction
+  modulo $p$ is injective on nonsingular solutions.  It therefore
+  suffices to count nonsingular solutions over the field
+  $\mathbb F_p=\mathbb Z/p\mathbb Z$.
+\item \textbf{Eliminant relation.}  In a polynomial ring $K[x_1,\dots,x_n]$
+  one has more monomials
+  $(\prod_j G_j^{a_j})\,L^b$ with $b\le B=\prod_j d_j$ and weighted
+  total degree $\le D$ than the dimension of the space of polynomials
+  of total degree $\le D$ (comparing with the monomial basis and the
+  stars-and-bars count of exponents).  Hence there is a nonzero linear
+  relation among them over $K$.  A Combinatorial-Nullstellensatz type
+  degree bound (`card_pair_gt_choose`, `exists_eliminant_relation`)
+  supplies an eliminant polynomial of degree at most $B$ in the last
+  variable.
+\item \textbf{Generic perturbation by formal power series.}  Passing to
+  the rational function field $K'=\operatorname{Frac}
+  (K[X_1,\dots,X_n])$ gives a linear form $L=\sum_i \gamma_i x_i$
+  separating the finitely many solutions.  A further formal variable
+  $\varepsilon$ and coefficient ring $R=K'[Y_1,\dots,Y_n]$ perturb the
+  target to $m+\varepsilon Y$, and the invertible Jacobian yields a
+  unique formal power-series solution $y(\varepsilon)\in R[[\varepsilon]]^n$
+  (`exists_formal_solution`, coefficient recursion).
+\item \textbf{Root count.}  Evaluating the eliminant relation on
+  $y(\varepsilon)$ shows that the first coordinates of all nonsingular
+  solutions are distinct roots of a univariate polynomial of degree at
+  most $B$ over the fraction field of the power-series ring.
+  The generic variables $Y_j$ keep this polynomial nonzero
+  (`rootQp_ne_zero`), hence a field has at most $B$ roots.
+\end{enumerate}
+For $n=0$ the empty tuple gives the unique empty solution and the empty
+product is $1$; for $n=1$ the argument reduces to the usual one-variable
+root bound together with Hensel uniqueness.
+
+\paragraph{Remarks on formalisation.}
+The file is self-contained (imports only `Mathlib`) and has no
+`sorry`, `admit`, `axiom`, `native_decide`, `implemented_by`, or
+`unsafe`.  Auxiliary names are private to the implementation file.
+\end{document}

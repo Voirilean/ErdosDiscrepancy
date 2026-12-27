@@ -1,0 +1,210 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Maintenance note: restoring Ford's definition $t=k-h+1$ in the\\
+pinned statement \texttt{VKSmoothSystemStatement} of \texttt{M02D6C2A1CB}}
+\author{Voirilean maintenance session \texttt{FIX\_M02D6C2A1CB\_TREL}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference and the defect}
+\begin{itemize}
+  \item K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+    function}, Proc. London Math. Soc. (3) \textbf{85} (2002), 565--633,
+    arXiv:1910.08209;
+    \texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf}.
+    Theorem~4 is stated on p.~7 (journal p.~571), and the parameter $t$ is
+    defined at the beginning of \S4, p.~30 (journal p.~594):
+    \[
+      t = k-h+1
+    \]
+    (``Suppose $k\ge h\ge 2$ and set $t=k-h+1$''), before Lemma~4.1 and the
+    proof of Theorem~4.  Theorem~4 is only asserted for this $t$.
+  \item The pinned statement of \texttt{M02D6C2A1CB} in
+    \texttt{docs/shared/notes/M02D6C2A1C-ford5-split-plan.md}, \S1, quantified
+    $t$ as a \emph{free} integer (the only constraints on $t$ were $1\le t$ and
+    $2t\le s\le \lfloor h/2\rfloor t$).  In that form the statement is false.
+  \item Shared analysis note: \texttt{docs/shared/notes/M02D6C2A1CB-statement-fix.md}.
+    The addendum to the split plan records the defect and points to this
+    maintenance card.
+\end{itemize}
+
+\section*{Explicit counterexample to the free-$t$ statement}
+Take
+\[
+  k=60,\quad h=54,\quad t=1,\quad s=2,\quad D=10,\quad
+  \eta=\frac{13}{10000},\quad P=e^{200000}.
+\]
+Every displayed hypothesis of the pinned (free-$t$) statement holds:
+\begin{itemize}
+  \item $k=60\ge 60$, $9k=540\le 540=10h$, $h+2=56\le 60$,
+    $1\le t=1$, $2t=2\le s=2\le \lfloor h/2\rfloor t=27$.
+  \item $D=10\ge 10$ and $P=e^{200000}\ge e^{Dk^2}=e^{36000}$.
+  \item $2/k^3=2/216000\approx 9.26\cdot 10^{-6}
+    <\eta=0.0013\le 1/(2k)=1/120\approx 0.008333$.
+  \item
+    \[
+      \frac{4\log k}{Dk^2\eta}
+      =\frac{4\log 60}{10\cdot 60^2\cdot 0.0013}
+      =0.349943979\ldots
+      \in\left[\frac{18}{k},\frac{4}{10}\right]=[0.3,0.4].
+    \]
+\end{itemize}
+For these data the exponent of $P$ on the right-hand side is
+\begin{align*}
+  E
+  &=2s-\frac{t}{2}(h+k)+\frac{t(t-1)}{2}
+    +\frac{\eta s^2}{2t}+ht\,e^{-s/(ht)}\\
+  &=4-57+0+\frac{0.0013\cdot 4}{2}+54\,e^{-1/27}\\
+  &=4-57+0.0026+52.036583992\ldots
+  =-0.960816007\ldots<0,
+\end{align*}
+and the exponential prefactor is
+\begin{align*}
+  C&=\frac{s^2}{t}+\frac{10.5\,t\log^2 k}{Dk\eta^2}
+    -s\Bigl(\Bigl(\frac1\eta+h\Bigr)\Bigl(1-\frac1h\Bigr)^{s/t}-h\Bigr)
+      \log\frac1{10\eta}\\
+   &=4+173588.168283\ldots-6418.867406\ldots
+   =167173.300877\ldots .
+\end{align*}
+Since $\log P=200000$,
+\[
+  \log(\mathrm{RHS})=C+E\log P
+  =167173.300877\ldots-0.960816007\ldots\cdot 200000
+  =-24989.900669\ldots<0,
+\]
+so $\mathrm{RHS}<1$ (indeed $\mathrm{RHS}=e^{-24989.9\ldots}$).
+On the other hand, $1\in C(P,P^\eta)$ because the prime-factor condition is
+vacuous for $n=1$, and the diagonal tuples
+$x=y=(1,\dots,1)\in C(P,P^\eta)^s$ satisfy all the equations
+$\sum_i x_i^j=\sum_i y_i^j$, so the left-hand side is
+\[
+  J_{s,k,h}(C(P,P^\eta))\ge 1>\mathrm{RHS}.
+\]
+Thus the free-$t$ pinned statement is false already at $P=e^{200000}$; the
+same computation shows it cannot be repaired by changing constants, because
+with $t=1$, $s=2$ the exponent $E$ is strictly negative while the left-hand
+side is at least $1$.
+
+\section*{The fix}
+Add Ford's \S4 definition of $t$ to the statement, written without subtraction
+as
+\[
+  t+h=k+1 \qquad(\Longleftrightarrow\qquad t=k-h+1).
+\]
+This is not a weakening of Theorem~4: it is exactly the hypothesis under which
+Ford proves Theorem~4 (together with $h+2\le k$, which gives $t\ge 3$).
+The corrected definition is
+\begin{verbatim}
+import Mathlib
+
+noncomputable section
+
+open scoped BigOperators Classical
+
+namespace ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+/-- `C(P,R)`: the set of positive integers `n ≤ P` all of whose prime factors lie in
+`(√R, R]` (Ford, arXiv:1910.08209, §2). -/
+def VKSmoothSet (P R : ℝ) : Finset ℕ :=
+  (Finset.Icc 1 ⌊P⌋₊).filter (fun n =>
+    ∀ p ∈ Finset.Icc 1 ⌊P⌋₊, p.Prime → p ∣ n → Real.sqrt R < (p : ℝ) ∧ (p : ℝ) ≤ R)
+
+/-- The incomplete Vinogradov count `J_{s,k,h}(B)` of Ford (1.8): the number of pairs of
+`s`-tuples in `B` with `∑ i, x_i^j = ∑ i, y_i^j` for all `h ≤ j ≤ k`. -/
+def VKIncompleteCount (s k h : ℕ) (B : Finset ℕ) : ℕ :=
+  Fintype.card { xy : (Fin s → B) × (Fin s → B) //
+    ∀ j ∈ Finset.Icc h k, ∑ i : Fin s, ((xy.1 i : ℕ) ^ j) = ∑ i : Fin s, ((xy.2 i : ℕ) ^ j) }
+
+/-- Ford Theorem 4 (p. 7), with the paper's §4 definition `t = k - h + 1` of `t`
+(equivalently `t + h = k + 1`) made explicit.  For `k ≥ 60`, `0.9k ≤ h ≤ k-2`,
+`2t ≤ s ≤ ⌊h/2⌋ t`, `D ≥ 10`, `P ≥ e^{Dk²}` and `η` satisfying (1.10), one has
+`J_{s,k,h}(C(P,P^η)) ≤ e^C P^{2s - (t/2)(h+k) + t(t-1)/2 + ηs²/(2t) + ht exp(-s/(ht))}`. -/
+def VKSmoothSystemStatement : Prop :=
+  ∀ (k h t s : ℕ), 60 ≤ k → 9 * k ≤ 10 * h → h + 2 ≤ k → t + h = k + 1 → 1 ≤ t →
+    2 * t ≤ s → s ≤ (h / 2) * t →
+    ∀ (D η P : ℝ), 10 ≤ D → Real.exp (D * (k : ℝ) ^ 2) ≤ P →
+      2 / (k : ℝ) ^ 3 < η → η ≤ 1 / (2 * (k : ℝ)) →
+      18 / (k : ℝ) ≤ 4 * Real.log (k : ℝ) / (D * (k : ℝ) ^ 2 * η) →
+      4 * Real.log (k : ℝ) / (D * (k : ℝ) ^ 2 * η) ≤ 0.4 →
+      (VKIncompleteCount s k h (VKSmoothSet P (P ^ η)) : ℝ) ≤
+        Real.exp ((s : ℝ) ^ 2 / (t : ℝ) +
+            10.5 * (t : ℝ) * (Real.log (k : ℝ)) ^ 2 / (D * (k : ℝ) * η ^ 2) -
+            (s : ℝ) * ((1 / η + (h : ℝ)) * (1 - 1 / (h : ℝ)) ^ ((s : ℝ) / (t : ℝ)) - (h : ℝ)) *
+              Real.log (1 / (10 * η))) *
+          P ^ (2 * (s : ℝ) - ((t : ℝ) / 2) * ((h : ℝ) + (k : ℝ)) +
+            (t : ℝ) * ((t : ℝ) - 1) / 2 + η * (s : ℝ) ^ 2 / (2 * (t : ℝ)) +
+            (h : ℝ) * (t : ℝ) * Real.exp (-(s : ℝ) / ((h : ℝ) * (t : ℝ))))
+
+end ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+\end{verbatim}
+In mathematical notation, the corrected statement says: for integers
+$k\ge 60$, $0.9k\le h\le k-2$, $t+h=k+1$, $1\le t$,
+$2t\le s\le\lfloor h/2\rfloor t$, and reals $D\ge 10$,
+$P\ge e^{Dk^2}$, $2/k^3<\eta\le 1/(2k)$,
+$18/k\le 4\log k/(Dk^2\eta)\le 0.4$, one has
+\[
+  J_{s,k,h}\bigl(C(P,P^\eta)\bigr)
+  \le e^{C}P^{\,2s-\frac{t}{2}(h+k)+\frac{t(t-1)}{2}
+  +\frac{\eta s^2}{2t}+ht\,e^{-s/(ht)}},
+\]
+where $J_{s,k,h}(B)$ is Ford's incomplete count (1.8),
+$C(P,R)=\{1\le n\le P:\ p\mid n\Rightarrow \sqrt R<p\le R\}$ is Ford's
+$C(P,R)$ of \S2, and
+\[
+  C=\frac{s^2}{t}+\frac{10.5\,t\log^2 k}{Dk\eta^2}
+    -s\Bigl(\Bigl(\frac1\eta+h\Bigr)\Bigl(1-\frac1h\Bigr)^{s/t}-h\Bigr)
+      \log\frac1{10\eta}.
+\]
+The new file
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/SmoothSystemBound.lean}
+is definition-only: it contains no \texttt{sorry}, \texttt{admit},
+\texttt{axiom}, \texttt{native\_decide}, \texttt{implemented_by} or
+\texttt{unsafe}, and does not import \texttt{Targets}.  The locked target
+\texttt{src/Targets/M02D6C2A1CB.lean} (when claimed) resolves its wrapper
+\texttt{verify\_m02d6c2a1cb : VKSmoothSystemStatement :=
+vk\_smooth\_system\_bound} from the same namespace, so it needs no change;
+the future owner of \texttt{M02D6C2A1CB} adds
+\texttt{theorem vk\_smooth\_system\_bound : VKSmoothSystemStatement} to this
+file.  No \texttt{Specs/} file and no other module is modified.
+
+\section*{Downstream \S4 proof route (with $t=k-h+1$ in force)}
+\begin{enumerate}
+  \item \textbf{Preliminaries.} Lemma~2.1 (primes in short intervals, from
+    explicit PNT / Rosser--Schoenfeld), Lemma~2.2 (lower bound
+    $|C(R^u,R)|\ge \frac{\delta w}{(w+1)!}R^u/\log R$), Lemma~2.3 (upper
+    bound $|C(R^u,R)|\le R^u(2/u)^u$), Lemma~2.4 (number of solutions of a
+    nonsingular system of congruences is at most $k_1\cdots k_d$), and
+    Proposition~ZRD (zero-free-region-free reduction of
+    $J_{s,k,1}(B)$ to $J_{s,g,h}(B)$).
+  \item \textbf{Lemma 4.1} (p.~30): efficient differencing with primes in
+    $(P^{1/r},P^{1/r}R]$ and the explicit prime table below $7300$, giving
+    the recursive bound for $J_{s,k,h}(C(P,R))$ in terms of
+    $J_{s-t,k,h}(C(P/q,R))$.
+  \item \textbf{Lemma 4.2} (p.~36): iteration with
+    $P_j=P^{\alpha^{L-j}}$, $M_j=P^{\alpha^{L-j}}R^{-h(1-\alpha^{L-j})}$,
+    $\alpha=1-1/h$, yielding
+    $J_{Lt,k,h}(C(P,R))\le (10\eta)^{tL((1/\eta+h)\alpha^{L-1}-h)}C_L\cdots$.
+  \item \textbf{Lemma 4.3}: $\max_{j\ge 2}E_j\le
+    \frac{4\log k}{\eta}\bigl(1+h(1+(1-x)\log(1-x)/x)\bigr)$.
+  \item \textbf{Theorem 4}: write $s=Lt+u$ with $0\le u\le t$, choose
+    $2\le L$, $L+1\le h/2$, apply Lemmas~4.2--4.3, and conclude with the
+    H\"older interpolation (4.19).
+\end{enumerate}
+After this maintenance card, any split of \texttt{M02D6C2A1CB} along \S4 must
+state every sublemma with Ford's $t=k-h+1$ in force (or with $t$ a parameter
+together with $t+h=k+1$).
+
+\section*{Files touched}
+Only the two paths in the \texttt{ownedPaths} of
+\texttt{FIX\_M02D6C2A1CB\_TREL}:
+\begin{itemize}
+  \item \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/SmoothSystemBound.lean}
+    (new definition-only file);
+  \item \texttt{notes/FIX\_M02D6C2A1CB\_TREL.tex} (this note).
+\end{itemize}
+No \texttt{Targets/}, \texttt{Specs/}, or other file is changed; in particular
+no \texttt{vk\_smooth\_system\_bound} theorem is added here (that belongs to a
+future session claiming \texttt{M02D6C2A1CB} with the corrected contract).
+\end{document}

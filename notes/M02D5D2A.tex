@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{M02D5D2A: The Selberg upper bound sieve for rough numbers}
+\author{Erd\H{o}s discrepancy formalization (Voirilean)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Statement}
+
+The file \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/LowFreqBound/HalaszProp/Shiu/SelbergBound.lean}
+(module \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.HalaszProp.Shiu.SelbergBound},
+namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.ShiuAux})
+proves \texttt{ShiuAux.shiu\_selberg\_bound}, which is the statement verified by
+\texttt{src/Targets/M02D5D2A.lean} (\texttt{verify\_m02d5d2a}):
+\[
+  \exists C>0,\ \forall X\ge 0,\ \forall Z\ge 2,\qquad
+  \#\{1\le n\le \lfloor X\rfloor : q(n) > Z\} \;\le\; C\Big(\frac{X}{\log Z}+Z^{2}\Big),
+\]
+where $q(n)$ denotes the least prime factor of $n$ (so $q(n)>Z$ means: every prime factor of $n$
+exceeds $Z$, i.e.\ \texttt{yRough Z n}; the integer $n=1$ is included).
+
+This is \emph{Shiu's Lemma 2} (P.~Shiu, \emph{A Brun--Titchmarsh theorem for multiplicative functions},
+J.\ Reine Angew.\ Math.\ \textbf{313} (1980), 161--170, p.~164) in the special case $k=1$, $a=1$:
+\[
+  \Phi(x,y;z) \;\le\; \frac{y}{\varphi(k)\log z} + z^{2}.
+\]
+The proof is the classical Selberg upper bound sieve (Halberstam--Richert, p.~104) with the
+optimal weights; it is completely self-contained and follows the plan in
+\texttt{docs/shared/notes/M02D5D2-shiu-plan.md}, \S M02D5D2A.
+
+\section*{Notation and the Selberg normaliser}
+
+For $R\ge 1$ put
+\[
+  D_R := \{d\in[1,R] : d\ \text{squarefree}\},\qquad
+  G(R) := \sum_{d\in D_R}\frac{1}{\varphi(d)} .
+\]
+In Lean: \texttt{sqf R}, \texttt{selG R}.
+
+\begin{lemma}[agreement with the Green--Tao normaliser]
+  For every $R$, $G(R) = \texttt{Selberg.sieveG}\ (\lambda x.\,1)\ (\lambda x.\,0)\ R$.
+\end{lemma}
+\begin{proof}
+  By \texttt{Selberg.identity\_form\_sieveH},
+  $\texttt{sieveH}\,q = \mu(q)^{2}/\varphi(q)$ for $q\ge 1$, and $\mu(q)^2\in\{0,1\}$ is the
+  indicator of squarefreeness (\texttt{ArithmeticFunction.moebius\_sq}); hence the sum defining
+  \texttt{sieveG} is exactly $G(R)$.
+\end{proof}
+
+Consequently, by \texttt{Selberg.identity\_sieveG\_log\_bound} (from
+\texttt{SelbergSieve.Impl.GreenTao.SieveComparison.Normalizer.Main}), there is $C_g>0$ with
+\[
+  |G(R)-\log R| \le C_g \qquad (R\ge 2).
+\]
+This is \texttt{selG\_log\_bound}. It supplies the lower bound $G(R)\ge \frac12\log R$ for
+$R\ge R_1$ (for a suitable explicit $R_1$).
+
+\section*{The optimal Selberg weights}
+
+For $e\in D_R$ set
+\[
+  Y_e := \frac{\mu(e)}{G(R)\,\varphi(e)},\qquad Y_e := 0 \text{ for } e\notin D_R,
+\]
+and for $d\in D_R$ define
+\[
+  \lambda_d := d \sum_{\substack{k\in D_R\\ d\mid k}} \mu(k/d)\,Y_k
+  \;=\; \frac{d}{G(R)}\sum_{\substack{k\in D_R\\ d\mid k}}\frac{\mu(k/d)\mu(k)}{\varphi(k)},
+  \qquad \lambda_d:=0 \text{ for } d\notin D_R .
+\]
+In Lean: \texttt{selY}, \texttt{selLam}.
+
+\begin{lemma}[dual identity]\label{lem:dual}
+  For every $e\in D_R$,
+  \[
+    \sum_{\substack{d\in D_R\\ e\mid d}} \frac{\lambda_d}{d} = Y_e = \frac{\mu(e)}{G(R)\varphi(e)}.
+  \]
+\end{lemma}
+\begin{proof}
+  Write $y_d=\lambda_d/d=\sum_{k\supseteq d}\mu(k/d)Y_k$. Then
+  \[
+    \sum_{d\supseteq e} y_d
+    = \sum_{k\supseteq e} Y_k \sum_{e\mid d\mid k}\mu(k/d)
+    = \sum_{k\supseteq e} Y_k \sum_{m\mid (k/e)}\mu(m)
+    = Y_e,
+  \]
+  because $\sum_{m\mid u}\mu(m)=[u=1]$ (M\"obius inversion, \texttt{sum\_moebius\_div\_divisors} and
+  \texttt{sum\_moebius\_filter} in Lean). Here the fact that $D_R$ is closed under taking divisors
+  (\texttt{sqf\_dvd\_mem}) is used to keep all sums inside $D_R$.
+\end{proof}
+
+\begin{lemma}[quadratic form]
+  \[
+    \sum_{d_1,d_2\in D_R} \frac{\lambda_{d_1}\lambda_{d_2}}{\operatorname{lcm}(d_1,d_2)}
+    = \sum_{e\in D_R}\varphi(e)\Big(\sum_{\substack{d\in D_R\\ e\mid d}}
+      \frac{\lambda_d}{d}\Big)^{2}
+    = \frac{1}{G(R)}.
+  \]
+\end{lemma}
+\begin{proof}
+  Use $\operatorname{lcm}(d_1,d_2)\,\gcd(d_1,d_2)=d_1d_2$ and $\gcd(d_1,d_2)=\sum_{e\mid\gcd}\varphi(e)$
+  (\texttt{Nat.sum\_totient}), swap the three sums and apply Lemma~\ref{lem:dual}:
+  \[
+    \sum_{e\in D_R}\varphi(e)\frac{\mu(e)^2}{G(R)^2\varphi(e)^2}
+    = \frac{1}{G(R)^2}\sum_{e\in D_R}\frac{1}{\varphi(e)}
+    = \frac{1}{G(R)} .
+  \]
+  In Lean: \texttt{selLam\_quadform}.
+\end{proof}
+
+\begin{lemma}[size of the weights]
+  $|\lambda_d|\le 1$ for every $d\ge 1$.
+\end{lemma}
+\begin{proof}
+  For $d\in D_R$, squarefreeness gives $\mu(k/d)\mu(k)=\mu(d)$ for every $k\in D_R$ divisible by
+  $d$ (\texttt{moebius\_div\_mul}), whence
+  $|\lambda_d| = \frac{d}{G(R)}\sum_{k\in D_R,\ d\mid k}\varphi(k)^{-1}$.
+  Using the identity $\sum_{m\mid d}\varphi(m)^{-1}=d/\varphi(d)$ for squarefree $d$
+  (\texttt{sum\_inv\_totient\_divisors}, proved by multiplicativity over the prime factorisation)
+  and $\varphi(k)=\varphi(d)\varphi(k/d)$ (as $k$ is squarefree), we rewrite
+  \[
+    |\lambda_d|=\frac1{G(R)}\sum_{m\mid d}\ \sum_{\substack{k\in D_R\\ d\mid k}}
+      \frac{1}{\varphi(m)}\cdot\frac{1}{\varphi(k/d)}
+    =\frac1{G(R)}\sum_{m\mid d}\ \sum_{\substack{k\in D_R\\ d\mid k}}
+      \frac{1}{\varphi(m\cdot(k/d))}.
+  \]
+  The map $(m,k)\mapsto m\cdot(k/d)$ is injective on
+  $d.\mathrm{divisors}\times\{k\in D_R : d\mid k\}$ (its value determines
+  $m=\gcd(m\cdot(k/d),d)$) and takes values in $D_R$; hence the double sum is at most
+  $\sum_{n\in D_R}\varphi(n)^{-1}=G(R)$. Thus $|\lambda_d|\le 1$.
+  In Lean: \texttt{selLam\_bound\_aux} and \texttt{selLam\_abs\_le\_one}.
+\end{proof}
+
+\section*{The sieve inequality and the double count}
+
+Let $Z\ge 2$ and $R=\lfloor Z\rfloor$. For every $n\ge 1$,
+\[
+  [\,n\text{ is }Z\text{-rough}\,] \;\le\;
+  \Big(\sum_{\substack{d\in D_R\\ d\mid n}}\lambda_d\Big)^{2}.
+\]
+Indeed, if $n$ is $Z$-rough then no $d\in D_R$ with $d>1$ divides $n$ (a prime factor of $D_R$
+would be $\le R\le Z$), so the sum equals $\lambda_1=1$ (\texttt{selLam\_one}); otherwise the
+right-hand side is a square, hence $\ge 0$. This is \texttt{selberg\_pointwise}.
+
+Summing over $N=\lfloor X\rfloor$ and expanding the square,
+\[
+  \#\{1\le n\le N : n \text{ } Z\text{-rough}\}
+  \le \sum_{d_1,d_2\in D_R}\lambda_{d_1}\lambda_{d_2}
+      \#\{1\le n\le N : \operatorname{lcm}(d_1,d_2)\mid n\}
+  = \sum_{d_1,d_2\in D_R}\lambda_{d_1}\lambda_{d_2}
+      \Big\lfloor\frac{N}{\operatorname{lcm}(d_1,d_2)}\Big\rfloor ,
+\]
+using $\operatorname{lcm}(d_1,d_2)\mid n\iff d_1\mid n\ \&\ d_2\mid n$ and
+$\#\{1\le n\le N: L\mid n\}=N/L$ (\texttt{sum\_sq\_expand}, \texttt{card\_multiples\_Icc}).
+By the quadratic form identity and $|\lfloor N/L\rfloor-N/L|\le 1$, $|\lambda_d|\le 1$,
+$|D_R|\le R$,
+\[
+  \sum_{d_1,d_2\in D_R}\lambda_{d_1}\lambda_{d_2}\Big\lfloor\frac{N}{\operatorname{lcm}(d_1,d_2)}\Big\rfloor
+  \le \frac{N}{G(R)} + R^{2},
+\]
+which is \texttt{rough\_card\_le}.
+
+\section*{Conclusion}
+
+Choose $R_1\ge 2$ with $\log R_1\ge 2C_g$ and $Z_1:=\max(4,2R_1)$.
+\begin{itemize}
+\item If $Z\ge Z_1$, then $R=\lfloor Z\rfloor\ge R_1$, hence
+  $\log R\ge \frac12\log Z$ and $G(R)\ge\frac12\log R\ge\frac14\log Z$, so
+  \[
+    \Phi(X,Z) \le \frac{X}{G(R)}+R^2 \le 4\frac{X}{\log Z}+Z^2 \le 4\Big(\frac{X}{\log Z}+Z^2\Big).
+  \]
+\item If $2\le Z\le Z_1$, the trivial bound $\Phi(X,Z)\le\lfloor X\rfloor+1\le X+1$ together
+  with $\log Z\le\log Z_1$ gives
+  $\Phi(X,Z)\le \max(1,\log Z_1)\,(X/\log Z+Z^2)$.
+\end{itemize}
+Taking $C=\max(4,\max(1,\log Z_1))+1$ gives \texttt{shiu\_selberg\_bound}.
+
+\end{document}

@@ -42,10 +42,21 @@ def VKReductionStatement : Prop :=
 
 ## 1. Children
 
-All files live under
+All implementation files live under
 `src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/Lemma51Aux/`
 (`Aux` below) and use the flat namespace
 `ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux`.
+
+**Immutable spec file.**  All definitions and statement predicates of this split
+(`VKWeight`, `VKReductionRHS`, `VKReductionStatement`, `VKe`, `VKGamma`, `VKPhaseExp`,
+`VKPhaseSum`, `VKNearestIntDist`, `VKPowerVec`, `VKPowerImage`, `VKTupleCount`,
+`VKPhaseTerm`, `VKInnerA`, `VKT`, `VKReductionDefsStatement`, `VKShiftStatement`,
+`VKHolderStatement`, `VKCountStatement`, `VKell`, `VKf`, `VKFourierStatement`,
+`VKMajorantStatement`) live in the immutable spec file
+`src/ErdosDiscrepancy/Specs/VKReduction.lean` (installed via the split's
+`specFiles`).  The six `Aux/*.lean` files import that spec file and only contain the
+proof of the corresponding theorem (pinned with `sorry` in `stubFiles`); child target
+types therefore never reference declarations from ephemeral stub modules.
 
 | code | file | statement | depends on |
 | --- | --- | --- | --- |
@@ -67,6 +78,9 @@ the `rpow_factor` identity in `VKReductionDefsStatement`.
 The authoritative pins are the `stubFiles` of the split.  Summary:
 
 ### `M02D6C2A1CC_DEFS` — `Aux/Defs.lean`
+
+`Aux/Defs.lean` proves `vk_reduction_defs : VKReductionDefsStatement`; all
+definitions quoted in this subsection live in `Specs/VKReduction.lean`.
 
 * Parent definitions `VKWeight`, `VKReductionRHS`, `VKReductionStatement` (verbatim).
 * Shared auxiliary definitions:

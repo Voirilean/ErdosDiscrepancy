@@ -1,3 +1,4 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.Defs
 /-!
 # Machine-checked counterexample to the pin of `FIX_M02D6C2A1CAE_S34B`
 
@@ -56,7 +57,6 @@ no extra axiom.
 
 -/
 
-import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.Defs
 set_option maxRecDepth 1000000
 
 set_option maxHeartbeats 1600000

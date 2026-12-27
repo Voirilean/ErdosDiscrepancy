@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{M02D6C2A1CBE\_BASE: Ford Lemma 4.2, base case $j=1$ of (4.13)}
+
+This card proves the theorem \texttt{vk42\_base} in
+\texttt{SmoothSystemAux/Lemma42Aux/Base.lean}.  It is the base case $j=1$ of
+inequality (4.13) in the proof of Lemma 4.2 of Kevin Ford,
+\emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. (3) 85 (2002), 565--633 (Lemma 4.2, pp.~36--38).
+
+\paragraph{Statement.}
+Under the standing hypotheses of Lemma 4.2 (with $0<P$),
+\[
+  \alpha=1-\frac1h,\qquad
+  P_j=P^{\alpha^{L-j}},\qquad
+  M_j=P^{\alpha^{L-j}}R^{-h(1-\alpha^{L-j})},
+\]
+\[
+  \eta_1=\frac{\log R}{\log M_1},\qquad C_L=VKC(k,h,L,t,\eta,P),
+\]
+one has, for every $M\in[M_1,P_1]$,
+\[
+  J_{t,k,h}(C(M,R))
+  \le (10\eta)^{t/\eta_1}\, C_L\, M^t .
+\]
+
+\paragraph{Proof route.}
+The proof uses the setup facts from \texttt{vk42\_setup} and follows the plan
+for (4.13) at $j=1$:
+\begin{enumerate}
+\item $J_{t,k,h}(C(M,R))\le k^t\,|C(M,R)|^t$ by
+  \texttt{vk\_incomplete\_count\_top} (since $1\le t,h\le k$ and
+  $M_1>1$ makes the elements of $C(M,R)$ positive).
+\item Put $\nu=\log R/\log M\in[\eta,\eta_1]$ and $u=1/\nu=\log M/\log R$.
+  The setup gives $0<\eta_1\le 3\eta\le 2/h\le 1/2$, so
+  $(2u)^3\le(2/\eta)^3\le R$ and $(2u)^3\ge 51^3\ge 90000$.
+  Lemma 2.3 (\texttt{vk\_smooth\_card\_upper}) gives
+  \[
+    |C(M,R)| \le R^u(2/u)^u = M(2\nu)^{1/\nu}.
+  \]
+\item The function $x\mapsto \log(2x)/x$, hence $x\mapsto(2x)^{1/x}$, is
+  increasing on $(0,1/2]$: for $0<a\le b\le1/2$, writing $c=b/a\ge1$,
+  $(c-1)\log(2a)\le0$ and $\log c\ge0$ yield
+  $b\log(2a)\le a\log(2b)$.  Therefore
+  $(2\nu)^{1/\nu}\le(2\eta_1)^{1/\eta_1}\le(10\eta)^{1/\eta_1}$, since
+  $2\eta_1\le 6\eta\le10\eta$.
+\item Combining $|C(M,R)|\le M(10\eta)^{1/\eta_1}$ with
+  $k^t\le C_L$ and raising to the $t$-th power gives the claimed bound.
+\end{enumerate}
+
+\end{document}

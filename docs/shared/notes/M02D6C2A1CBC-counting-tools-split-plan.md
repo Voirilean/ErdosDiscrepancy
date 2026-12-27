@@ -298,3 +298,34 @@ end ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
 (the `ZRD`, `NonSingular` and `TopCount` modules live in the same flat namespace, so the
 names are used directly).  Nothing in the statement pins is weakened: all three
 statements still have to be proved, and `VKLemma41Statement` downstream needs them.
+
+## 6. Verified building block: "no common zero at infinity" for the Vinogradov system
+
+`docs/shared/notes/M02D6C2A1CBC/NoInfinity.lean` contains a complete Lean proof
+(`check --kind LEAN` PASSED against Mathlib v4.16.0, no `sorry`) of the following
+lemma, which is the characteristic-free "no zeros at infinity" ingredient for the
+`top-count` card `M02D6C2A1CBC_TOPBOUND` (it works both over `ℂ` and over `F̄_p` with
+`p > h + t - 1`):
+
+```lean
+theorem powerSums_zero_of_consecutive (K : Type*) [Field K] (t : ℕ) :
+    ∀ (h : ℕ), 1 ≤ h →
+      (∀ j : ℕ, 1 ≤ j → j ≤ h + t - 1 → (j : K) ≠ 0) →
+      ∀ (x : Fin t → K),
+        (∀ j : ℕ, h ≤ j → j ≤ h + t - 1 → ∑ i : Fin t, (x i) ^ j = 0) →
+        ∀ i, x i = 0
+```
+
+(statement as in the file, inside namespace `VKPowerSumInfinity`; copy the file and
+rename the namespace as needed).  Proof: Vieta (`∏ (T - x i) = ∑ (-1)^l e_l T^{t-l}`,
+Mathlib `Multiset.prod_X_sub_X_eq_sum_esymm`) gives Newton's recurrence
+`p_m = ∑_{l<t} (-1)^l e_{l+1} p_{m-1-l}` for `m ≥ t`; `t` consecutive zero power sums
+propagate forward and backward to `p_1 = … = p_t = 0` (when all `x i ≠ 0`, so that
+`e_t = ∏ x i ≠ 0`), and Mathlib's Newton identity
+(`MvPolynomial.psum_eq_mul_esymm_sub_sum`) then forces `e_1 = … = e_t = 0`, contradicting
+`e_t ≠ 0`; the case of a zero coordinate is handled by induction on `t`.
+
+Together with a 0-dimensional affine Bézout bound over an algebraically closed field,
+this proves `M02D6C2A1CBC_TOPBOUND`: for `u ∈ K^t`, the system
+`∑_{i=1}^t x_i^j = u_j` (`h ≤ j ≤ k = h + t - 1`) has at most
+`h(h+1)···k ≤ k^t` solutions in `K^t`.

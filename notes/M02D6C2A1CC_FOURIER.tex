@@ -1,0 +1,80 @@
+\section{Ford Lemma 5.1, Fourier identity and kernel bounds (\texttt{M02D6C2A1CC\_FOURIER})}
+
+Reference: Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. (3) 85 (2002), Lemma 5.1, pp.~43--44 (see
+\texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf}); split plan in
+\texttt{docs/shared/notes/M02D6C2A1CC-split-plan.md}~\S\S1--3.
+
+\paragraph{Definitions (immutable spec \texttt{Specs/VKReduction.lean}).}
+\[
+  \mathrm{VKe}(x)=e^{2\pi i x},\qquad
+  \mathrm{VKf}(A,x)=
+  \begin{cases}
+    (\pi/2)^2,&x=0,\\
+    \left(\dfrac{A\sin(\pi x/(2A))}{x}\right)^2,&x\ne 0,
+  \end{cases}
+\]
+\[
+  \mathrm{VKNearestIntDist}(x)=|x-\mathrm{round}(x)|,\qquad
+  \mathrm{VKell}(x,w)=\max\bigl(0,\,1-\mathrm{VKNearestIntDist}(x)/w\bigr).
+\]
+The target \texttt{vk\_fourier\_kernel} proves the six fields of
+\texttt{VKFourierStatement} in \texttt{Lemma51Aux/Fourier.lean}.
+
+\paragraph{Elementary bounds on $\ell$.}
+From $\mathrm{VKNearestIntDist}(x)\ge 0$ and $w>0$ we get $0\le \ell(x;w)\le 1$;
+if $w\le \mathrm{VKNearestIntDist}(x)$ then $1-\mathrm{VKNearestIntDist}(x)/w\le 0$,
+hence $\ell(x;w)=0$.
+
+\paragraph{Nonnegativity and lower bound for $f_A$.}
+For $A>0$, $f_A(x)$ is either $(\pi/2)^2$ or a square, hence $f_A\ge 0$.
+If $1\le A$ and $1\le x\le A$, put $\theta=\pi x/(2A)\in[0,\pi/2]$. By
+\texttt{Real.mul\_le\_sin},
+\[
+  \sin\theta\ge \frac{2}{\pi}\theta=\frac{x}{A},
+  \qquad\text{so}\qquad
+  \frac{A\sin\theta}{x}\ge 1,
+\]
+and therefore $f_A(x)\ge 1$.
+
+\paragraph{Fourier identity.}
+Let $w=1/(2A)\le 1/2$ (the bound $A\ge 1$ is exactly what makes the triangle
+periodisation non-overlapping; it fails for $0<A<1$).  For the $1$-periodic
+function $x\mapsto\ell(x;w)=\mathrm{VKell}\,x\,w$ we prove
+\[
+  \mathrm{fourierCoeff}(n)=
+  \int_{-1/2}^{1/2} e^{-2\pi i n x}\,\ell(x;w)\,dx
+  =
+  \begin{cases}
+    w,& n=0,\\
+    \dfrac{\sin^2(\pi n w)}{\pi^2 n^2 w},& n\ne 0.
+  \end{cases}
+\]
+Indeed, splitting the integral at $0$, using $\ell(-x;w)=\ell(x;w)$ and the
+symmetry of the cosine part reduces it to
+$2\int_0^w (1-x/w)\cos(2\pi n x)\,dx$; the antiderivative
+\[
+  F(x)=\Bigl(1-\frac{x}{w}\Bigr)\frac{\sin(2\pi n x)}{2\pi n}
+       -\frac{\cos(2\pi n x)-1}{w(2\pi n)^2}
+\]
+gives $F(w)-F(0)=(1-\cos(2\pi n w))/(w(2\pi n)^2)
+ =\sin^2(\pi n w)/(\pi^2 n^2 w)$ for $n\ne 0$, and $w/2$ for $n=0$.
+With $w=1/(2A)$ this yields $f_A(n)=\frac{\pi^2 A}{2}\,\mathrm{fourierCoeff}(n)$
+for all $n\in\mathbb Z$ (including $n=0$, where $(\pi^2A/2)w=\pi^2/4$).
+Since the coefficients are $O(n^{-2})$, they are summable;
+\texttt{has\_pointwise\_sum\_fourier\_series\_of\_summable} gives pointwise
+convergence of the Fourier series, hence
+\[
+  \sum_{c\in\mathbb Z} e(cy)\,f_A(c)
+    = \frac{\pi^2A}{2}\,\ell(y;1/(2A)).
+\]
+
+\paragraph{Lean organization.}
+The proof is self-contained in \texttt{Lemma51Aux/Fourier.lean}:
+\texttt{integral\_tent\_cos\_zero}/\texttt{integral\_tent\_cos} evaluate the
+real tent integral; \texttt{fourierCoeff\_vkEll} and
+\texttt{summable\_fourierCoeff\_vkEll} compute the Fourier coefficients and
+their summability; \texttt{hasSum\_fourierCoeff\_vkEll} gives the Fourier
+series; \texttt{vkf\_eq\_scaled\_fourierCoeff} identifies the coefficients
+with $f_A$; and \texttt{vk\_fourier\_kernel} assembles
+\texttt{VKFourierStatement}.

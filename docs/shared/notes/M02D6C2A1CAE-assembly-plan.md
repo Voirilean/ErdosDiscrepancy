@@ -9,15 +9,17 @@ LEAN` jobs with no `sorry` and only the axioms `propext`, `Classical.choice`,
 * `docs/shared/notes/M02D6C2A1CAE/AssemblyGlue.lean` — 322 lines, **PASSED**
   (job `e15aaf05-c322-4aab-8fa5-06126d791c74`).  Imports only
   `...VKIntegralAux.Lemma32Aux.Defs`.
-* `docs/shared/notes/M02D6C2A1CAE/AssemblyVerified.lean` — 479 lines, **PASSED**
-  (job `0f49ea57-48cf-49a8-8ffc-8da7ac494a46`).  The same eight glue lemmas **plus
+* `docs/shared/notes/M02D6C2A1CAE/AssemblyVerified.lean` — 481 lines, **PASSED**
+  (job `94174ae0-7cad-4847-95e8-d57023554c74`).  The same eight glue lemmas **plus
   the complete assembly** `vk_lemma32_assembly` of `VKLemma32Statement` from the
   five step statements.  Since `CollisionBound.lean`, `S3ToS4.lean` and
   `S6ToL.lean` are not yet in mainline, that file contains verbatim local copies
-  of `VKCollisionBoundStatement`, `VKS3ToS4Statement` (with the indispensable
-  `1 ≤ q`) and `VKS6ToLStatement`; the other two (`VKPrimeDivisibilityStatement`,
-  `VKS4LeS6Statement`) are imported from the mainline modules
-  `Lemma32Aux/PrimeDivisibility.lean` and `Lemma32Aux/S4VsS6.lean`.
+  of `VKCollisionBoundStatement` (as in `FIX_M02D6C2A1CAE_CB2`),
+  `VKS3ToS4Statement` (as in the current card `FIX_M02D6C2A1CAE_S34C`, i.e. with
+  **both** `1 ≤ q` and `d ≤ k`) and `VKS6ToLStatement`; the other two
+  (`VKPrimeDivisibilityStatement`, `VKS4LeS6Statement`) are imported from the
+  mainline modules `Lemma32Aux/PrimeDivisibility.lean` and
+  `Lemma32Aux/S4VsS6.lean`.
 
 ## 1. What is proved
 
@@ -66,7 +68,7 @@ satisfies `1 ≤ T ≤ P^d ≤ 2P^d`.
 
 ## 2. How to finish `M02D6C2A1CAE` once the three missing cards land
 
-Once `FIX_M02D6C2A1CAE_CB`, `FIX_M02D6C2A1CAE_S34B` and
+Once `FIX_M02D6C2A1CAE_CB2`, `FIX_M02D6C2A1CAE_S34C` and
 `FIX_M02D6C2A1CAE_S6L` (and its prerequisite `FIX_M02D6C2A1CAE_WOO`) are in
 mainline, the file
 `src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/VKIntegralAux/Lemma32Differencing.lean`
@@ -97,13 +99,16 @@ card `FIX_M02D6C2A1CAE_GLUE` puts `AssemblyGlue.lean` into mainline.
 | step | card | file | status |
 | --- | --- | --- | --- |
 | — | `FIX_M02D6C2A1CAE_DEFS` | `Lemma32Aux/Defs.lean` | COMPLETED |
-| 1 | `FIX_M02D6C2A1CAE_CB` | `Lemma32Aux/CollisionBound.lean` | ACTIVE |
+| — | `FIX_M02D6C2A1CAE_GLUE` | `Lemma32Aux/AssemblyGlue.lean` | READY (this session) |
+| 1 | `FIX_M02D6C2A1CAE_CB2` | `Lemma32Aux/CollisionBound.lean` | ACTIVE |
 | 2 | `FIX_M02D6C2A1CAE_PD` | `Lemma32Aux/PrimeDivisibility.lean` | COMPLETED |
-| 3 | `FIX_M02D6C2A1CAE_S34B` | `Lemma32Aux/S3ToS4.lean` | READY |
+| 3 | `FIX_M02D6C2A1CAE_S34C` | `Lemma32Aux/S3ToS4.lean` | READY |
 | 4 | `FIX_M02D6C2A1CAE_S46P` | `Lemma32Aux/S4VsS6.lean` | COMPLETED |
 | 5 | `FIX_M02D6C2A1CAE_S6L` | `Lemma32Aux/S6ToL.lean` | BLOCKED (needs `…_WOO`) |
 | — | `FIX_M02D6C2A1CAE_WOO` | `VKIntegralAux/WooleyLemma.lean` | ACTIVE |
 
-Note that `FIX_M02D6C2A1CAE_S34` (statement false for `q = 0`) and
-`FIX_M02D6C2A1CAE_S46` (superseded by `…_S46P`, whose file is already in
-mainline) are stale and must not be worked on.
+Note that `FIX_M02D6C2A1CAE_S34`/`…_S34B` (statements false: missing `1 ≤ q`
+resp. `d ≤ k`) and `FIX_M02D6C2A1CAE_S46` (superseded by `…_S46P`, whose file is
+already in mainline) are stale and must not be worked on.  The assembly above
+supplies `d ≤ k` to step 3 (`d + 1 ≤ r ≤ k`), so the extra hypothesis of the
+current `VKS3ToS4Statement` is no obstacle.

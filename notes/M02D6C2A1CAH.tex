@@ -1,0 +1,39 @@
+\section*{M02D6C2A1CAH: Iteration of Lemma 3.4 over $n \le k^2$ steps (Ford Lemma 3.5)}
+
+We prove \texttt{vk\_lemma35\_iteration : VKLemma35Statement} in
+\texttt{VKIntegralAux/Lemma35Iteration.lean}, formalizing Lemma~3.5 of K.~Ford,
+\emph{Vinogradov's integral and bounds for the Riemann zeta function} (Proc.\ LMS 85, 2002,
+arXiv:1910.08209, pp.~22--23).
+
+\subsection*{Proof Summary}
+Fix $k \ge 26$, $1 \le n \le k^2$, $\omega \in [1/(3\log k), 1/2]$, $V$ satisfying the
+short-interval prime density hypothesis, and sequences $\Delta_m, r_m$ with
+$\Delta_1 = \tfrac12 k^2(1-1/k)$, $4 \le r_m \le k$,
+$Y_m := 2\Delta_m - (k-r_m)(k-r_m+1) \ge 0$,
+$\varphi^*(k, r_m, \Delta_m) = 2k/(2r_m k + Y_m) \ge 1/(k+1)$, and
+$\Delta_{m+1} = \delta_0(k, r_m, \Delta_m)$ for $1 \le m < n$.
+We prove by induction on $m \in [1, n]$ that $\Delta_m \le \Delta_1$ and
+\[
+  J_{mk,k}(\lfloor P\rfloor) \le C_m P^{2mk - k(k+1)/2 + \Delta_m}
+  \qquad (P \ge 1),
+\]
+where $C_m = \mathrm{VKCn}(k, 1+\omega, V, \Delta, m)$.
+
+\begin{enumerate}
+  \item \textbf{Base case ($m = 1$):} Since $2k - k(k+1)/2 + \Delta_1 = k$ and $C_1 = k!$,
+  the Newton--Girard base case (\texttt{vk\_completeCount\_base}) gives
+  $J_{k,k}(\lfloor P\rfloor) \le k! \lfloor P\rfloor^k \le C_1 P^k$.
+  \item \textbf{Monotonicity of $\varphi_i$ and $\Delta_m$:} From $\Delta_m \le \Delta_1$,
+  we have $2r_m k - Y_m = k^2+k+r_m^2-r_m - 2\Delta_m \ge 0$. Since $Y_m \ge 0$ and
+  $r_m \ge 4$, $j = \mathrm{VKJ}(k, r_m, \Delta_m)$ satisfies $2 \le j \le 9r_m/10$ and
+  $(j-1)(j-2) \le Y_m$. Induction on the recurrence \texttt{VKPhiRec} shows
+  $\varphi^* \le \varphi_i \le 1/r_m$ for all $1 \le i \le j$, which simultaneously verifies
+  $\varphi_i \ge 1/(k+1)$ and $\Delta_{m+1} = \Delta_m - k + \tfrac{\varphi_1}{2}(2r_m k - Y_m)
+  \le \Delta_m - Y_m/(2r_m) \le \Delta_m$.
+  \item \textbf{Large $P$ ($P \ge V^{k+1}$):} Applying \texttt{vk\_lemma34\_iteration} with
+  $s = mk$ gives the bound with constant $k^{3k}(1+\omega)^{4mk+k^2} C_m \le C_{m+1}$.
+  \item \textbf{Small $P$ ($1 \le P < V^{k+1}$):} By a combinatorial Cauchy--Schwarz inequality
+  on power-sum fibers, $J_{s+k,k}(N) \le N^{2k} J_{s,k}(N)$. Combined with the induction
+  hypothesis and $\Delta_m - \Delta_{m+1} \ge 0$, the extra factor
+  $P^{\Delta_m - \Delta_{m+1}} \le V^{(k+1)(\Delta_m - \Delta_{m+1})}$ is absorbed into $C_{m+1}$.
+\end{enumerate}

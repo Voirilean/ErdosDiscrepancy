@@ -130,6 +130,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.Theor
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszLinear
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Preliminaries
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.RandomRounding
+import ErdosDiscrepancy.Impl.VKNonSingularAux.FormalIFT
 import ErdosDiscrepancy.Impl.VKNonSingularAux.Taylor
 import ErdosDiscrepancy.Impl.VanDerCorput.Basic
 import ErdosDiscrepancy.Impl.VanDerCorput.Deterministic

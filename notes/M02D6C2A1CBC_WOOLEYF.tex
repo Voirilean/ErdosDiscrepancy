@@ -1,0 +1,41 @@
+\section*{M02D6C2A1CBC\_WOOLEYF: Formal Implicit Function Theorem over \texttt{PowerSeries}}
+
+This note documents the Lean 4 formalization of \texttt{VKFormalIFTStatement}
+(\texttt{VKFormalLiftStatement} $\wedge$ \texttt{VKFormalLiftUniqueStatement}) in
+\texttt{src/ErdosDiscrepancy/Impl/VKNonSingularAux/FormalIFT.lean}.
+
+\subsection*{Key Coefficient Formulas}
+
+Let $K$ be a field, $f_1,\dots,f_d \in K[X_1,\dots,X_d]$, $a \in K^d$, and
+$J_{ij} = (\partial_i f_j)(a)$ with $\det J \in K^\times$.
+If $x, y \in (K[[X]])^d$ agree in all degrees $< n$, we write
+$x_i = y_i + X^n h_i$ with $[X^0] h_i = [X^n] x_i - [X^n] y_i$ and apply
+the first-order multivariate Taylor expansion \texttt{vk\_taylor} to
+$\operatorname{map}(C, f_j)$ at $y$ with parameter $t = X^n$.
+\begin{itemize}
+  \item For $k < n$, both $X^n(\cdots)$ and $X^{2n} r$ have zero $X^k$-coefficient,
+  giving truncation invariance:
+  $[X^k] f_j(x) = [X^k] f_j(y)$.
+  \item For $n \ge 1$ and $k = n$, we have $2n > n$, so the quadratic remainder
+  vanishes at degree $n$, while the linear term contributes its constant term:
+  \[
+    [X^n] f_j(x) = [X^n] f_j(y) + \sum_{i=1}^d \bigl([X^n] x_i - [X^n] y_i\bigr) J_{ij}.
+  \]
+\end{itemize}
+
+\subsection*{Existence and Modulo-$X^M$ Uniqueness}
+
+\begin{enumerate}
+  \item \textbf{Existence.} Define a sequence of approximations $y^{(n)} \in (K[[X]])^d$
+  by structural recursion: $y^{(0)}_i = C(a_i)$, and
+  $y^{(n+1)}_i = y^{(n)}_i + X^{n+1} C(s^{(n)}_i)$, where
+  $s^{(n)} = r^{(n)} J^{-1}$ solves the linear system for the degree-$(n+1)$ residual
+  $r^{(n)}_j = [X^{n+1}] \delta_j - [X^{n+1}] f_j(y^{(n)})$.
+  By the degree-$(n+1)$ coefficient formula, $[X^n] f_j(y^{(n)}) = [X^n]\delta_j$ for all $n$.
+  Setting $x_i = \sum_{k \ge 0} ([X^k] y^{(k)}_i) X^k$, truncation invariance yields
+  $[X^n] f_j(x) = [X^n] f_j(y^{(n)}) = [X^n]\delta_j$ for every $n$, hence $f_j(x) = \delta_j$.
+  \item \textbf{Uniqueness mod $X^M$.} By induction on $M$, if $x, x'$ agree in degrees $< M$
+  and have the same constant term $a$, then for $M \ge 1$ the degree-$M$ coefficient formula
+  yields $([X^M] x - [X^M] x') J = 0$. Multiplying on the right by $J^{-1}$ gives
+  $[X^M] x = [X^M] x'$.
+\end{enumerate}

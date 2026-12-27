@@ -1,0 +1,52 @@
+\section*{M02D6C2A1CAD: Short-Interval Prime Density from the Explicit PNT}
+
+\subsection*{Target and Declarations}
+\begin{itemize}
+  \item Target file: \texttt{src/Targets/M02D6C2A1CAD.lean} (\texttt{verify\_m02d6c2a1cad : VKPrimeDensityStatement}).
+  \item Implementation module: \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.PrimeDensity}.
+  \item Main declarations:
+    \begin{itemize}
+      \item \texttt{VKPrimeDensityStatement}
+      \item \texttt{vk\_prime\_short\_interval}
+      \item \texttt{vk\_prime\_short\_interval\_k3}
+      \item \texttt{vk\_primeDensity}
+    \end{itemize}
+  \item Literature reference: K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function}, Proc.~LMS 85 (2002), arXiv:1910.08209, Lemma 2.1 (input for \S3, Lemmas 3.2 and 3.4), replacing the explicit Rosser--Schoenfeld constants with the already-formalized explicit prime number theorem \texttt{halaszPNTError} (card \texttt{H03}).
+\end{itemize}
+
+\subsection*{Proof Outline}
+From \texttt{halaszPNTError}, there is an absolute constant $C > 0$ such that
+$|\psi(x) - x| \le C x / (\log x)^2$ for all $x \ge 3$, where $\psi(x) = \sum_{1 \le n \le \lfloor x \rfloor} \Lambda(n)$.
+Set $X_0 = \max(\exp(25C + 4), 2000^4) \ge 1$.
+
+\paragraph{1. Short-interval prime lower bound (\texttt{vk\_prime\_short\_interval}).}
+For $x \ge X_0$ and $1 / \log x \le \delta \le 1/2$, set $y = (1+\delta)x \le \frac{3}{2}x$.
+\begin{enumerate}
+  \item By \texttt{halaszPNTError} at $y$ and $x$, together with $\log y \ge \log x$ and $y \le \frac{3}{2}x$,
+  \[
+    \psi(y) - \psi(x) \ge \delta x - \frac{5 C x}{2 (\log x)^2}.
+  \]
+  \item Splitting $\sum_{n \in (\lfloor x \rfloor, \lfloor y \rfloor]} \Lambda(n)$ into prime and non-prime terms:
+    the prime contribution is at most $(\pi(y) - \pi(x)) \log y$, while the prime-power ($k \ge 2$) contribution is bounded by
+    \[
+      \sum_{\substack{1 \le n \le \lfloor y \rfloor \\ n \text{ not prime}}} \Lambda(n)
+      \le \sum_{2 \le p \le \sqrt{\lfloor y \rfloor}} \lfloor \log_p \lfloor y \rfloor \rfloor \log p
+      \le \sqrt{y} \log y
+    \]
+    (\texttt{PrimeDensityAux.sum\_vonMangoldt\_nonprime\_le}).
+  \item Since $\log x \ge 4$ and $\log(1+\delta) \le \delta \le 1/2$, we have $\log y \le \frac{5}{4}\log x$, so $\delta x / \log y \ge \frac{4}{5}\delta x / \log x$.
+  \item Since $\log x \ge 25C$ and $\delta \ge 1/\log x$, the PNT error contributes at most $\frac{1}{10}\delta x / \log x$.
+  \item Using $\log x \le 8 x^{1/8}$ (\texttt{log\_le\_eight\_rpow\_one\_eighth}) and $x \ge 2000^4$, we have $20 (\log x)^2 \le \sqrt{x}$, so $\sqrt{y} \le 2\sqrt{x} \le \frac{1}{10} x / (\log x)^2 \le \frac{1}{10} \delta x / \log x$.
+  \item Combining the bounds yields $\pi(y) - \pi(x) \ge (\frac{4}{5} - \frac{1}{10} - \frac{1}{10})\frac{\delta x}{\log x} \ge \frac{\delta x}{2 \log x}$.
+\end{enumerate}
+
+\paragraph{2. Application to $8k^3$ primes (\texttt{vk\_prime\_short\_interval\_k3}).}
+For $k \ge 129$, $1/(3\log k) \le \omega \le 1/2$, and $x \ge \max(X_0, \exp(1.5 + 1.5/\omega), y)$ with $y = (200/\omega) k^3 \log k$:
+\begin{enumerate}
+  \item $x \ge \exp(1.5 + 1.5/\omega)$ implies $\log x \ge 1.5 + 1.5/\omega > 1/\omega$, so $1/\log x \le \omega \le 1/2$, and \texttt{vk\_prime\_short\_interval} gives $\pi((1+\omega)x) - \pi(x) \ge \omega x / (2 \log x)$.
+  \item Since $k \ge 129$, we have $y \ge e$ and $y \le 600 k^3 (\log k)^2 \le k^7$, whence $\log y \le 7 \log k$.
+  \item By monotonicity of $t/\log t$ on $[e, \infty)$ (\texttt{div\_log\_mono}),
+  \[
+    \frac{\omega x}{2 \log x} \ge \frac{\omega y}{2 \log y} = \frac{100 k^3 \log k}{\log y} \ge \frac{100}{7} k^3 \ge 8 k^3.
+  \]
+\end{enumerate}

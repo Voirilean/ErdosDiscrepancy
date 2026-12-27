@@ -1,0 +1,37 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D4E: truncated Perron formula for the averaged short sum}
+
+Source: Matom\"aki--Radziwi\l\l, \emph{Multiplicative functions in short intervals},
+arXiv:1501.04585, proof of Lemma 14. Lean: \texttt{perron\_error\_bound : PerronErrorStatement}
+in \texttt{ParsevalAux/PerronError.lean}.
+
+\paragraph{The bound on the card is false.} The card asked for
+$\|P_T(x)-S(x)\|\le C\,X(1+\log 4X)/(hT)$ for all $T\ge1$ and all $x\in[X,2X]$ with $x$, $x+h$
+non-integral ($P_T$ = \texttt{perronIntegral}, $S$ = \texttt{shortAvg}, $|a_n|\le1$). Take
+$X=10$, $h=1$, $a_n=1_{n=15}$, $x=15+\varepsilon$. Then $S(x)=0$ and
+$P_T(x)=J_T((16+\varepsilon)/15)-J_T((15+\varepsilon)/15)$, which tends to
+$J_T(16/15)-J_T(1)=1/2+O(1/T)$ as $\varepsilon\to0^+$, while the right side tends to $0$ as
+$T\to\infty$. Lean: \texttt{perron\_error\_uniform\_false}. The integer nearest to $x$ (or
+$x+h$) contributes a term that is not uniformly small in $T$.
+
+\paragraph{What is proved instead} (statement approved by the coordinator). Under the same
+hypotheses,
+\[
+\|P_T(x)-S(x)\|\le \frac{C}{h}\Big(\frac{X(1+\log 4X)}{T}+1\Big)\quad(T\ge1),
+\qquad P_T(x)\to S(x)\quad(T\to\infty).
+\]
+For $1\le T\le X$ the first bound is the one on the card up to the constant. The parent
+assembly (M02D4F) can use the limit and Fatou's lemma:
+$\int\|S\|^2\le\liminf_T\int\|P_T\|^2$.
+
+\paragraph{Proof.} Expand the Dirichlet polynomial:
+$P_T(x)=h^{-1}\sum_n a_n\big(J_T((x+h)/n)-J_T(x/n)\big)$. The indicators
+$1_{(x+h)/n>1}-1_{x/n>1}$ reproduce the short sum. For $y\ne1$,
+$\|J_T(y)-1_{y>1}\|\le C_0\,y\min(1,1/(T|\log y|))$. It remains to bound
+$E(y)=\sum_{X-1<n\le4X}(y/n)\min(1,1/(T|\log(y/n)|))$ for $y\in[X,3X]$. The two integers
+$\lfloor y\rfloor,\lfloor y\rfloor+1$ contribute at most $8$. For the others
+$|\log(y/n)|\ge|y-n|/(4X)$ and two harmonic sums give $32X(1+\log4X)/T$. The limit follows
+because each kernel error tends to $0$.
+\end{document}

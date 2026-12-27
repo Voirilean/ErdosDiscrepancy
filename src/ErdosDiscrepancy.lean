@@ -60,6 +60,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.ReduceToDy
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.TubeVolume
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.Vinogradov
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux.Core
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux.PerronError
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux.PerronMeanSquare
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux.Smoothing
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.ParsevalAux.WeightedTail

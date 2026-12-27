@@ -1,0 +1,56 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\title{Ford Lemma 5.1 shared elementary facts (M02D6C2A1CC\_DEFS)}
+\author{Voirilean session c427d81e-a8b9-47d5-9ccd-c51f451d0fcf}
+\maketitle
+
+This card proves \verb|vk_reduction_defs : VKReductionDefsStatement| in
+\verb|Lemma51Aux/Defs.lean|, the shared elementary facts of the
+\verb|M02D6C2A1CC| split for Ford, \emph{Vinogradov's integral and bounds for
+the Riemann zeta function}, Proc. LMS (3) 85 (2002), Lemma 5.1, pp.~42--45
+(arXiv:1910.08209).  The definitions and the statement predicate are pinned in
+\verb|src/ErdosDiscrepancy/Specs/VKReduction.lean| and are not modified.
+
+\paragraph{Fibre counts.}
+For $f = \mathrm{VKPowerVec}_{k,r,M}$ and $n(c)=\mathrm{VKTupleCount}_{k,r,M}(c)$:
+\begin{itemize}
+\item $c\notin \operatorname{im} f$ gives an empty fibre, hence $n(c)=0$;
+\item the fibre decomposition of the finite set $(\mathrm{Fin}\,r\to\mathrm{Fin}\,M)$
+  gives $\sum_{c\in\operatorname{im} f}n(c)=M^r$;
+\item $\sum_{c\in\operatorname{im} f}n(c)^2$ counts ordered pairs $(x,y)$ with
+  $f(x)=f(y)$.  By \verb|VKCompleteCount|'s definition this equality of power
+  sum vectors is exactly equality of the first $k$ power sums in $\mathbb{N}$
+  (transporting through $\mathbb{N}\hookrightarrow\mathbb{Z}$), so the sum
+  equals $\mathrm{VKCompleteCount}\,r\,k\,M$.
+\end{itemize}
+
+\paragraph{Weight positivity.}
+Under $1\le N,M_1,M_2,t$, $2\le s$, $1\le j$, the first branch
+$2sM_2^j$ is positive, while in the second branch
+$\frac{s t M_2^j}{\pi j N^j}+2$ is already positive and the remaining two
+quotients are nonnegative (their denominators may vanish only when $r=0$,
+where real division returns $0$).  Hence the minimum is positive.
+
+\paragraph{The \texttt{rpow\_factor} identity.}
+The identity is
+\[
+ \frac{N}{MC}
+ \Bigl(C^{2s(r-1)}M^{2r(s-1)}J_r\cdot (5r)^k M^{k(k+1)/2}J_sW\Bigr)^{\frac1{2rs}}
+ =
+ N\Bigl(\frac{M_2}{C}\Bigr)^{1/r}
+ \Bigl((5r)^kM_2^{-2s}M^{-2r+k(k+1)/2}J_rJ_sW\Bigr)^{\frac1{2rs}},
+\]
+for positive $N,M,C$ and $M_2$, and $r,s\ge 2$, $J_r,J_s,W\ge0$.  It is proved
+purely by real-power algebra: split the nonnegative product bases with
+\verb|Real.mul_rpow|, convert natural powers to real powers with
+\verb|Real.rpow_natCast| and \verb|Real.rpow_mul|, convert the integer powers
+with \verb|Real.rpow_intCast|, cancel the factors via
+\verb|Real.rpow_sub| and \verb|Real.rpow_add| (bases $C,M,M_2$ are positive),
+and use $M_2^{1/r}M_2^{-2s/(2rs)}=1$ and the exponent identities
+$(2s(r-1))/(2rs)-1=-1/r$ and
+$(2r(s-1)+k(k+1)/2)/(2rs)-1=-1/s+k(k+1)/(4rs)$.
+The zero cases $J_rJ_sW=0$ are covered because all outer exponents are
+positive and \verb|Real.mul_rpow| is available for nonnegative bases.
+
+\end{document}

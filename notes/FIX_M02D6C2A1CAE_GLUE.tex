@@ -1,0 +1,68 @@
+\section{Ford Lemma 3.2 Assembly Glue (\texttt{FIX\_M02D6C2A1CAE\_GLUE})}
+
+This maintenance card publishes the eight elementary ``glue'' lemmas that bridge the hypotheses of
+\texttt{VKLemma32Statement} (the pinned statement of Ford's Lemma~3.2, efficient differencing
+$K_s \to L_s$; Ford, arXiv:1910.08209, pp.~14--18) to the hypotheses of the five step statements
+(\texttt{VKCollisionBoundStatement}, \texttt{VKPrimeDivisibilityStatement}, \texttt{VKS3ToS4Statement},
+\texttt{VKS4LeS6Statement}, \texttt{VKS6ToLStatement}). The new module is
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.AssemblyGlue},
+in the namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}; it imports only
+\texttt{...VKIntegralAux.Lemma32Aux.Defs} (which itself re-exports \texttt{Mathlib}, \texttt{Section3Defs} and
+\texttt{VandermondeLemma}).
+
+\subsection{The eight declarations}
+\begin{enumerate}
+  \item \texttt{vk\_countK\_maximizer}: $K_s(P,Q;\cdot;q)$ attains a maximum over all systems $\Psi$ of type $(d,T)$.
+  \item \texttt{vk\_primes\_of\_vkPi}: from $n \le \pi(2M) - \pi(M)$ one extracts a \texttt{Finset} of exactly $n$ primes in $(M,2M]$.
+  \item \texttt{vk\_lemma32\_M\_bound}: $8k^3$ primes in $(M,2M]$ force $4k^3 \le \lfloor M\rfloor + 1$.
+  \item \texttt{vk\_lemma32\_exp\_identity}: $2s - d + \frac{(r-d-1)(r-d)}{2} + rd = 2s + \frac{r^2 - r + d^2 - d}{2}$ in $\mathbb{N}$.
+  \item \texttt{vk\_lemma32\_factorial\_le}: $d!\,(k-d)! \le k!$.
+  \item \texttt{vk\_lemma32\_prime\_facts}: for $p \in (M,2M]$ the hypotheses of \texttt{VKLemma32Statement} give
+        $0 < P$, $1 \le Q$, $d < p$ and $16 s^2 p < Q$.
+  \item \texttt{vk\_lemma32\_prod\_lower}: the Vandermonde hypothesis $P^{k^2-k} < \prod_{p \in (M,2M]} p$ of step 2.
+  \item \texttt{vk\_lemma32\_P\_floor}: the hypothesis $4k^4 < \lfloor P\rfloor$ of step 1.
+\end{enumerate}
+
+\subsection{Proof routes}
+\begin{itemize}
+  \item \textbf{Maximiser}. Set $N := \lfloor P\rfloor^{2k}\lfloor Q\rfloor^{2s}$. The uniform bound
+        \texttt{VKCountK\_trivial} ($K_s \le \lfloor P\rfloor^{2k}\lfloor Q\rfloor^{2s}$) bounds every value of
+        $K_s$ on the (nonempty, since $\Psi$ itself is admissible) set
+        $A := \{n : \exists \Psi',\ \mathrm{VKPolyType}\ k\ d\ T\ \Psi' \wedge K_s(\Psi') = n\}$ by $N$.
+        \texttt{Nat.findGreatest\_spec} provides $\Psi_0$ realising $\max A$, and \texttt{Nat.le\_findGreatest}
+        shows every admissible $\Psi'$ has $K_s(\Psi') \le K_s(\Psi_0)$.
+  \item \textbf{Prime extraction}. Using
+        $\pi(x) = \#\{p \le x : p \text{ prime}\} = |(\operatorname{range}(\lfloor x\rfloor + 1)).\mathrm{filter}(\mathrm{Prime})|$
+        (via \texttt{Nat.primesBelow\_card\_eq\_primeCounting'}), the difference
+        $\pi(2M) - \pi(M)$ is the cardinality of the \texttt{sdiff} of the two filtered ranges; a subset of the
+        required cardinality exists by \texttt{Finset.exists\_subset\_card\_eq}. Membership in the \texttt{sdiff}
+        gives primality, $p \le \lfloor 2M\rfloor \le 2M$ and $p > \lfloor M\rfloor$, hence $M < p$.
+  \item \textbf{The bound $4k^3 \le \lfloor M\rfloor + 1$}. All $8k^3$ primes are $< \lfloor 2M\rfloor + 1$, so
+        $8k^3 \le \lfloor 2M\rfloor + 1 \le 2M + 1$, i.e. $M \ge 4k^3 - \frac12 \ge 4k^3 - 1$ (using $k \ge 1$),
+        and therefore $4k^3 - 1 \le \lfloor M\rfloor$.
+  \item \textbf{Exponent identity}. Both $(r-d-1)(r-d)$ and $r^2-r+d^2-d$ are even (products/even-or-odd splitting),
+        so the two $\mathbb{N}$-divisions are exact; writing $r = d+e$ with $e \ge 1$ the two sides become
+        polynomial identities in $d,e$, discharged by \texttt{omega} after \texttt{ring}-normalisation.
+  \item \textbf{Factorial bound}. \texttt{Nat.choose\_eq\_factorial\_div\_factorial} and \texttt{Nat.choose\_pos}
+        give $0 < k!/ (d!(k-d)!)$; multiplying by $d!(k-d)!$ and using \texttt{Nat.div\_mul\_le\_self} yields the claim.
+  \item \textbf{Prime facts}. $0 < P$ and $1 \le Q$ follow from $Q \le P$ and $32 s^2 M < Q$ with $s \ge 1$, $M \ge k \ge 4$;
+        $d < p$ follows from $d \le r - 1 \le k - 1 < k \le M < p$; and $16 s^2 p \le 16 s^2 (2M) = 32 s^2 M < Q$.
+  \item \textbf{Vandermonde product}. From $P^{1/(k+1)} \le M$ and $P \ge 0$ one gets $P \le M^{k+1}$
+        ($P = (P^{1/(k+1)})^{k+1}$ by \texttt{Real.rpow\_natCast}/\texttt{Real.rpow\_mul}). Hence
+        $P^{k^2-k} \le M^{(k+1)(k^2-k)} \le M^{8k^3}$ since $(k+1)(k^2-k) \le 8k^3$ and $M \ge 1$.
+        Finally $M^{8k^3} < \prod_{p} p$ because all $8k^3$ primes exceed $M$ (\texttt{Finset.prod\_lt\_prod}).
+  \item \textbf{The bound $4k^4 < \lfloor P\rfloor$}. From step 3, $M \ge 4k^3 - 1 \ge 3k^3$ (as $k \ge 4$), and from
+        $M \le P^{1/r}$ with $r \ge 2$ one gets $P \ge M^r \ge M^2 \ge 9k^6 \ge 4k^4 + 1$; taking floors gives
+        $4k^4 + 1 \le \lfloor P\rfloor$, i.e. $4k^4 < \lfloor P\rfloor$.
+\end{itemize}
+
+\subsection{Role in the assembly of Ford Lemma 3.2}
+Step 1 uses \texttt{vk\_countK\_maximizer} (to fix the maximising system) together with
+\texttt{vk\_lemma32\_P\_floor}; step 2 uses \texttt{vk\_primes\_of\_vkPi} and \texttt{vk\_lemma32\_prod\_lower}
+(both fed by \texttt{vk\_lemma32\_M\_bound}); step 4 uses the estimate $16 s^2 p < Q$ from
+\texttt{vk\_lemma32\_prime\_facts}; the final chaining uses \texttt{vk\_lemma32\_exp\_identity} (to convert
+$p^a p^b = p^c$ with $a + b = c$ into the exponent $2s + (r^2-r+d^2-d)/2$ of \texttt{VKLemma32Statement}) and
+\texttt{vk\_lemma32\_factorial\_le} (to absorb the binomial coefficients into $k!$).
+
+The whole module is \texttt{sorry}-free and uses only the axioms \texttt{propext}, \texttt{Classical.choice} and
+\texttt{Quot.sound}.

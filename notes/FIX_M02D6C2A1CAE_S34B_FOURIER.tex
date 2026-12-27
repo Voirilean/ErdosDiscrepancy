@@ -1,0 +1,201 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.5cm}
+
+\begin{document}
+
+\section*{Card \texttt{FIX\_M02D6C2A1CAE\_S34B\_FOURIER}}
+
+This note records the auxiliary API
+\texttt{Lemma32Aux/DiscreteFourier.lean} (part~B of~2) for card
+\texttt{FIX\_M02D6C2A1CAE\_S34B}, i.e.\ for step~3 of the proof of
+Lemma~3.2 in Ford, \emph{Vinogradov's integral and bounds for the Riemann
+zeta function}, Proc.\ London Math.\ Soc.\ 85 (2002), arXiv:1910.08209
+(pp.~14--18; the step used here is pp.~15--16).
+Part~A is card \texttt{FIX\_M02D6C2A1CAE\_S34B\_NEWTON}
+(\texttt{Lemma32Aux/NewtonFibre.lean}).
+
+\subsection*{1. Purpose: replacing Haar measure by a finite average}
+
+Step~3 of Ford's argument is the only step of Lemma~3.2 that uses the Fourier
+transform: writing $n_c(T)\in\mathbb{N}$ for the number of solutions with residue
+vector $c$ and with $\Theta$-value $T$, the mean--square bound
+\[
+  \|n_c\|^2 \;\le\; \frac1s \sum_{i=1}^{s} \bigl\| n_{(c_i,\dots,c_i)} \bigr\|^2
+\]
+is obtained by Parseval over the torus $\mathbb{T}^k$ (equipped with the Haar
+measure) and by applying AM--GM pointwise to the resulting transform
+$|R(\tau)|^2\prod_i |G_{c_i}(\tau)|^2$.
+
+The counts $S_3(p)$ and $S_4(c,p)$ of Lemma~3.2 are \emph{finite} sums over
+integers, so the torus is replaced by the cyclic group of order $N$ for a large
+$N$: the normalised average $N^{-1}\sum_{\tau \bmod N}$ replaces the Haar
+measure, and this substitution is legitimate as soon as $N$ exceeds twice every
+integer occurring in the equations. The module delivers exactly this dictionary.
+
+\subsection*{2. Definitions}
+
+For $N\in\mathbb{N}$ and $m\in\mathbb{Z}$ put (Lean: \texttt{VKExp})
+\[
+  e_N(m) \;:=\; \exp\!\left( \frac{2\pi i\, m}{N} \right),
+\]
+the standard additive character of $\mathbb{Z}/N\mathbb{Z}$, i.e.\ the
+$N$-th roots of unity.
+
+\subsection*{3. The API}
+
+All items below are statements of \texttt{Lemma32Aux/DiscreteFourier.lean}; the
+names are exactly those required by the target
+\texttt{src/Targets/FIX\_M02D6C2A1CAE\_S34B\_FOURIER.lean}.
+
+\begin{enumerate}
+  \item \texttt{vkExp\_add}: for all $a,b\in\mathbb{Z}$,
+    \[
+      e_N(a+b) = e_N(a)\, e_N(b).
+    \]
+  \item \texttt{vkExp\_norm}: for all $m\in\mathbb{Z}$,
+    \[
+      |e_N(m)| = 1 .
+    \]
+  \item \texttt{vkExp\_eq\_one\_iff}: if $0<N$ and $|m|<N$, then
+    \[
+      e_N(m)=1 \quad\Longleftrightarrow\quad m=0 .
+    \]
+  \item \texttt{vkExp\_orthogonality\_zero}: if $0<N$, then
+    \[
+      \sum_{\tau=0}^{N-1} e_N(\tau\cdot 0) = N .
+    \]
+  \item \texttt{vkExp\_orthogonality}: if $0<N$, $m\neq 0$ and $|m|<N$, then
+    \[
+      \sum_{\tau=0}^{N-1} e_N(\tau m) = 0 .
+    \]
+  \item \texttt{vk\_parseval} (discrete Parseval): if $2B<N$ and
+    $f:\mathbb{Z}\to\mathbb{C}$ is supported in $\{-B,\dots,B\}$
+    (i.e.\ $f(m)\neq 0 \Rightarrow |m|\le B$), then
+    \[
+      \sum_{\tau=0}^{N-1}
+        \Bigl| \sum_{m=-B}^{B} f(m)\, e_N(\tau m) \Bigr|^{2}
+      \;=\;
+      N \sum_{m=-B}^{B} |f(m)|^{2} .
+    \]
+  \item \texttt{vk\_indicator} (root-of-unity filter): if $2B<N$ and $|m|\le B$, then
+    \[
+      N^{-1} \sum_{\tau=0}^{N-1} e_N(\tau m)
+      \;=\;
+      \mathbf{1}_{m=0}
+      \;=\;
+      \begin{cases} 1, & m=0,\\ 0, & m\neq 0.\end{cases}
+    \]
+  \item \texttt{vk\_amgm\_real} (AM--GM, real form): if $0<s$ and
+    $a:\mathrm{Fin}\,s\to\mathbb{R}$ with $a_i\ge 0$, then
+    \[
+      \prod_{i} a_i \;\le\; \frac{1}{s} \sum_{i} a_i^{\,s} .
+    \]
+  \item \texttt{vk\_amgm\_complex} (AM--GM, the form used in step~4): if $0<s$ and
+    $z:\mathrm{Fin}\,s\to\mathbb{C}$, then
+    \[
+      \prod_{i} |z_i|^{2} \;\le\; \frac{1}{s} \sum_{i} |z_i|^{\,2s} .
+    \]
+\end{enumerate}
+
+\subsection*{4. Proof route}
+
+\paragraph{Additive character.}
+\texttt{vkExp\_add} follows from \texttt{Complex.exp\_add} and the additivity of
+$m\mapsto m/N$; \texttt{vkExp\_norm} from \texttt{Complex.norm\_exp\_ofReal\_mul\_I}
+(the exponent is purely imaginary).
+
+\paragraph{The filter.}
+\texttt{vkExp\_eq\_one\_iff}: \texttt{Complex.exp\_eq\_one\_iff} gives
+$2\pi i\, m/N = 2\pi i\, n$ for some $n\in\mathbb{Z}$, i.e.\ $m = nN$; together with
+$|m|<N$ and $0<N$ this forces $m=0$ (as $|m| = |n|\,N$ would otherwise be
+$\ge N$). The converse is $e_N(0)=\exp 0=1$.
+
+\texttt{vkExp\_orthogonality}: write $e_N(\tau m) = e_N(m)^{\tau}$ by
+\texttt{Complex.exp\_nat\_mul}. If $e_N(m)\neq 1$ (which holds by the previous item
+when $m\neq 0$, $|m|<N$), the sum is a geometric series:
+\[
+  \sum_{\tau=0}^{N-1} e_N(m)^{\tau} = \frac{e_N(m)^{N}-1}{e_N(m)-1} = 0,
+\]
+because $e_N(m)^{N} = e_N(Nm) = \exp(2\pi i m) = 1$; in Mathlib this is
+\texttt{geom\_sum\_eq}. \texttt{vkExp\_orthogonality\_zero} is the trivial case
+$m=0$.
+
+\paragraph{Discrete Parseval.}
+Expand $|x|^2 = x\,\overline{x}$ (\texttt{Complex.sq\_abs}) and use that
+conjugation is an automorphism to move it inside the sum:
+\[
+  \Bigl( \sum_{m} f(m) e_N(\tau m)\Bigr)
+  \overline{\Bigl( \sum_{m'} f(m') e_N(\tau m')\Bigr)}
+  =
+  \sum_{m}\sum_{m'} f(m)\overline{f(m')}\, e_N\!\bigl(\tau (m-m')\bigr),
+\]
+using \texttt{vkExp\_add} and $\overline{e_N(x)} = e_N(-x)$ (a consequence of
+\texttt{vkExp\_norm}, since $|e_N(x)|=1$ implies $\overline{e_N(x)} = e_N(x)^{-1}$).
+Summing over $\tau$ and interchanging the (finite) sums,
+\[
+  \sum_{\tau=0}^{N-1} e_N\!\bigl(\tau (m-m')\bigr) =
+  \begin{cases} N, & m=m',\\ 0, & m\neq m',\end{cases}
+\]
+by the two orthogonality items; the hypothesis $|m-m'|\le 2B<N$ guarantees that the
+non-diagonal terms vanish. Only the diagonal $m=m'$ survives, which is the claimed
+identity.
+
+\paragraph{Root-of-unity filter.}
+\texttt{vk\_indicator} is the union of the two orthogonality items, multiplied by
+$N^{-1}$ (note $N\neq 0$).
+
+\paragraph{AM--GM.}
+For \texttt{vk\_amgm\_real} one applies
+\texttt{Real.geom\_mean\_le\_arith\_mean\_weighted} on
+\texttt{Finset.univ : Finset (Fin s)} to the numbers $a_i^{s}\ge 0$ with the uniform
+weights $w_i = s^{-1}$ (so that $\sum_i w_i = 1$):
+\[
+  \prod_{i} (a_i^{s})^{1/s} \;\le\; \sum_{i} \frac{a_i^{s}}{s},
+\]
+and $\prod_i (a_i^{s})^{1/s} = \prod_i a_i$ by \texttt{Real.pow\_rpow\_inv\_natCast}.
+For \texttt{vk\_amgm\_complex} apply the real form to $a_i := |z_i|^{2}\ge 0$ and use
+$(|z_i|^{2})^{s} = |z_i|^{2s}$.
+
+\subsection*{5. How this is used in step 3 of Lemma 3.2}
+
+In the notation of card \texttt{FIX\_M02D6C2A1CAE\_S34B}, for
+$V = Z\times X$ and $\Theta(v) = \Theta_z(z) + \sum_i w(x_i)$ additive in the
+coordinates, the factorisation
+\[
+  \sum_{T} n_c(T)\, e_N(\tau T)
+  \;=\;
+  R(\tau) \prod_{i=1}^{s} G_{c_i}(\tau),
+  \qquad
+  R(\tau) = \sum_{z\in Z} e_N(\tau \Theta_z(z)),
+  \quad
+  G_b(\tau) = \sum_{\substack{x\le Q\\ x\equiv b\ (p)}} e_N(\tau w(x)),
+\]
+holds because $e_N$ is multiplicative (\texttt{vkExp\_add}). Applying
+\texttt{vk\_parseval} with $N$ larger than twice the range of $\Theta$ gives
+\[
+  \|n_c\|^{2}
+  \;=\;
+  N^{-1} \sum_{\tau=0}^{N-1} |R(\tau)|^{2} \prod_{i=1}^{s} |G_{c_i}(\tau)|^{2},
+\]
+and $|R(\tau)|^{2}|G_b(\tau)|^{2s}$ is exactly the transform of
+$n_{(b,\dots,b)}$. Pointwise AM--GM (\texttt{vk\_amgm\_real} with
+$a_i = |G_{c_i}(\tau)|^{2}$) then yields
+\[
+  \prod_{i=1}^{s} |G_{c_i}(\tau)|^{2}
+  \;\le\; \frac1s \sum_{i=1}^{s} |G_{c_i}(\tau)|^{2s},
+\]
+which is the inequality displayed in \S1. The root-of-unity filter
+\texttt{vk\_indicator} is the tool that extracts the diagonal terms in the fibre
+decomposition of Step~1, and \texttt{vk\_amgm\_complex} is the complex form of the
+same inequality needed when the $G$'s are written as complex numbers.
+
+\subsection*{6. Compliance}
+
+The module imports only \texttt{Mathlib}, never \texttt{Targets.*}, and contains no
+\texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide},
+\texttt{implemented\_by}, \texttt{unsafe} or \texttt{sorryAx}; the project-wide axiom
+audit (\texttt{check --kind CHECK}) passes.
+
+\end{document}

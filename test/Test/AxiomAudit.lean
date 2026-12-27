@@ -31,6 +31,7 @@ private def voirileanAuditMain : IO Unit := do
   initSearchPath (← findSysroot)
   let imports : Array Import := #[
     { module := voirileanMkName ["ErdosDiscrepancy"] },
+    { module := voirileanMkName ["Targets", "FIX_M02D6C2A1CAE_S34B_FOURIER"] },
     { module := voirileanMkName ["Targets", "FIX_M02D6C2A1CAE_S34B_NEWTON"] },
     { module := voirileanMkName ["Targets", "H01"] },
     { module := voirileanMkName ["Targets", "H02"] },

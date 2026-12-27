@@ -1,0 +1,78 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{M02D6C2A1A: exponential sum bound for $1\le \lambda\le 13/5$}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement}
+We formalize and prove \texttt{VKExpSumSmallLambdaStatement} in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumSmallLambda.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}):
+\[
+ \exists C,c>0\ \forall N\ge2,\ t\ge N,\ \frac{\log t}{\log N}\le\frac{13}{5},\ N<R\le2N,\ 0<u\le1:
+ \quad
+ \Bigl\|\sum_{N<n\le R} (n+u)^{-it}\Bigr\|\le C N^{1-c}.
+\]
+The delivered theorem \texttt{vk\_exp\_sum\_small\_lambda} is proved with
+$C=2097152$ and $c=1/100$.
+
+\section*{Literature alignment}
+The bound is a fixed-saving restriction of Ford's exponential-sum estimate
+(K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. (3) 85 (2002), arXiv:1910.08209), Theorem~2 for the
+bounded range $\lambda=\log t/\log N\le 13/5$; it follows from the same
+classical van der Corput derivative-test input as Ford, Lemma~6.2
+(\texttt{docs/shared/notes/M02D6C2A11-vk-split-plan.md} and the card
+\texttt{M02D6C2A1A} pin).  No Vinogradov integral or prime-count input is used.
+
+\section*{Proof outline}
+Put $f(x)=-\frac{t}{2\pi}\log(x+u)$ so that $(n+u)^{-it}=e(f(n))$.
+
+\begin{enumerate}
+\item \textbf{Kusmin--Landau first derivative test}
+(\texttt{kusmin\_landau\_neg}): for a finite exponential sum with monotone
+negative phase differences in $[-1/2,-\rho]$ its modulus is at most $20/\rho$.
+The proof uses summation by parts with $w_n=1/(1-e^{2\pi i\delta_n})
+=\frac12+\frac i2\cot(\pi\delta_n)$, the estimate
+$|1-e^{2\pi i\delta}|\ge 4|\delta|$, and the total variation bound for
+$\cot(\pi\delta_n)$.
+\item \textbf{Weyl differencing} (\texttt{weyl\_differencing}): for
+$z\colon\mathbb Z\to\mathbb C$ supported in $[1,N]$, $|z|\le1$ and $1\le H\le N$,
+\[
+ \Bigl\|\sum_{n\le N}z_n\Bigr\|^2
+ \le \frac{2N}{H}\Bigl(N+2\sum_{h=1}^{H-1}\|T_h\|\Bigr),
+\qquad T_h=\sum_{n=1}^N z_{n+h}\overline{z_n}.
+\]
+It is proved by considering the $H$-fold window sums $W_n=\sum_{k<H}z_{n+k}$
+and the exact autocorrelation identity, followed by Cauchy--Schwarz.
+\item \textbf{Phase derivatives} (\texttt{phi2\_hasDerivAt},
+\texttt{R2\_upper}, \texttt{R2\_lower}, \texttt{R2\_antitone}):
+for $\varphi_{h,k}(x)=f(x+h+k)-f(x+h)-f(x+k)+f(x)$ one has
+\[
+ \varphi_{h,k}'(x)=-\frac{t}{2\pi}R_{h,k}(x+u),\qquad
+ R_{h,k}(A)=\frac{hk(2A+h+k)}{A(A+h)(A+k)(A+h+k)},
+\]
+and on $A\in[N,3N]$ with $h,k\le N$,
+$\frac{hk}{120N^3}\le R_{h,k}(A)\le \frac{4hk}{A^3}$; $R_{h,k}$ is
+decreasing in $A$.  The mean value theorem and the derivative test give
+(\texttt{phase\_sum\_bound}) a bound $20/\rho$ for the level-2 phase sums,
+with $\rho=thk/(1000N^3)$, uniformly in $h,k<H$ as soon as
+$H^2t/N^3\le1/4$.
+\item \textbf{Assembly} (\texttt{corr\_U\_bound}, \texttt{corr\_sq\_bound},
+\texttt{sum\_corr\_bound}): two applications of Weyl differencing plus the
+phase bound and the harmonic-sum estimate
+$\sum_{k\le H}1/k\le1+\log H$ yield, for $H=\lfloor X/2\rfloor$ with
+$X=\min(N^{3/4},\sqrt{N^3/t})$,
+\[
+ \|S\|^2 \le \frac{2N^2}{H}+\frac{4\sqrt2 N^2}{\sqrt H}
+   +\frac{4\sqrt{80000}N^3(1+\log N)}{\sqrt t\,H}.
+\]
+Since $H\asymp X$, and using $t\le N^{13/5}$, one obtains the uniform bound
+$\|S\|^2\le 5000\,N^{19/10}(1+\log N)$ for $N\ge1048576$; the elementary
+estimate $\log N\le100N^{1/100}$ then gives
+$\|S\|\le2097152\,N^{99/100}$.  The finitely many $N<1048576$ are bounded
+trivially by $\|S\|\le R-N\le N\le2097152\le2097152\,N^{99/100}$.
+
+\end{enumerate}
+\end{document}

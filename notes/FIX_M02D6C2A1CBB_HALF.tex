@@ -1,0 +1,38 @@
+\section{Card \texttt{FIX\_M02D6C2A1CBB\_HALF}: Smooth-Number Lower Bound (Ford (4.11))}
+
+\subsection{Target Declarations}
+In \texttt{SmoothCountAux/Half.lean} (namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}):
+\begin{itemize}
+  \item \texttt{VKSmoothCardHalfStatement}: For $k \ge 60$, $D \ge 10$, $P \ge e^{Dk^2}$,
+        $2/k^3 < \eta \le 1/(2k)$, $18/k \le 4\log k / (Dk^2\eta) \le 0.4$, and
+        $P^{1/3} \le Q \le P$, one has $|C(Q, P^\eta)| \ge Q^{1/2}$
+        (Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+        arXiv:1910.08209, (4.11), p.~40).
+  \item \texttt{vk\_smooth\_card\_half : VKSmoothCardHalfStatement}.
+\end{itemize}
+
+\subsection{Proof Outline}
+\begin{enumerate}
+  \item Put $R = P^\eta$, $L = \log R = \eta \log P$, and $u = \lfloor \log Q / L \rfloor$.
+        From $4\log k / (Dk^2\eta) \le 0.4$ and $\log P \ge Dk^2$, we obtain
+        $L \ge 10 \log k \ge 40$ and $R \ge k^{10} \ge 60^{10}$.
+        From $P^{1/3} \le Q \le P$ and $2/k^3 < \eta \le 1/(2k)$, we obtain
+        $40 \le 2k/3 \le u < k^3 / 2$, $R^u \le Q$, and $Q^{1/2} \le R^{(u+1)/2}$.
+  \item Let $S$ be the set of primes in $(\sqrt{R}, R]$ and $M = |S|$.
+        Applying \texttt{vkPi\_interval\_lower} from \texttt{SmoothCountAux/PrimeLower.lean}
+        at $\lfloor R \rfloor \ge 60^{10}$ and noting $\lfloor \sqrt{R} \rfloor \le
+        \lfloor \sqrt{\lfloor R \rfloor} \rfloor + 1$ gives
+        $M \ge \frac{\log 2}{5} \frac{R}{L}$.
+  \item The product map $\Phi(A) = \prod_{p \in A} p$ injects the $u$-element subsets
+        of $S$ into $C(Q, R)$ by unique prime factorization, yielding
+        $|C(Q, R)| \ge \binom{M}{u}$.
+  \item For $2u \le M$, the elementary binomial bound gives
+        $\binom{M}{u} = \frac{M^{\underline{u}}}{u!} \ge \left(\frac{M}{2u}\right)^u
+        \ge \left(\frac{\log 2}{10} \frac{R}{u L}\right)^u$.
+  \item Taking logarithms, the convexity/monotonicity bound
+        $\log L - \log L_0 \le (L - L_0)/L_0$ at $L_0 = 10 \log k$ reduces
+        $\left(\frac{\log 2}{10} \frac{R}{u L}\right)^u \ge R^{(u+1)/2}$
+        to $\left(\frac{39}{8} - 4\right)\log k + \log(\log 2 / 10) \ge 0$, which holds
+        since $\log k \ge 4$ and $\log(\log 2 / 10) \ge -3$.
+\end{enumerate}

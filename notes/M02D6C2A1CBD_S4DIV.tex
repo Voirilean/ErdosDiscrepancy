@@ -1,0 +1,9 @@
+\section*{M02D6C2A1CBD\_S4DIV: Smooth-Divisor Extraction ($S_4 \le T$)}
+
+This note accompanies \texttt{src/ErdosDiscrepancy/Impl/S4CaseAux/DivisorExtraction.lean}, which proves \texttt{vk\_lemma41\_s4\_extract : VKLemma41S4ExtractStatement} (Ford, Proc.\ LMS~85 (2002), p.~34).
+
+\subsection*{Proof Summary}
+\begin{enumerate}
+  \item \textbf{Smooth-divisor extraction (\texttt{exists\_smooth\_divisor\_coprime})}: Given $N \in \mathcal{C}(P,R)$, $J \ne 0$, and $\neg(N\,D(Q)\,J)$, we factor $N = q_{\max} m$ where $q_{\max} = \prod_{p \mid N,\; p \nmid |J|} p^{v_p(N)}$ is coprime to $|J|$ and $s_0(m) \mid s_0(|J|)$. Since $\neg(N\,D(Q)\,J)$, we must have $q_{\max} > Q$. By strong induction (\texttt{exists\_dvd\_between}), dividing out prime factors $\le R$ yields a divisor $q \mid q_{\max}$ with $Q < q \le QR$, whence $q \in \mathcal{C}(QR, R)$, $(q, |J|) = 1$, and $u = N/q \in \mathcal{C}(P/q, R)$.
+  \item \textbf{Injective embedding $S_4 \hookrightarrow T$ (\texttt{vk\_lemma41\_s4\_extract})}: For any solution $(x, y)$ in $S_4$, $\neg S_2$ and $x_i, y_i \ge 1$ yield $J(x_{<t}) \ne 0$ and $J(y_{<t}) \ne 0$ via \texttt{VKJac41\_ne\_zero}. Applying \texttt{exists\_smooth\_divisor\_coprime} to each $x_{t+i}, y_{t+i}$ ($0 \le i < s - t$) constructs a valid \texttt{VKS4Tuple.OK} element $(x_{<t}, y_{<t}, q, p, u, v)$. Since $x_{t+i} = q_i u_i$ and $y_{t+i} = p_i v_i$, the map is injective, giving $S_4 \le T$.
+\end{enumerate}

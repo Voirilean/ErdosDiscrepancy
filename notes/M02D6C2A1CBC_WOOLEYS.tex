@@ -1,0 +1,54 @@
+\section*{M02D6C2A1CBC\_WOOLEYS --- sink assembly for Wooley's non-singular count}
+
+\paragraph{Declaration.}
+The file \texttt{src/ErdosDiscrepancy/Impl/VKNonSingularAux/Assembly.lean}
+assembles the child modules \texttt{Eliminant}, \texttt{FormalIFT},
+\texttt{HenselBridge} (with the pinned definitions) and \texttt{ModPCount}, and
+proves
+\[
+  \texttt{vk\_non\_singular} : \texttt{VKNonSingularStatement}.
+\]
+Concretely, for $d\ge 1$, polynomials $f_1,\dots,f_d\in\mathbb{Z}[x_1,\dots,x_d]$,
+degree bounds $k_1,\dots,k_d\in\mathbb{N}$, a prime $p$ and $s\ge 1$,
+\[
+  \texttt{VKNonSingularCount}(d,f,p,s)
+  = \#\Bigl\{ x\in\{0,\dots,p^s-1\}^d :
+    \forall j,\ f_j(x+1)\equiv 0 \pmod{p^s}\ \wedge\
+    p\nmid \det\bigl(\partial_i f_j(x+1)\bigr) \Bigr\}
+  \ \le\ \prod_{j=1}^{d} k_j
+\]
+whenever $\deg f_j\le k_j$ for all $j$.  This is the exact form of Ford,
+arXiv:1910.08209, Lemma~2.4 (p.~11), originally due to T.~D.~Wooley,
+\emph{A note on simultaneous congruences}, J.~Number Theory 58 (1996)
+288--297; it is item~6 of
+\texttt{docs/shared/notes/M02D6C2A1CBC\_WOOLEY-plan.md}.
+
+\paragraph{Proof.}
+\begin{enumerate}
+  \item \emph{Degenerate case.}  Suppose $k_{j_0}=0$ for some $j_0$.  Then
+    $\deg f_{j_0}\le 0$, so $f_{j_0}$ is a constant polynomial
+    (\texttt{MvPolynomial.totalDegree\_eq\_zero\_iff\_eq\_C}).  Every partial
+    derivative $\partial_i f_{j_0}$ vanishes, so the Jacobian matrix has a zero
+    $j_0$-th column and its determinant vanishes identically
+    (\texttt{Matrix.det\_eq\_zero\_of\_column\_eq\_zero}).  Hence no point is
+    non-singular and the count is $0$; the right-hand side also vanishes since
+    $\prod_j k_j=0$.
+  \item \emph{Non-degenerate case.}  Assume $k_j\ge 1$ for every $j$.  With
+    $\texttt{Fact}\ p.\texttt{Prime}$ available, the Hensel bridge
+    $\texttt{vk\_non\_singular\_mod\_prime}$
+    (card \texttt{M02D6C2A1CBC\_WOOLEYH}) identifies
+    $\texttt{VKNonSingularCount}(d,f,p,s)$ with
+    $\texttt{VKNonSingularZModCount}(d,f,p)$, the non-singular zero count over
+    $\mathbb{F}_p=\mathbb{Z}/p\mathbb{Z}$ of the coefficient-reduced
+    polynomials $f_j^{p} = \mathrm{map}(\mathbb{Z}\to\mathbb{Z}/p\mathbb{Z})(f_j)$.
+    Mapping coefficients along a ring homomorphism does not increase the total
+    degree: the support of $\mathrm{map}(\varphi)(g)$ is contained in that of
+    $g$ (\texttt{MvPolynomial.support\_map\_subset}), so
+    $\deg f_j^{p}\le \deg f_j\le k_j$.  The mod-$p$ count bound
+    $\texttt{vk\_mod\_p\_count}$ (card \texttt{M02D6C2A1CBC\_WOOLEYP},
+    Matou\v{s}ek Lemma~9.3 plus the formal implicit function theorem) then gives
+    \[
+      \texttt{VKNonSingularZModCount}(d,f,p)
+      \le \prod_{j=1}^{d} k_j .
+    \]
+\end{enumerate}

@@ -1,0 +1,67 @@
+% Notes for maintenance card FIX_M02D6C2A1CBD_CASES3_GSUM_NONNEG
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\begin{document}
+\section*{FIX\_M02D6C2A1CBD\_CASES3\_GSUM\_NONNEG: adding the missing hypothesis $0 \le N$}
+
+\paragraph{The missing hypothesis.}
+The locked target \texttt{src/Targets/M02D6C2A1CBD\_CASES3\_GSUM.lean} of card
+\texttt{M02D6C2A1CBD\_CASES3\_GSUM} stated
+\[
+  \forall\, (k\,h\,t\,s : \mathbb{N}),\; t+h = k+1 \to t < s \to
+  \forall\, (B\,\mathrm{gset} : \mathrm{Finset}\,\mathbb{N})\; (N : \mathbb{R}),\;
+  \bigl(\forall X : \mathrm{Fin}\,t \to B,\; J(X) \ne 0 \to \#_g(X) \le N\bigr)
+  \to \sum_{g \in \mathrm{gset}} L_g \le \#J_{s-1,k,h}(B) \cdot N ,
+\]
+with no lower bound on $N$.  Since $g$ runs over $\mathbb{N}$, the counting
+condition only says $\#_g(X) \le N$; when $N < 0$ it forces the premise to be
+vacuous (no nonzero Jacobian can occur), while the right-hand side becomes
+negative.  This makes the theorem false as stated, and it was reported twice
+as \texttt{INVALID\_STATEMENT} on card \texttt{M02D6C2A1CBD\_CASES3\_GSUM}
+(2026-12-27T14:18:00Z and 14:20:58Z).
+
+\paragraph{Counterexample.}
+Take $k = 2$, $h = 1$, $t = 2$, $s = 3$ (so $t+h = 3 = k+1$ and $t < s$),
+$B = \{1\}$, $\mathrm{gset} = \emptyset$ and $N = (-1 : \mathbb{R})$.  Every
+$X : \mathrm{Fin}\,2 \to \{1\}$ has $X(0) = X(1) = 1$, so by
+\texttt{VKJac41\_eq\_prod} the Vandermonde factor $(X_1 - X_0)$ vanishes and
+$\mathrm{VKJac41}\;1\;2\;2\;X = 0$.  Hence the hypothesis
+$\forall X,\; J(X) \ne 0 \to \dots \le N$ holds vacuously, the left-hand side
+is $\sum_{g \in \emptyset} L_g = 0$, whereas
+$\mathrm{VKIncompleteCount}\;2\;2\;1\;\{1\} \ge 1$ (witnessed by the diagonal
+pair $((1,1),(1,1))$), so the right-hand side equals
+$(\mathrm{VKIncompleteCount}\;2\;2\;1\;\{1\} : \mathbb{R}) \cdot (-1) \le -1
+< 0 = \mathrm{LHS}$.  This counterexample was machine-verified in Lean~4
+(scratch counterexample file, job \texttt{e7ce3098-6804-4347-a869-1a4945855ccd},
+PASSED).
+
+\paragraph{The fix.}
+Insert the single hypothesis \texttt{0 ≤ N →} after \texttt{(N : ℝ),} in the
+theorem statement of \texttt{src/Targets/M02D6C2A1CBD\_CASES3\_GSUM.lean}.
+Every other token, import and the trailing newline are byte-for-byte
+unchanged; the repaired file is identical to
+\texttt{docs/shared/notes/M02D6C2A1CBD\_CASES3\_GSUM-fixed-target.lean}
+(sha256 \texttt{5045b123d187c8bcfd04ba79bfacd8761d2b22bdc0dff7e61258c34c8828afb4}).
+With $0 \le N$ the statement holds: the GSUM card proves
+\texttt{vk\_case3\_L\_sum} by the finite double-counting argument of Ford,
+Lemma~4.1 (pp.~31--34), and the nonnegativity hypothesis only removes the
+vacuous negative-$N$ case.
+
+\paragraph{Verification.}
+Because the implementation module
+\texttt{src/ErdosDiscrepancy/Impl/CaseS3Aux/CaseS3Aux/GSUM.lean} is not in
+mainline yet (card \texttt{M02D6C2A1CBD\_CASES3\_GSUM} is still
+\texttt{READY}), the repaired target was type-checked with a temporary
+\texttt{--stubs-file} mapping that module path to a precheck-only stub
+importing \texttt{...Lemma41Statement} and
+\texttt{...CaseS3Aux.Defs} and declaring \texttt{vk\_case3\_L\_sum} with the
+repaired statement and a \texttt{by sorry} proof.  The stub is never
+integrated.  \texttt{vl.sh check --kind SOURCE} passes, and
+\texttt{vl.sh check --kind CHECK --stubs-file ...} passes.  No forbidden
+words were introduced into the target, and the target does not import
+\texttt{Targets.*}.  After this maintenance card completes, the target of
+card \texttt{M02D6C2A1CBD\_CASES3\_GSUM} is synced with the repaired target
+and the card can be re-claimed to prove the statement with $0 \le N$.
+
+\end{document}

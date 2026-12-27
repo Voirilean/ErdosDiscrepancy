@@ -1,0 +1,23 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D4F: Parseval bound for short averages}
+
+Source: Matom\"aki--Radziwi\l\l, arXiv:1501.04585, Lemma 14; Matom\"aki--Radziwi\l\l--Tao,
+arXiv:1503.05121v3, Appendix A. Lean:
+\texttt{parseval\_short\_interval\_bound : ParsevalBoundStatement} in
+\texttt{ShortSumsAux/ParsevalBound.lean}.
+
+The weighted tail bound (M02D4C) and the Perron mean square bound (M02D4D) give, uniformly for
+$T\ge0$,
+\[
+\int_X^{2X}\|P_T(x)\|^2\,dx\le C_pC_w\,XM .
+\]
+For $x\in(X,2X]$ outside the countable set where $x$ or $x+h$ is an integer,
+$P_T(x)\to S(x)$ as $T\to\infty$ (M02D4E). Fatou's lemma along $T=n+1$ gives
+$\int_X^{2X}\|S\|^2\le C_pC_w\,XM$.
+
+This replaces the step on the card that let an error term $C\,X(1+\log4X)/(hT)$ tend to $0$:
+that error bound is false near integers, see \texttt{perron\_error\_uniform\_false} and the note
+for M02D4E.
+\end{document}

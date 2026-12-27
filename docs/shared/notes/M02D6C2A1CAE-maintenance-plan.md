@@ -94,3 +94,36 @@ alias `abbrev VKPhiFromΨ := VKPhiFromPsi`) rather than redefining it; the only
 missing piece of the transform API is the Jacobian invariance
 `vk_jacFirst_phi : VKJacFirst k d (VKPhiFromPsi k q Ψ c) z = VKJacFirst k d Ψ z`,
 which is still required by `FIX_M02D6C2A1CAE_S6L`.
+
+## Addendum 2026-12-27: `FIX_M02D6C2A1CAE_S34` had a FALSE pinned statement
+
+Session `27b711a8-ec80-4d5c-bab8-46961a149b49`, while working on
+`FIX_M02D6C2A1CAE_S34` (step 3, Ford (3.4)), found that the pinned
+`VKS3ToS4Statement` of `docs/shared/notes/M02D6C2A1CAE/S3ToS4.lean` was **false**,
+because it quantified over all `q : ℕ`.  Ford's Lemma 3.2 assumes on p. 14 that
+`q` is a *positive* integer, and the first line of the step-3 argument (p. 15) is
+`∑_{i=1}^s (x_i^j - y_i^j) = 0` for `1 ≤ j ≤ d`, which needs `q^j ≠ 0`.
+
+Counterexample (exhaustively enumerated): `k = 2`, `s = 2`, `d = 1`, `P = 1`,
+`Q = 3`, `T = 1`, `Ψ = (0, 2X)`, `q = 0`, `p = 3`.  Then
+`VKS3Count 2 2 1 1 3 Ψ 0 3 = 81` (the `z,w` ambient type is `Fin 2 → Fin 1`, so
+`(z,w) = ((1,1),(1,1))` is the only pair, `VKJacFirst 2 1 Ψ z = 2` so `3 ∤ 4`, and
+`q = 0` kills every `x,y` equation), while `VKS4Count 2 2 1 1 3 Ψ 0 3 c = 1` for
+all `c < 3` (since `⌊(3+c)/3⌋ = 1`).  Hence `d! p^{2s-d} max_c S₄(c,p) = 27 < 81`.
+A brute-force sweep over `k ≤ 3`, `d ≤ 2`, `s ≤ 4`, `p ≤ 7`, `q ≤ 3`, `P ≤ 3`,
+`Q ≤ 7` found **32 failures, all with `q = 0`, and none with `q ≥ 1`**.
+
+Actions taken:
+
+1. `docs/shared/notes/M02D6C2A1CAE/S3ToS4.lean` has been corrected: the
+   hypothesis `1 ≤ q` was added to `VKS3ToS4Statement` (and a docstring records
+   the counterexample).  This matches `VKCollisionBoundStatement`, which already
+   carried `1 ≤ q`.
+2. The replacement MAINTENANCE card **`FIX_M02D6C2A1CAE_S34B`** was published with
+   the corrected statement (same owned file `Lemma32Aux/S3ToS4.lean`, same proof
+   route).  It supersedes `FIX_M02D6C2A1CAE_S34`, which must **not** be worked on.
+
+The table row for step 3 therefore becomes
+`FIX_M02D6C2A1CAE_S34B` (not `FIX_M02D6C2A1CAE_S34`); everything else is
+unchanged, and the assembly `vk_lemma32_assembly` is unaffected because
+`VKLemma32Statement` already supplies `1 ≤ q`.

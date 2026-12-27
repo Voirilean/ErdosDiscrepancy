@@ -17,6 +17,7 @@ import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.ContourShift
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.ContourShiftVK.Aux
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.TwistedPerron
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.TwistedPerron.Aux
+import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.ArithJ
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Convolution
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Defs
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Param

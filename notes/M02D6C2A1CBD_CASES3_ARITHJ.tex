@@ -1,0 +1,53 @@
+\section{Arithmetic Divisor Bound for the Jacobian $J(X)$ (\texttt{M02D6C2A1CBD\_CASES3\_ARITHJ})}
+
+\subsection{Goal}
+Following Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) 85 (2002), 565--633, Lemma 4.1 (p.\ 33), we prove
+\texttt{vk\_case3\_divisor\_bound}: under \texttt{VKLemma41Hyp} ($8 \le h \le k$,
+$t + h = k + 1$, $t + 1 \le s$, $h \le r \le k$, $(8s)^{20} < P$, $R = P^\eta$,
+$k^2 < R$), for any tuple $X : \mathrm{Fin}\,t \to \mathcal{C}(P,R)$ with
+$J(X) = \mathrm{VKJac41}\,h\,k\,t\,X \neq 0$,
+\[
+  \#\bigl\{\, g \in \mathcal{C}(P, R) : g \text{ squarefree},\; g \mid J(X) \,\bigr\}
+  \;\le\; (e\, t^2)^{2/\eta}.
+\]
+
+\subsection{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Reduction to $J^*(X)$.}
+    By the Vandermonde factorisation \texttt{VKJac41\_eq\_prod},
+    \[
+      J(X) = \Bigl(\prod_{j=0}^{t-1} (h+j)\Bigr)
+             \Bigl(\prod_{i=0}^{t-1} X_i^{h-1}\Bigr)
+             \Bigl(\prod_{0 \le i < j < t} (X_j - X_i)\Bigr).
+    \]
+    Define the positive integer
+    $J^*(X) = \bigl(\prod_{i} X_i\bigr)\bigl(\prod_{i<j} |X_j - X_i|\bigr)$.
+    Because $1 \le X_i \le P$ and $J(X) \neq 0$, we have $0 < J^*(X) \le P^{t(t+1)/2}$.
+    Moreover, since $k < \sqrt{R}$, every prime $p > \sqrt{R}$ is coprime to
+    $\prod_{j=0}^{t-1}(h+j)$, so any prime $p > \sqrt{R}$ dividing $J(X)$ must divide $J^*(X)$.
+
+  \item \textbf{Counting large prime factors of $J^*(X)$.}
+    Let $S = \{\,p \text{ prime} : p \mid J^*(X),\; p > \sqrt{R}\,\}$.
+    Then $(\sqrt{R})^{|S|} \le \prod_{p \in S} p \le J^*(X) \le P^{t(t+1)/2}$.
+    Using $\sqrt{R} = P^{\eta/2}$ and $P > 1$, we obtain
+    $|S| \le \frac{t(t+1)}{\eta} \le \frac{2 t^2}{\eta}$ (since $t \ge 1$).
+
+  \item \textbf{Encoding squarefree divisors as bounded subsets.}
+    Every squarefree $g \in \mathcal{C}(P,R)$ with $g \mid J(X)$ is uniquely determined
+    by its set of prime factors $A = \mathrm{primeFactors}(g) \subseteq S$.
+    Since $(\sqrt{R})^{|A|} \le \prod_{p \in A} p = g \le P$, we also have $|A| \le 2/\eta$.
+
+  \item \textbf{Chernoff-style powerset bound.}
+    Setting $x = 2/\eta > 0$ and $\alpha = t^{-2} \in (0, 1]$, every subset $A \subseteq S$
+    with $|A| \le x$ satisfies $1 \le (t^2)^x \alpha^{|A|}$. Summing over all $A \subseteq S$
+    yields
+    \[
+      \#\{A \subseteq S : |A| \le x\}
+      \le (t^2)^x \sum_{A \subseteq S} \alpha^{|A|}
+      = (t^2)^x (1 + \alpha)^{|S|}
+      \le (t^2)^x e^{\alpha |S|}
+      \le (t^2)^x e^x
+      = (e\,t^2)^{2/\eta}.
+    \]
+\end{enumerate}

@@ -1,0 +1,20 @@
+\section{Ford Lemma 3.2 Auxiliary API (\texttt{FIX\_M02D6C2A1CAE\_DEFS})}
+
+This maintenance card publishes the shared auxiliary definitions and basic structural lemmas for Ford's Lemma~3.2 (efficient differencing $K_s \to L_s$, Ford, arXiv:1910.08209, pp.~14--18) in
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.Defs}.
+
+\subsection{Definitions}
+\begin{itemize}
+  \item \texttt{VKJacFirst}: $J_{k-d}(z; \Psi)$ evaluated on the first $k-d$ coordinates of a $k$-tuple $z$.
+  \item \texttt{VKDistinctCount} ($S_1$) and \texttt{VKCollisionCount} ($S_2$): partition of $K_s(P,Q;\Psi;q)$ according to whether both $z$ and $w$ have pairwise distinct entries.
+  \item \texttt{VKS3Count} ($S_3(p)$), \texttt{VKS4Cond} / \texttt{VKS4Count} ($S_4(c,p)$), and \texttt{VKS6Count} ($S_6(c,p)$): intermediate counts in Ford (3.5).
+  \item \texttt{VKPhiFrom}$\Psi$: the binomial transform $\Phi_j(z) = \sum_{\ell=1}^j \binom{j}{\ell}(qc)^{j-\ell}\Psi_\ell(z)$, including the factor $q^{j-\ell}$ needed for equivalence of (3.5) and (3.6) when $q > 1$.
+  \item \texttt{VKLemma32Statement} and \texttt{VKLemma32DefsStatement}: pinned statement of \texttt{M02D6C2A1CAE} and bundled API lemmas.
+\end{itemize}
+
+\subsection{Proof Summary}
+\begin{enumerate}
+  \item \textbf{Partition $K_s = S_1 + S_2$}: Established via a subtype equivalence on $\{t : \mathrm{VKCountKCond}(t)\}$ split by the predicate $\mathrm{Injective}(z) \wedge \mathrm{Injective}(w)$ and \texttt{Fintype.card\_subtype\_add\_card\_subtype\_compl}.
+  \item \textbf{Doubling preserves type $(d,T)$}: Multiplying each $\Psi_j$ by $2 = C(2)$ preserves $\mathrm{natDegree}$ and multiplies the leading coefficient by $2$, incrementing the witness exponent $m \mapsto m+1$.
+  \item \textbf{Binomial transform preserves type $(d,T)$ and Jacobian}: For $j \le d$, all summands vanish; for $j > d$, the $\ell = j$ term has coefficient $\binom{j}{j}(qc)^0 = 1$ and degree $j-d$, while every $\ell < j$ summand has degree $\le j-1-d < j-d$. Hence $\Phi$ has type $(d,T)$ with the same exponent $m$. Applying \texttt{vk\_jacDet\_formula} to both $\Phi$ and $\Psi$ immediately yields \texttt{vk\_jacDet\_phi} and \texttt{vk\_jacFirst\_phi}.
+\end{enumerate}

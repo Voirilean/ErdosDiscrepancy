@@ -1,0 +1,111 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{Notes for card \texttt{M02D6C2A1CAA}: Ford \S3 definitions and elementary counting lemmas}
+\author{Voirilean session \texttt{d59b2040-2b92-498c-99cb-e2f763d6f208}}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Delivered module.}
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/%
+VKZeroFreeAux/ExpSumLargeLambdaAux/VKIntegralAux/Section3Defs.lean},
+namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}.
+The target \texttt{Targets.M02D6C2A1CAA} requires
+\[
+  \texttt{verify\_m02d6c2a1caa : VKSection3BasicStatement := vk\_section3\_basic}.
+\]
+
+\paragraph{Reference.}
+K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. (3) \textbf{85} (2002), 565--633, arXiv:1910.08209,
+\S2--\S3 (pp.~8--29): the definition of type $(d,T)$ and Lemma~3.1 (p.~13),
+the solution counts (3.1)--(3.2) (p.~13), Lemma~3.2 (pp.~14--18),
+Lemma~3.3 (pp.~18--19), Lemma~3.4 (pp.~20--22), Lemma~3.5 (p.~22) and the
+definition of $\delta_0(k,r,\Delta)$ (p.~22).
+
+\paragraph{Definitions.}
+\begin{itemize}\itemsep0pt
+\item \texttt{VKCompleteCount s k P} is Ford's $J_{s,k}(P)$: the number of
+  $2s$-tuples $1\le x_i,y_i\le P$ with $\sum_i (x_i^j-y_i^j)=0$ for $1\le j\le k$
+  (verbatim compatible with the parent card \texttt{M02D6C2A1CA}).
+\item \texttt{VKIdPoly k} is the system $\Psi_j(z)=z^j$ ($1\le j\le k$,
+  indexed by \texttt{j : Fin k} representing $\Psi_{j+1}$), of type $(0,1)$.
+\item \texttt{VKPolyType k d T $\Psi$} is Ford's type $(d,T)$:
+  $\exists m\ge 0$, $\Psi_j=0$ for $j\le d$ and, for $j>d$, $\Psi_j$ has
+  degree $j-d$ and leading coefficient $\frac{j!}{(j-d)!}\,2^m T$
+  (here $T:\mathbb Z$; the $j$-indexing is shifted by one as above).
+\item \texttt{VKJacDet k d $\Psi$ z} $=J_{k-d}(z;\Psi)
+  =\det\bigl(\Psi'_j(z_i)\bigr)_{1\le i\le k-d,\ d+1\le j\le k}$.
+\item \texttt{VKCountK k s P Q $\Psi$ q} and
+  \texttt{VKCountL k s P Q $\Psi$ p q r} are the counts (3.1) and (3.2):
+  solutions of
+  \[
+    \sum_{i=1}^k(\Psi_j(z_i)-\Psi_j(w_i))+q^j\sum_{i=1}^s(x_i^j-y_i^j)=0
+    \quad(1\le j\le k)
+  \]
+  ($K_s$) and of
+  \[
+    \sum_{i=1}^k(\Psi_j(z_i)-\Psi_j(w_i))+(pq)^j\sum_{i=1}^s(u_i^j-v_i^j)=0
+    \quad(1\le j\le k),\qquad z_i\equiv w_i\pmod{p^r}
+  \]
+  ($L_s$), with the real bounds $P,Q$ rounded down ($\lfloor P\rfloor$,
+  $\lfloor Q\rfloor$); the auxiliary predicates \texttt{VKCountKCond} and
+  \texttt{VKCountLCond} expose the equations.
+\item \texttt{VKPi x} $=\pi(x)$ (Mathlib's \texttt{Nat.primeCounting}
+  evaluated at $\lfloor x\rfloor$).
+\item \texttt{VKPhiCoef c j l} $=\binom{j}{l}c^{j-l}$ (the coefficients of
+  $\Phi_j(z)=\sum_l\binom{j}{l}\Psi_l(z)c^{j-l}$ in the proof of Lemma~3.2).
+\item \texttt{VKPhiRec k r $\Delta$ j : $\mathbb N\to\mathbb R$} realizes the
+  recursion of Lemma~3.4: \texttt{VKPhiRec k r $\Delta$ j (j-i)} $=\varphi_i$,
+  i.e.\ $\varphi_j=1/r$ and
+  $\varphi_J=\frac1{2r}+\frac{k^2+k+r^2-r+J^2-J-2\Delta}{4kr}\varphi_{J+1}$.
+\item \texttt{VKJ k r $\Delta$} is the maximal $j\le\lfloor 9r/10\rfloor$
+  satisfying $2\le j$ and $(j-1)(j-2)\le 2\Delta-(k-r)(k-r+1)$ (3.8),
+  defined via \texttt{Nat.findGreatest} (value $0$ if none exists).
+\item \texttt{VKDelta0 k r $\Delta$} is
+  $\delta_0(k,r,\Delta)=\Delta(1-\varphi_1)-k+\frac{\varphi_1}{2}(k^2+k+r^2-r)$
+  with $j=\texttt{VKJ }k\,r\,\Delta$ and
+  $\varphi_1=\texttt{VKPhiRec }k\,r\,\Delta\,j\,(j-1)$.
+\item \texttt{VKCn k $\eta$ V $\Delta$} is Ford's $C_n$ of Lemma~3.5:
+  $C_1=k!$ and $C_{n+1}=C_n\max\bigl(k^{3k}\eta^{4kn+k^2},
+  V^{(k+1)(\Delta_n-\Delta_{n+1})}\bigr)$.
+\item \texttt{VKVinogradovIntegralAuxStatement} is the verbatim copy of the
+  pinned statement of the parent card \texttt{M02D6C2A1CA}.
+\end{itemize}
+
+\paragraph{The bundle \texttt{VKSection3BasicStatement}.}
+It consists of eight elementary counting lemmas:
+\begin{enumerate}\itemsep0pt
+\item \texttt{VKCompleteCount\_diag\_lower}: $P^s\le J_{s,k}(P)$ by the
+  injection $x\mapsto(x,x)$ from $(\mathrm{Fin}\,s\to\mathrm{Fin}\,P)$ into
+  the set of diagonal solutions.
+\item \texttt{VKCompleteCount\_trivial\_upper}: $J_{s,k}(P)\le P^{2s}$ by
+  the subtype inclusion into the ambient product of two function spaces.
+\item \texttt{VKCompleteCount\_mono}: $P\le P'$ implies
+  $J_{s,k}(P)\le J_{s,k}(P')$ via $\mathrm{Fin.castLE}$ on all coordinates.
+\item \texttt{VKCountK\_trivial}:
+  $K_s(P,Q;\Psi;q)\le\lfloor P\rfloor^{2k}\lfloor Q\rfloor^{2s}$.
+\item \texttt{VKCountK\_idPoly\_eq}:
+  $K_s(P,P;z^j;1)=J_{s+k,k}(P)$; the explicit equivalence concatenates the
+  $k$ variables $(z_i)$ with the $s$ variables $(x_i)$ (and similarly
+  $(w_i)$ with $(y_i)$) using \texttt{Fin.append}, and the systems of power
+  sum equations coincide for $1\le j\le k$.
+\item \texttt{VKCountK\_ge\_diag}: choosing $z=w$ kills the $\Psi$-terms and
+  gives $\lfloor P\rfloor^k J_{s,k}(\lfloor Q\rfloor)\le
+  K_s(P,Q;\Psi;q)$ for every $\Psi$ and every $q$.
+\item \texttt{VKCountL\_mono} and \texttt{VKCountK\_mono}: monotonicity in
+  the real parameter $Q$ (via $\mathrm{Fin.castLE}$ on the $x,y$ coordinates),
+  using that the equations only depend on the numerical values of the entries.
+\end{enumerate}
+
+\paragraph{Harmless formalization choices.}
+Real bounds $P,Q$ are rounded down to integers as $\lfloor P\rfloor$,
+$\lfloor Q\rfloor$ (matching the meaning of $1\le z_i\le P$ for integer
+variables); the type parameter $T$ of \texttt{VKPolyType} is an integer;
+\texttt{VKJ} is defined with \texttt{Nat.findGreatest}, returning $0$ when
+(3.8) has no admissible $j$.  All eight lemmas are elementary injections or an
+explicit equivalence between finite subtypes, and are proved without any
+\texttt{sorry}, \texttt{axiom}, \texttt{native\_decide} or unsafe code.
+
+\end{document}

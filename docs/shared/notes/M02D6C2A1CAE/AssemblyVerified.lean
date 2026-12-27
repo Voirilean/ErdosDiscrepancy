@@ -22,11 +22,11 @@ def VKCollisionBoundStatement : Prop :=
       VKCountK k s P Q Ψ' q ≤ VKCountK k s P Q Ψ q) →
     VKCountK k s P Q Ψ q ≤ 2 * VKDistinctCount k s P Q Ψ q
 
-/-- Local copy of the (corrected) pinned statement of card
-`FIX_M02D6C2A1CAE_S34B` (step 3). -/
+/-- Local copy of the (twice corrected) pinned statement of card
+`FIX_M02D6C2A1CAE_S34C` (step 3). -/
 def VKS3ToS4Statement : Prop :=
   ∀ (k s d : ℕ) (P Q : ℝ) (T : ℤ) (Ψ : Fin k → Polynomial ℤ) (q p : ℕ),
-    d + 1 ≤ s → d < p → p.Prime → 0 ≤ P → 0 ≤ Q → 1 ≤ q →
+    d + 1 ≤ s → d ≤ k → d < p → p.Prime → 0 ≤ P → 0 ≤ Q → 1 ≤ q →
     VKPolyType k d T Ψ →
     VKS3Count k s d P Q Ψ q p ≤
       Nat.factorial d * p ^ (2 * s - d) *
@@ -416,7 +416,7 @@ theorem vk_lemma32_assembly (hCB : VKCollisionBoundStatement)
   have e4 : VKS3Count k s d P Q Ψ₀ q p ≤
       Nat.factorial d * p ^ (2 * s - d) *
         (Finset.range p).sup (fun c => VKS4Count k s d P Q Ψ₀ q p c) :=
-    hS34 k s d P Q T Ψ₀ q p hds hdp hpp hP0 hQ0 hq hΨ₀
+    hS34 k s d P Q T Ψ₀ q p hds (by omega) hdp hpp hP0 hQ0 hq hΨ₀
   have e5 : (Finset.range p).sup (fun c => VKS4Count k s d P Q Ψ₀ q p c) ≤
       VKS4Count k s d P Q Ψ₀ q p c :=
     Finset.sup_le (fun i hi => hcmax i hi)

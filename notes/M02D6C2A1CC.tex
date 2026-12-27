@@ -1,0 +1,39 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\title{Ford Lemma 5.1 (M02D6C2A1CC): Vinogradov reduction inequality}
+\author{Voirilean session 36862047-3b51-43a8-b672-816c8fb3c532}
+\maketitle
+
+The parent module \verb|Lemma51Reduction.lean| defines \verb|VKWeight|,
+\verb|VKReductionRHS| and \verb|VKReductionStatement| exactly as pinned in
+\verb|docs/shared/notes/M02D6C2A1C-ford5-split-plan.md| (Ford, arXiv:1910.08209,
+Lemma 5.1, p.~42) and proves \verb|vk_lemma51_reduction|.
+
+The card was split into six proof children in \verb|Lemma51Aux/|:
+\begin{itemize}
+\item \verb|Defs.lean|: shared definitions and \verb|VKReductionDefsStatement|
+  (fibre-counting identities, positivity of \verb|VKWeight|, and the
+  \verb|rpow_factor| algebraic identity used in the final assembly);
+\item \verb|Shift.lean|: \verb|VKShiftStatement|, Ford (5.1)--(5.2) (averaging
+  over $a\le\lfloor M_1\rfloor$, $b\in B$, the $2ab-1$ range comparison, and the
+  Taylor replacement of the phase);
+\item \verb|Holder.lean|: \verb|VKHolderStatement|, Ford (5.3) (first Hölder,
+  expansion by power-sum vectors, and the three-factor Hölder interpolation);
+\item \verb|Count.lean|: \verb|VKCountStatement|, Ford (5.6) and the bound
+  $|D_j|\le W_j$;
+\item \verb|Fourier.lean|: \verb|VKFourierStatement|, the Fourier identity for
+  $f_j(x)=(A\sin(\pi x/(2A))/x)^2$ and
+  $\ell(x;w)=\max(0,1-\|x\|/w)$ and the elementary bounds on them;
+\item \verb|Majorant.lean|: \verb|VKMajorantStatement|, Ford (5.4)--(5.6)
+  (majorisation by $\prod_j f_j(c_j)$, the Fourier identity, dropping
+  coordinates outside $[h,g]$, Proposition ZRD and the cardinality bounds on
+  $D_j$).
+\end{itemize}
+The parent reduction combines the shift estimate, the Hölder bound, the majorant
+bound and \verb|rpow_factor| with $t(M_1M_2)^{k+1}/((k+1)N^k)\le
+t(M_1M_2)^{k+1}/(kN^k)$ to obtain exactly \verb|VKReductionRHS|.
+
+See \verb|docs/shared/notes/M02D6C2A1CC-split-plan.md| for the precise statement
+pins and proof routes.
+\end{document}

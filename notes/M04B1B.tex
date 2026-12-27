@@ -1,0 +1,28 @@
+\section*{M04B1B: Vinogradov--Korobov Growth Bound for Hurwitz Difference and $\zeta(s)$}
+
+\subsection*{Main Result}
+In \texttt{HurwitzGrowth.lean}, we formalize \texttt{VKHurwitzGrowthStatement} (Ford, arXiv:1910.08209 Theorem~1 / Khale, arXiv:2210.06457 (2.4)): there exist absolute constants $A, B > 0$ such that for all $s = \sigma + it \in \mathbb{C}$ with $\tfrac{1}{2} \le \sigma \le 1$ and $|t| \ge 3$,
+\[
+  \|\mathrm{hurwitzDiff}(u, s)\| \le A u^{-1} |t|^{B (1-\sigma)^{3/2}} (\log |t|)^{2/3} \qquad (0 < u \le 1),
+\]
+\[
+  \|\zeta(s)\| \le A |t|^{B (1-\sigma)^{3/2}} (\log |t|)^{2/3},
+\]
+where $\mathrm{hurwitzDiff}(u, s) = \sum_{n=0}^{\infty} \bigl((n+u)^{-s} - (n+1)^{-s}\bigr)$.
+
+\subsection*{Proof Architecture}
+\begin{enumerate}
+  \item \textbf{Unified exponential sum bound (\texttt{vk\_exp\_sum\_all\_lambda}):} Combines the mainline Vinogradov--Korobov bounds for small ($\lambda \in [1, 13/5]$), medium ($\lambda \in [13/5, 87]$), and large ($\lambda \ge 87$) $\lambda = \log t / \log N$ into a single uniform estimate
+  \[
+    \Bigl\|\sum_{N < n \le R} (n+u)^{-it}\Bigr\| \le C N^{1 - 1/(D \lambda^2)} \qquad (2 \le N \le t,\; N < R \le 2N).
+  \]
+  \item \textbf{Abel summation and Kusmin--Landau (\texttt{norm\_sum\_cpow\_Ioc\_le}, \texttt{norm\_sum\_cpow\_Ioc\_ge\_t}):} Applies discrete summation by parts to pass from $-it$ to $-s = -\sigma - it$, and applies mainline \texttt{kusmin\_landau\_aux} on dyadic blocks with $N \ge t$ to obtain $\le 96\pi N^{1-\sigma}/t$.
+  \item \textbf{Cubic-decay shell summation (\texttt{cubic\_decay\_ineq}, \texttt{shell\_exp\_sum\_bound}, \texttt{norm\_sum\_cpow\_lower\_dyadic}):} Uses the algebraic inequality $cx - ax^3 \le 2ay^3 - a|x-y|^3$ ($y = \sqrt{c/(3a)}$) and groups dyadic scales into shells of width $h = (D (\log t)^2)^{1/3}$ to recover the sharp $(\log t)^{2/3}$ factor.
+  \item \textbf{Upper dyadic range (\texttt{norm\_sum\_cpow\_upper\_dyadic}):} Sums Kusmin--Landau over $\lfloor t \rfloor < n \le \lfloor t^2 \rfloor$, splitting at $\sigma \ge 3/4$ (trivial bound on $O(\sqrt{t})$ blocks) and $\sigma < 3/4$ (geometric series with ratio $2^{1-\sigma} \ge 2^{1/4} \ge 9/8$), yielding an $O(1)$ bound.
+  \item \textbf{First-order Euler--Maclaurin analytic continuation (\texttt{riemannZeta\_eq\_sum\_add\_tsum}):} Establishes the integral-free identity
+  \[
+    \zeta(s) = \sum_{n=1}^{M} n^{-s} + \frac{M^{1-s}}{s-1} + \sum_{k=0}^{\infty} \mathrm{emTerm}(s, M+k)
+  \]
+  on $\{s \in \mathbb{C} : \operatorname{Re} s > 0,\, s \neq 1\}$ via two mean-value estimates, the Weierstrass $M$-test, and the identity theorem.
+  \item \textbf{Assembly and conjugation symmetry (\texttt{vk\_hurwitz\_growth}):} Evaluates at $M = \lfloor t^2 \rfloor$ for $t \ge 3$ and extends to $t \le -3$ using $\overline{\zeta(s)} = \zeta(\bar{s})$ and $\overline{\mathrm{hurwitzDiff}(u, s)} = \mathrm{hurwitzDiff}(u, \bar{s})$.
+\end{enumerate}

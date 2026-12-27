@@ -19,6 +19,7 @@ import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.TwistedPerro
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.TwistedPerron.Aux
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.VKDirichlet.ExpSumLargeLambda
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.VKDirichlet.ExpSumLargeLambdaAux
+import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.VKDirichlet.HurwitzGrowth
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.ArithD
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.ArithJ
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.CauchySchwarz

@@ -1,0 +1,74 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Ford Lemma 4.2 finite-sum estimate (card \texttt{M02D6C2A1CBE\_SUM})}
+\author{Voirilean session \texttt{d72f0204-4ddf-4fc3-91c5-9228946f5a77}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference and scope}
+Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633, Lemma~4.2 and its proof
+(p.~37).  This card follows
+\texttt{docs/shared/notes/M02D6C2A1CBE-split-plan.md}, \S3.3 (SUM).
+
+The module
+\texttt{SmoothSystemAux/Lemma42Aux/SumEstimate.lean} exports the theorem
+\texttt{vk42\_sum}.  For $h,j\in\mathbb N$, $M,R,E\in\mathbb R$ satisfying
+\[
+  1\le h,\quad 2\le j,\quad 1\le M,\quad 1\le R,\quad -\frac58\le E\le-\frac12,
+\]
+it states
+\[
+  \sum_{\lfloor M^{1/h}\rfloor < q\le \lfloor M^{1/h}R\rfloor} q^E
+  \;\le\; e\, R^{1/2}\, M^{(E+1)/h}.
+\]
+The parameter $j$ is part of the Ford iteration context and is not needed in the
+estimate itself.
+
+\section*{Proof}
+Set $a=\lfloor M^{1/h}\rfloor$ and $b=\lfloor M^{1/h}R\rfloor$.  Since $M\ge1$
+and $R\ge1$, one has $1\le a\le b$ and $\sum_{q\in(a,b]}$ is empty if $a=b$.
+
+For every integer $q\in(a,b]$ we have $q\ge2$.  On $[q-1,q]$ the function
+$x\mapsto x^E$ is continuous, and since $E\le0$ and $x\le q$,
+\[
+  q^E \le x^E.
+\]
+Integrating over $[q-1,q]$ and evaluating the integral of $x^E$ by
+\texttt{integral\_rpow} gives
+\[
+  q^E \le \int_{q-1}^{q} x^E\,dx
+  = \frac{q^{E+1}-(q-1)^{E+1}}{E+1}.
+\]
+Summing over $q=a+1,\dots,b$ and telescoping (using
+\texttt{Finset.sum\_Ico\_eq\_sum\_range} and \texttt{Finset.sum\_range\_sub}) gives
+\[
+  \sum_{q\in(a,b]} q^E
+  \le \frac{b^{E+1}-a^{E+1}}{E+1}
+  \le \frac{b^{E+1}}{E+1}.
+\]
+Now $b\le M^{1/h}R$ and $E+1\ge3/8>0$, hence
+\[
+  b^{E+1}\le (M^{1/h}R)^{E+1}
+  = M^{(E+1)/h} R^{E+1}.
+\]
+Since $E+1\le1/2$ and $R\ge1$, we have $R^{E+1}\le R^{1/2}$, so
+\[
+  \sum_{q\in(a,b]} q^E
+  \le \frac{M^{(E+1)/h}R^{1/2}}{E+1}.
+\]
+Finally $1/(E+1)\le8/3\le e$, where $8/3\le e$ follows from
+\texttt{Real.exp\_one\_gt\_d9}.  Reshuffling the product yields the claimed bound.
+
+\section*{Verification}
+The proof uses only Mathlib (\texttt{import Mathlib}), in particular
+\texttt{intervalIntegral.integral\_mono\_on}, \texttt{integral\_rpow},
+\texttt{Real.rpow\_mul}, \texttt{Real.mul\_rpow},
+\texttt{Real.rpow\_le\_rpow\_of\_exponent\_le} and
+\texttt{Real.exp\_one\_gt\_d9}.  The locked target
+\texttt{verify\_m02d6c2a1cbe\_sum} type-checks against \texttt{vk42\_sum}; the full
+axiom audit passed with no additional axioms and no \texttt{sorry}.
+
+\end{document}

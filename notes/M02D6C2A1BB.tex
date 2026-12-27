@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newtheorem{lemma}{Lemma}
+
+\title{M02D6C2A1BB: Iterated shift differences of the logarithmic phase}
+\author{Voirilean formalization (Erdős discrepancy project)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Statement}
+
+Let $\Lambda = \log t / \log N$, $r\ge 1$, $\delta = r+1-\Lambda\in[1,2)$,
+$2\le N<R\le 2N$, and let $h_1,\dots,h_r\ge 1$ with $\sum_i h_i \le N/2$.
+We define the logarithmic phase
+\[
+  \varphi_{t,u}(x) = -\frac{t}{2\pi}\log(x+u), \qquad u\in(0,1],
+\]
+the lower and upper constants
+\[
+  L_r = \frac{r!}{2\pi\, 3^{r+1}}, \qquad U_r = \frac{r!}{2\pi},
+\]
+and the list product $\Pi = \prod_{i=1}^r h_i$.  The formal statement
+(\texttt{LogPhaseKLStatement}) asserts that, provided
+$\Pi\, U_r\, N^{-\delta} \le \frac12$, the function
+\[
+  x \longmapsto \Delta_{h_1}\cdots \Delta_{h_r}\varphi_{t,u}(x),
+  \qquad \Delta_h g(x)=g(x+h)-g(x),
+\]
+satisfies the Kusmin--Landau first derivative test hypotheses on $[N,R]$ with
+parameter $\rho = \Pi\, L_r\, N^{-\delta}$: it is $C^1$ on $[N,R]$,
+$|{\rm deriv}|$ is antitone on $[N,R]$, and
+$\rho \le |{\rm deriv}| \le \frac12$ there.
+
+\section*{Proof ingredients formalized}
+
+\begin{enumerate}
+\item \textbf{Exact derivatives of the phase.}
+  For $x+u>0$,
+  \[
+    \frac{d^{j+1}}{dx^{j+1}}\varphi_{t,u}(x)
+      = -\frac{t}{2\pi}(-1)^j j!\,(x+u)^{-(j+1)}.
+  \]
+  This is proved by induction in \texttt{iteratedDeriv\_logPhase}.
+  Consequently $(-1)^j \frac{d^j}{dx^j}\varphi_{t,u} > 0$ for all $j\ge 1$
+  (\texttt{sign\_iteratedDeriv\_logPhase}).
+
+\item \textbf{Derivative of iterated differences.}
+  If $\varphi$ is differentiable on $[x,x+\sum h_i]$, then
+  \[
+    \frac{d}{dx}\bigl(\Delta_{h_1}\cdots\Delta_{h_r}\varphi\bigr)(x)
+      = \Delta_{h_1}\cdots\Delta_{h_r}(\varphi')(x).
+  \]
+  This follows from the product/shift rule
+  (\texttt{deriv\_delta}, \texttt{deriv\_iterDelta}).
+
+\item \textbf{Iterated mean value theorem.}
+  For $\varphi\in C^r$ on an open set containing $[x,x+S]$,
+  $S=\sum_i h_i$, there exists $\xi\in[x,x+S]$ with
+  \[
+    \Delta_{h_1}\cdots\Delta_{h_r}\varphi(x)
+      = \Bigl(\prod_{i=1}^r h_i\Bigr)\,\varphi^{(r)}(\xi).
+  \]
+  This is proved by induction on the list of shifts
+  (\texttt{iteratedDeriv\_deltaEqOn} for the one-step identity
+  $\Delta_h^{(k)}\varphi=\varphi^{(k)}(\cdot+h)-\varphi^{(k)}$, then
+  \texttt{exists\_deriv\_eq\_slope};
+  \texttt{exists\_iterDelta\_eq\_shiftProd\_mul\_iteratedDeriv}).
+
+\item \textbf{Derivative bounds.}
+  For $\xi\in[N,2N+N/2]$ one has $N\le \xi+u\le 3N$.
+  Writing $t=N^\Lambda$ and $\delta=r+1-\Lambda$,
+  \[
+    \bigl|\varphi_{t,u}^{(r+1)}(\xi)\bigr|
+      = \frac{r!}{2\pi}\,N^{-\delta}
+        \left(\frac{N}{\xi+u}\right)^{r+1},
+  \]
+  and since $N/(\xi+u)\in[1/3,1]$, this lies between
+  $L_r N^{-\delta}$ and $U_r N^{-\delta}$
+  (\texttt{abs\_iteratedDeriv\_logPhase\_eq},
+  \texttt{abs\_iteratedDeriv\_logPhase\_bounds}).
+
+\item \textbf{Sign and monotonicity.}
+  Applying the iterated mean value theorem to $\varphi'$ and $\varphi''$
+  gives that both
+  $\Delta_{h_1}\cdots\Delta_{h_r}\varphi'$ and
+  $\Delta_{h_1}\cdots\Delta_{h_r}\varphi''$ have constant sign
+  $s=(-1)^{r+1}$ and $-s$, respectively. Hence the first derivative $F$ of
+  $\Delta_{h_1}\cdots\Delta_{h_r}\varphi$ has constant sign $s$ and its
+  derivative $sF$ is nonpositive.  Therefore $|F|=sF$ is antitone on
+  $[N,R]$ (\texttt{antitoneOn\_of\_deriv\_nonpos}).
+
+\item \textbf{Assembly.}
+  Combining smoothness (\texttt{contDiffOn\_iterDelta\_Ioi}), the derivative
+  identity, the bounds and the antitone property yields
+  \texttt{logPhase\_iterDelta\_KLPhase : LogPhaseKLStatement}.
+\end{enumerate}
+
+\section*{Literature}
+
+The argument is the classical van der Corput derivative test route used in
+the proof of Ford's Theorem 2, \S6 (K. Ford, \emph{Vinogradov's integral and
+bounds for the Riemann zeta function}, Proc. London Math. Soc. (3) 85 (2002),
+565--633), together with the standard Kusmin--Landau first derivative test
+and iterated Weyl differencing as presented in Montgomery, \emph{Ten Lectures
+on the Interface between Analytic Number Theory and Harmonic Analysis}
+(Ch.~8), and Iwaniec--Kowalski, \emph{Analytic Number Theory} (Ch.~8).
+
+\end{document}

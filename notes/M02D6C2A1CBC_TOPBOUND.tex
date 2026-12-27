@@ -1,0 +1,46 @@
+\section{M02D6C2A1CBC\_TOPBOUND: Upper Bound $J_{t,k,h}(B) \le k^t |B|^t$}
+
+\subsection{Target Declarations}
+In \texttt{SmoothSystemAux/CountingToolsAux/TopCount.lean} (namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}):
+\begin{itemize}
+  \item \texttt{VKIncompleteCountTopStatement}: for $1 \le t$, $1 \le h \le k$, $t + h = k + 1$, and $B \subset \mathbb{N}_{\ge 1}$,
+  \[
+    J_{t,k,h}(B) \le k^t |B|^t.
+  \]
+  \item \texttt{vk\_incomplete\_count\_top : VKIncompleteCountTopStatement}.
+\end{itemize}
+This corresponds to the bound $J_{t,k,h}(B) \le k^t |B|^t$ used at the end of the proof of Lemma 4.1 (p.~34) in K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function}, Proc.~London Math.~Soc.~(3) 85 (2002), 565--633 (arXiv:1910.08209).
+
+\subsection{Proof Outline}
+Rather than appealing to Bézout's theorem over an algebraically closed field, we prove the stronger elementary uniqueness result for positive power sums (in the spirit of Laguerre's rule / Steinig 1971): if $x, y \in \mathbb{N}_{\ge 1}^t$ satisfy
+\[
+  \sum_{i=1}^t x_i^j = \sum_{i=1}^t y_i^j \qquad (h \le j \le k = h + t - 1),
+\]
+then $\{x_1, \dots, x_t\} = \{y_1, \dots, y_t\}$ as multisets (\texttt{multiset\_eq\_of\_consecutive\_power\_sums}).
+
+\begin{enumerate}
+  \item \textbf{Tail-difference sequence and sign-change compression.}
+  Let $0 = w_0 < w_1 < \dots < w_M$ enumerate $0$ together with the sorted union of values in $x$ and $y$, let $a_m, b_m$ be the multiplicities of $w_{m+1}$ in $x, y$, and define $N_m = \sum_{r=m}^{M-1} (a_r - b_r)$ with $N_0 = N_M = 0$.
+  If $N_m = 0$ for all $m < M$, then $a_m = b_m$ for all $m$ and the multisets agree.
+  Otherwise, compressing the strictly increasing list of nonzero indices of $N$ to the last index of each constant-sign run yields a sequence $r_0 < \dots < r_S$ of alternating nonzero signs.
+  Because $|N_{r_{j+1}} - N_{r_j}| = |N_{r_j}| + |N_{r_{j+1}}| \ge 2$ and $|N_{r_0}|, |N_{r_S}| \ge 1$, the triangle inequality gives
+  \[
+    2(S+1) \le |N_{r_0} - N_0| + \sum_{j=0}^{S-1} |N_{r_{j+1}} - N_{r_j}| + |N_M - N_{r_S}|
+    \le \sum_{m=0}^{M-1} |a_m - b_m| \le \sum_{m=0}^{M-1} (a_m + b_m) = 2t,
+  \]
+  so $S \le t - 1$.
+
+  \item \textbf{Sign-matching polynomial and Abel summation.}
+  Define $P(u) = \sigma \prod_{j=0}^{S-1} (u - w_{r_j + 1})$ of degree $S \le t - 1$, where $\sigma \in \{\pm 1\}$ is chosen so that $P(u)$ has the same strict sign as $N_m$ on $(w_m, w_{m+1})$ whenever $N_m \neq 0$.
+  Let $Q(u) = \sum_{d=0}^{\deg P} \frac{[u^d] P}{h+d} u^{h+d}$, so $Q(0) = 0$ and $Q'(u) = u^{h-1} P(u)$.
+  Since $h + d \in [h, k]$ for $0 \le d \le \deg P \le t - 1$, the power-sum equalities force $\sum_i Q(x_i) - \sum_i Q(y_i) = 0$.
+  On the other hand, Abel summation rewrites this difference as
+  \[
+    \sum_{m=0}^{M-1} N_m \bigl(Q(w_{m+1}) - Q(w_m)\bigr),
+  \]
+  in which every nonzero term is strictly positive by monotonicity of $Q$ on $[w_m, w_{m+1}]$, a contradiction.
+
+  \item \textbf{Counting permutations.}
+  Equal multisets yield a permutation $\pi \in S_t$ with $x = y \circ \pi$ (\texttt{exists\_perm\_of\_multiset\_eq}), injecting solution pairs $(x,y)$ into $S_t \times B^t$.
+  Hence $J_{t,k,h}(B) \le t! \, |B|^t \le t^t |B|^t \le k^t |B|^t$.
+\end{enumerate}

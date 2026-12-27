@@ -1,0 +1,99 @@
+% Notes for maintenance card FIX_M02D6C2A1CBD_CASES3_PATHS
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\begin{document}
+\section*{FIX\_M02D6C2A1CBD\_CASES3\_PATHS: repairing the seven S3 child targets}
+
+\paragraph{The mismatch.}
+The seven child cards produced by the split of \texttt{M02D6C2A1CBD\_CASES3}
+all have \texttt{ownedPaths} at the double-layer location
+\[
+  \texttt{src/ErdosDiscrepancy/Impl/CaseS3Aux/CaseS3Aux/}\langle\text{File}\rangle\texttt{.lean},
+\]
+whose Lean module name is
+\texttt{ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.}\(\langle\text{File}\rangle\).
+Because of a split-time path bug, the locked targets in
+\texttt{src/Targets/} instead imported the single-layer modules
+\texttt{ErdosDiscrepancy.Impl.CaseS3Aux.}\(\langle\text{File}\rangle\).
+Lean therefore looked for the non-existent files
+\texttt{src/ErdosDiscrepancy/Impl/CaseS3Aux/}\(\langle\text{File}\rangle\)\texttt{.lean},
+which are outside the cards' \texttt{ownedPaths} (a write to them returns
+HTTP 403, subStatus 2003), while the modules at the real owned paths were
+invisible to the targets. Hence \texttt{vl.sh check --kind CHECK} failed with
+\texttt{no such file or directory} / \texttt{bad import}. Card
+\texttt{ownedPaths} are fixed at split time and cannot be edited by agents,
+and the targets are read-only except through a \texttt{MAINTENANCE} card, so
+the only reachable repair is to repoint the seven target imports to the
+module names that the cards actually own.
+
+\paragraph{The seven one-line edits.}
+Each locked target in \texttt{src/Targets/} had its line 2 changed as follows
+(all other bytes, including theorem statements, names, comments and the
+trailing newline, are unchanged):
+\begin{center}
+\begin{tabular}{ll}
+\toprule
+target file & line 2 after repair \\
+\midrule
+\texttt{M02D6C2A1CBD\_CASES3\_DEFS.lean} & \texttt{import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Defs}\\
+\texttt{M02D6C2A1CBD\_CASES3\_ARITHD.lean} & \texttt{import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.ArithD}\\
+\texttt{M02D6C2A1CBD\_CASES3\_ARITHJ.lean} & \texttt{import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.ArithJ}\\
+\texttt{M02D6C2A1CBD\_CASES3\_GSUM.lean} & \texttt{import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.GSUM}\\
+\texttt{M02D6C2A1CBD\_CASES3\_CONV.lean} & \texttt{import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Convolution}\\
+\texttt{M02D6C2A1CBD\_CASES3\_PARAM.lean} & \texttt{import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Param}\\
+\texttt{M02D6C2A1CBD\_CASES3\_CS.lean} & \texttt{import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.CauchySchwarz}\\
+\bottomrule
+\end{tabular}
+\end{center}
+For each of the seven files the old line 2 was the same string without the
+extra \texttt{CaseS3Aux.} segment (e.g.\
+\texttt{import ErdosDiscrepancy.Impl.CaseS3Aux.Defs} for the \texttt{DEFS}
+target). The parent target \texttt{src/Targets/M02D6C2A1CBD\_CASES3.lean}
+was deliberately left untouched: its import
+\texttt{...SmoothSystemAux.Lemma41Aux.CaseS3} already matches the parent
+card's \texttt{ownedPaths} \texttt{.../Lemma41Aux/CaseS3.lean}.
+
+\paragraph{Resulting module layout and namespace.}
+The seven child modules are now addressed by the module names
+\[
+  \texttt{ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.Defs},\quad
+  \texttt{...CaseS3Aux.ArithD},\quad
+  \texttt{...CaseS3Aux.ArithJ},\quad
+  \texttt{...CaseS3Aux.GSUM},
+\]
+\[
+  \texttt{...CaseS3Aux.Convolution},\quad
+  \texttt{...CaseS3Aux.Param},\quad
+  \texttt{...CaseS3Aux.CauchySchwarz},
+\]
+matching the cards' \texttt{ownedPaths} under
+\texttt{src/ErdosDiscrepancy/Impl/CaseS3Aux/CaseS3Aux/}. In Lean, a file at
+\texttt{src/ErdosDiscrepancy/Impl/CaseS3Aux/CaseS3Aux/Defs.lean} resolves to
+this module name with no ambiguity; the outer \texttt{...Impl.CaseS3Aux}
+directory itself does not need a Lean file of its own. The declarations of
+these modules stay in the project-wide flat namespace
+\texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}
+(statement-pin convention from \texttt{docs/shared/notes/M02D6C2A1CBD-split-plan.md}
+\S0), so the \texttt{open} line of every target still resolves the identifiers
+\texttt{VKCase3Gset}, \texttt{VKCase3Num}, \texttt{VKCase3L},
+\texttt{VKCase3N2}, \texttt{VKCase3I2} and the theorems
+\texttt{vk\_case3\_gset\_subset}, \texttt{vk\_case3\_num\_bound},
+\texttt{vk\_case3\_divisor\_bound}, \texttt{vk\_case3\_L\_sum},
+\texttt{vk\_case3\_N2\_le}, \texttt{vk\_case3\_I2\_le\_N2},
+\texttt{vk\_case3\_S0\_le\_I2}. The parent \texttt{M02D6C2A1CBD\_CASES3}
+card may freely import
+\texttt{ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.*} from mainline once the
+children are integrated.
+
+\paragraph{Verification.}
+\texttt{vl.sh check --kind SOURCE} passes (319 Lean files). Since the seven
+implementation modules do not exist in mainline yet, type-checking the
+repaired targets was done with a temporary \texttt{--stubs-file}: seven
+precheck-only stubs at the double-layer paths defining the constants above
+with the types fixed by the target statements and \texttt{sorry} proofs.
+\texttt{vl.sh check --kind CHECK} passed; the stubs are never integrated.
+No forbidden words were introduced into any target, and no target imports
+\texttt{Targets.*}.
+
+\end{document}

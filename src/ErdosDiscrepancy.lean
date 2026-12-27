@@ -139,6 +139,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.RandomRounding
 import ErdosDiscrepancy.Impl.VKNonSingularAux.Eliminant
 import ErdosDiscrepancy.Impl.VKNonSingularAux.FormalIFT
 import ErdosDiscrepancy.Impl.VKNonSingularAux.HenselBridge
+import ErdosDiscrepancy.Impl.VKNonSingularAux.ModPCount
 import ErdosDiscrepancy.Impl.VKNonSingularAux.Taylor
 import ErdosDiscrepancy.Impl.VanDerCorput.Basic
 import ErdosDiscrepancy.Impl.VanDerCorput.Deterministic

@@ -1,0 +1,75 @@
+\section*{M02D6C2A1CBC\_WOOLEYP --- mod $p$ non-singular zero bound}
+
+\paragraph{Declaration.}
+The file \texttt{ErdosDiscrepancy/Impl/VKNonSingularAux/ModPCount.lean}
+defines
+\[
+  \texttt{VKModPCountStatement}
+\]
+and proves its instance \texttt{vk\_mod\_p\_count}.  For a prime $p$, $d\ge 1$,
+polynomials $f_j\in\mathbb F_p[x_1,\dots,x_d]$ ($j\in \mathrm{Fin}\,d$) with
+$1\le k_j$ and $\deg f_j\le k_j$, it states
+\[
+  \#\Bigl\{ a\in (\mathbb F_p)^d :
+    \forall j,\ f_j(a)=0\ \wedge\
+    \det\bigl(\partial_i f_j(a)\bigr)\ne 0 \Bigr\}
+  \ \le\ \prod_{j=1}^{d} k_j .
+\]
+This is item 5 of \texttt{docs/shared/notes/M02D6C2A1CBC\_WOOLEY-plan.md} and
+is the mod-$p$ counting step in the elementary route to Ford's Lemma~2.4
+(\emph{arXiv:1910.08209}, p.~11), originally due to T.~D.~Wooley,
+\emph{A note on simultaneous congruences}, J.~Number Theory 58 (1996)
+288--297.  The proof follows Matou\v{s}ek, \emph{Polynomials} (Math++
+lecture notes), Theorem~9.2 and Lemma~9.3, and Chen--Kayal--Wigderson,
+\emph{Partial derivatives in arithmetic complexity and beyond}, \S5.
+
+\paragraph{Proof outline.}
+Let $S$ be the set of non-singular common zeros counted above and
+$N=|S|$.  If $N\le 1$ then $N\le\prod_j k_j$ since every $k_j\ge 1$.
+Assume $N\ge 2$, and set $R=\mathbb F_p[[X]]$ and $K=\operatorname{Frac}(R)$.
+
+\begin{enumerate}
+\item \emph{Lifts.}  For each $a\in S$, the Jacobian determinant is nonzero
+  in the field $\mathbb F_p$, hence a unit.  The formal implicit function
+  theorem \texttt{vk\_formal\_ift} (item 3) with right-hand side $0$ gives
+  $\alpha_a\in R^d$ with constant term $a$ and $f(\alpha_a)=0$.
+\item \emph{Separating linear form.}  Since $R$ is an infinite integral
+  domain (the powers $X^n$ are pairwise distinct), choose $\xi\in R$
+  avoiding all roots of the nonzero polynomials
+  $P_{a,a'}(T)=\sum_i (\alpha_a{}_i-\alpha_{a'}{}_i)T^i$ for $a\ne a'$.
+  Then $\pi(x)=\sum_i \xi^i x_i$ takes pairwise distinct values
+  $t_a=\pi(\alpha_a)\in R$.
+\item \emph{Eliminant and denominators.}  Apply \texttt{vk\_eliminant}
+  (Matou\v{s}ek Lemma~9.3, item 2) over $K$ to the mapped polynomials
+  $f\otimes K$ and $\pi$, obtaining $0\ne h\in K[y_1,\dots,y_d,z]$ with
+  $h(f,\pi)=0$ and $\deg_z h\le D:=\prod_j k_j$.  Using
+  \texttt{IsLocalization.surj} for $K=\operatorname{Frac}(R)$, a common
+  denominator $s\in R\setminus\{0\}$ and $h'\in R[y,z]$ are produced with
+  $s\,h'=h$ after clearing denominators; $h'$ is nonzero, has
+  $\deg_z h'\le D$, and still satisfies $h'(f,\pi)=0$ identically.
+\item \emph{Perturbation.}  Choose a nonzero $z$-coefficient $c_0(y)$ of
+  $h'$.  The substitution $y_i\mapsto X^M y_i$ is injective on
+  $R[y_1,\dots,y_d]$ (proved over $K$ via the automorphism $y_i\mapsto
+  X^M y_i$ and $X^M\ne 0$).  Since $R$ is an infinite domain,
+  \texttt{MvPolynomial.funext} yields $\varepsilon\in R^d$ with
+  $c_0(X^M\varepsilon)\ne 0$.  With $\delta_i=X^M\varepsilon_i$, the
+  polynomial $h'(\delta,z)$ is nonzero of $z$-degree at most $D$.
+\item \emph{New roots.}  For each $a\in S$, the formal IFT with right-hand
+  side $\delta$ (which agrees with $0$ to order $<M$) gives a solution
+  $\beta_a\in R^d$ with constant term $a$.  The uniqueness part of
+  \texttt{vk\_formal\_ift} gives $\beta_a\equiv\alpha_a\pmod{X^M}$; choosing
+  $M$ larger than the first differing coefficient of every pair
+  $t_a-t_{a'}$ keeps the values $t'_a=\pi(\beta_a)$ pairwise distinct.
+  Since $h'(f,\pi)=0$ identically, each $t'_a$ is a root of the nonzero
+  univariate polynomial $h'(\delta,z)\in R[z]$ of degree at most $D$.
+  The root bound \texttt{Polynomial.card\_roots'} over the integral domain
+  $R$ gives $N\le D=\prod_j k_j$.
+\end{enumerate}
+
+\paragraph{Dependencies.}
+\texttt{VKModPCountStatement} depends on
+\texttt{ErdosDiscrepancy.Impl.VKNonSingularAux.Eliminant}
+(\texttt{vk\_eliminant}) and
+\texttt{ErdosDiscrepancy.Impl.VKNonSingularAux.FormalIFT}
+(\texttt{vk\_formal\_ift}), and transitively on \texttt{Taylor}
+(\texttt{vk\_taylor}); all are already integrated in the mainline.

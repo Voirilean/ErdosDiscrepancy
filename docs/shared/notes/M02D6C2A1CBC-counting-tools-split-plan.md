@@ -250,3 +250,51 @@ The locked target `src/Targets/M02D6C2A1CBC.lean` needs
 `VKCountingToolsStatement` and `vk_counting_tools` in
 `SmoothSystemAux/CountingTools.lean`, which is exactly what `M02D6C2A1CBC4` writes.
 No change to `src/Targets/` or `src/…/Specs/` is needed.
+
+## 5. Postscript: this card cannot be split (`maxSplitDepth = 10`)
+
+The splitting session then tried to submit the above split and received
+
+```
+400 不合法的请求: split depth (11) exceeds project maxSplitDepth (10)
+```
+
+i.e. `M02D6C2A1CBC` already sits at `splitDepth = 10` (the project maximum), so it is a
+leaf of the card tree and cannot be split into children.  Instead of splitting, the
+splitting session created three **standalone root-level `PROOF` cards** (splittable,
+`splitDepth = 0`) which own the three auxiliary files of §1, and gave up
+`M02D6C2A1CBC`:
+
+| code | file | statement theorem |
+| --- | --- | --- |
+| `M02D6C2A1CBC_ZRD` | `Aux/CountingToolsAux/ZRD.lean` | `vk_zrd : VKZRDStatement` |
+| `M02D6C2A1CBC_WOOLEY` | `Aux/CountingToolsAux/NonSingular.lean` | `vk_non_singular : VKNonSingularStatement` |
+| `M02D6C2A1CBC_TOPBOUND` | `Aux/CountingToolsAux/TopCount.lean` | `vk_incomplete_count_top : VKIncompleteCountTopStatement` |
+
+None of these files overlaps the `ownedPaths` of `M02D6C2A1CBC`
+(`Aux/CountingTools.lean` and `notes/M02D6C2A1CBC.tex`), so once the three helper cards
+are integrated, the next owner of `M02D6C2A1CBC` can complete its locked target with the
+sink file of §2 by simply importing the three modules:
+
+```lean
+import …SmoothSystemAux.CountingToolsAux.ZRD
+import …SmoothSystemAux.CountingToolsAux.NonSingular
+import …SmoothSystemAux.CountingToolsAux.TopCount
+
+noncomputable section
+open scoped BigOperators Classical
+
+namespace ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+def VKCountingToolsStatement : Prop :=
+  VKZRDStatement ∧ VKNonSingularStatement ∧ VKIncompleteCountTopStatement
+
+theorem vk_counting_tools : VKCountingToolsStatement :=
+  ⟨vk_zrd, vk_non_singular, vk_incomplete_count_top⟩
+
+end ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+```
+
+(the `ZRD`, `NonSingular` and `TopCount` modules live in the same flat namespace, so the
+names are used directly).  Nothing in the statement pins is weakened: all three
+statements still have to be proved, and `VKLemma41Statement` downstream needs them.

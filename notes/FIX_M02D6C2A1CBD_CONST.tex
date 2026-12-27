@@ -1,0 +1,143 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\title{FIX\_M02D6C2A1CBD\_CONST: Ford Lemma 4.1 statement pin with the corrected
+$A$-term constant}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Card and session}
+
+Maintenance card \texttt{FIX\_M02D6C2A1CBD\_CONST} (project \texttt{erdos-discrepancy},
+module root \texttt{ErdosDiscrepancy}), session
+\texttt{87dda962-20fb-40a3-9ab0-57cd1310ebad}.
+
+The card repairs the statement pin of card \texttt{M02D6C2A1CBD} (Ford Lemma 4.1,
+Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633, arXiv:1910.08209, p.~30).
+
+\section*{The problem}
+
+The pinned $A$-term of Lemma 4.1 uses the constant $(2^{2t^2})^{2/\eta}$:
+\[
+  A = \Bigl((8s)^2\,(2^{2t^2})^{2/\eta}\,P^{1/r}\Bigr)^{s-t} k^t\,|C(P,R)|^s .
+\]
+However, Ford's proof on p.~33 only yields
+\[
+  S_0 \le (8s)^2\,(8 e t^2)^{2/\eta}\,|C(P,R)|\,P^{1/r}\,J_{s-1,k,h}(C(P,R)),
+\]
+and the concluding display on p.~30 silently replaces $8 e t^2$ by $2^{2t^2} = 4^{t^2}$.
+This is valid for $t \ge 2$ ($t=2$: $8e\cdot 4 \approx 86.99 \le 256$), but it
+\emph{fails} for $t = 1$: $8e \approx 21.746 > 4$.
+Since $t = k - h + 1$ and the hypotheses of Lemma 4.1 only require $h \le k$,
+$t = 1$ (i.e.\ $h = k \ge 8$) is admissible.  Consequently the printed $A$-term is
+not provable from the proof in the case $h = k$; a repair of the loose
+$2^{6/\eta}$ Cauchy--Schwarz step to $2^{4/\eta}$ still leaves the constant
+$(4 e t^2)^{2/\eta} > 4^{2/\eta}$ at $t = 1$, so no Lean encoding can repair the
+gap.
+
+\section*{The fix}
+
+The $A$-term is restated with the constant $(8 e t^2)^{2/\eta}$:
+\[
+  A_{\mathrm{fix}} = \Bigl((8s)^2\,(8 e t^2)^{2/\eta}\,P^{1/r}\Bigr)^{s-t}
+    k^t\,|C(P,R)|^s .
+\]
+This is provable from the proof of p.~33 for all $t \ge 1$, is stronger than the
+printed bound for all $t \ge 2$, and is the constant recommended in
+\texttt{docs/shared/notes/M02D6C2A1CBD-statement-constant-fix.md}.  The $B$-term
+needs no change: its $q$-sum runs over a superset of the paper's range
+($\mathrm{Ioc}\,\lfloor P^{1/r}\rfloor\,\lfloor P^{1/r}R\rfloor$), all summands are
+nonnegative, and its constant $4k^{2t(1/(r\eta)+1)}$ matches pp.~34--35.
+
+\section*{Deliverable 1: \texttt{SmoothSystemAux/Lemma41Statement.lean}}
+
+The new mainline module
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/%
+VKZeroFreeAux/ExpSumLargeLambdaAux/SmoothSystemAux/Lemma41Statement.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux},
+importing \texttt{SmoothSystemAux.Defs}) contains:
+
+\begin{itemize}
+\item \texttt{VKSqfreeKernel} $s_0(n) = n.\mathrm{factorization}.\mathrm{support}.\prod
+  \mathrm{id}$ and the lemmas
+  \texttt{VKSqfreeKernel\_pos}, \texttt{VKSqfreeKernel\_dvd},
+  \texttt{VKSqfreeKernel\_squarefree}, \texttt{VKSqfreeKernel\_factorization},
+  \texttt{prime\_dvd\_VKSqfreeKernel},
+  \texttt{VKSqfreeKernel\_dvd\_iff}.
+  \emph{Boundary remark.}  With $s_0(0)=1$ (empty product) the literal statements
+  $p\mid s_0(n) \leftrightarrow p\mid n$ and $s_0(a)\mid s_0(b)
+  \leftrightarrow \forall p\ \mathrm{prime},\ p\mid a \to p\mid b$ are false at
+  $n = 0$ (resp.\ $b = 0$), because every prime divides $0$ but no prime divides
+  $s_0(0)=1$.  The lemmas are therefore stated with the necessary nonzero
+  hypotheses $n\ne 0$ (resp.\ $a\ne 0$, $b\ne 0$); all uses in Lemma 4.1 are at
+  positive arguments ($x/d \ge 1$ and $y = J(x) \ne 0$ by
+  \texttt{VKJac41\_ne\_zero}).
+\item \texttt{VKDvdRel} $x\,D(Q)\,y$: $\exists d \mid x$, $d \le Q$,
+  $s_0(x/d) \mid s_0(|y|)$ (Ford p.~30).
+\item \texttt{VKJac41} $J(x) = \det\bigl((h+j)x_i^{h+j-1}\bigr)_{0\le i,j<t}$ of
+  (4.2), with the Vandermonde factorisation \texttt{VKJac41\_eq\_prod}
+  \[
+    J(x) = \Bigl(\prod_j (h+j)\Bigr)\Bigl(\prod_i x_i^{h-1}\Bigr)
+      \prod_{i<j}(x_j-x_i) \qquad (t+h = k+1),
+  \]
+  and \texttt{VKJac41\_ne\_zero}: $J(x)\ne 0$ for pairwise distinct positive
+  $x_i$ with $2 \le h$, $t + h = k+1$.
+\item \texttt{VKPrefix}: the truncated tuple $(x_1,\dots,x_t)$ (padded by zeros).
+\item the class predicates \texttt{VKClassS1}, \texttt{VKClassS2},
+  \texttt{VKClassS3} (with the auxiliary existential \texttt{VKExistsDvd}), the
+  counting function \texttt{VKSolAux}, and the four counts
+  \texttt{VKLemma41S0}, \texttt{VKLemma41S1}, \texttt{VKLemma41S2},
+  \texttt{VKLemma41S3}, \texttt{VKLemma41S4}.
+\item \texttt{VKLemma41Hyp}, \texttt{VKLemma41A} (corrected constant),
+  \texttt{VKLemma41B} (unchanged) and
+  \texttt{VKLemma41Statement}.
+\end{itemize}
+
+\section*{Deliverable 2: target repointed}
+
+\texttt{src/Targets/M02D6C2A1CBD.lean} now imports both
+\texttt{SmoothSystemAux.Lemma41Statement} and \texttt{SmoothSystemAux.Lemma41} and
+keeps
+\begin{quote}
+\texttt{theorem verify\_m02d6c2a1cbd : VKLemma41Statement := vk\_lemma41}
+\end{quote}
+so the corrected statement is locked; the proof of \texttt{vk\_lemma41} remains the
+task of card \texttt{M02D6C2A1CBD} (its implementation file
+\texttt{SmoothSystemAux/Lemma41.lean} is not yet in mainline).
+
+\section*{Deliverable 3: the four intermediate pins}
+
+The module also defines the four intermediate statements used by a split of
+\texttt{M02D6C2A1CBD}:
+\begin{itemize}
+\item \texttt{VKLemma41DefsStatement}: the squarefree-kernel lemmas, the
+  Vandermonde factorisation and nonvanishing of $J(x)$, and the partition
+  $S_0 = S_1 + S_2 + S_3 + S_4$;
+\item \texttt{VKLemma41SmallVarStatement}: $S_0 \le 4\max(S_3,S_4)$;
+\item \texttt{VKLemma41CaseS3Statement}: $S_4 \le S_3 \Rightarrow S_0\le 4S_3
+  \Rightarrow S_0 \le A_{\mathrm{fix}}$;
+\item \texttt{VKLemma41CaseS4Statement}: $S_3 < S_4 \Rightarrow S_0\le 4S_4
+  \Rightarrow S_0 \le B$.
+\end{itemize}
+All elementary parts of \texttt{VKLemma41DefsStatement} are proved in this module:
+the theorem \texttt{vk\_lemma41Defs} establishes it completely (the partition
+identity is proved by a finite four-way case split on the predicates
+$S_1$, $S_2$, $S_2$ and the $S_3$ existential).
+
+\section*{Verification}
+
+\begin{itemize}
+\item \texttt{check --kind LEAN} on \texttt{SmoothSystemAux/Lemma41Statement.lean}:
+  PASSED (no \texttt{sorry}/\texttt{axiom}/\texttt{native\_decide}; only unused
+  variable linter warnings for the statement pins).
+\item \texttt{check --kind CHECK}, with the temporary phase-2 stub mapping
+  \texttt{SmoothSystemAux/Lemma41.lean} to a file whose body is
+  \texttt{theorem vk\_lemma41 : VKLemma41Statement := by sorry}: PASSED.
+  The stub is used only to typecheck the locked target (it is never part of
+  mainline; card \texttt{M02D6C2A1CBD} will replace it with the real proof).
+\item \texttt{check --kind SOURCE}: PASSED.
+\end{itemize}
+
+\end{document}

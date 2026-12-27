@@ -1,0 +1,22 @@
+\section{Ford (5.3) Double H\"older Bound (\texttt{M02D6C2A1CC\_HOLDER})}
+
+Let $S_b = \sum_{a=1}^{M} e\!\left(\sum_{j=1}^k \gamma_j (ab)^j\right)$ so that
+$\mathrm{VKPhaseSum} = \sum_{b \in B} S_b$.
+
+\begin{enumerate}
+  \item \textbf{First H\"older step over $B$}: By Jensen's inequality for $x \mapsto x^r$ ($r \ge 2$) on $[0,\infty)$,
+  \[
+    \left\|\sum_{b \in B} S_b\right\|^r \le |B|^{r-1} \sum_{b \in B} \|S_b\|^r.
+  \]
+  \item \textbf{Unit-modulus phases and fibre expansion}: Define $\varepsilon_b = 1$ if $S_b^r = 0$ and $\varepsilon_b = \|S_b^r\| / S_b^r$ otherwise, so $\|\varepsilon_b\| = 1$ and $\varepsilon_b S_b^r = \|S_b\|^r$. Expanding $S_b^r$ over $(a_1,\dots,a_r) \in \{1,\dots,M\}^r$ and grouping by the power-sum vector $c = \mathrm{VKPowerVec}(a) \in \mathrm{VKPowerImage}(k,r,M)$ yields
+  \[
+    \sum_{b \in B} \|S_b\|^r = \left\|\sum_{c} n(c)\, A_c\right\| \le \sum_{c} n(c)\, \|A_c\|,
+  \]
+  where $n(c) = \mathrm{VKTupleCount}(k,r,M,c)$ and $A_c = \mathrm{VKInnerA}(k,t,z,B,\varepsilon,c)$.
+  \item \textbf{Three-factor H\"older interpolation}: Applying weighted Jensen for $x \mapsto x^s$ ($s \ge 2$) with weights $n(c)$ followed by Cauchy--Schwarz gives
+  \[
+    \left(\sum_c n(c)\, \|A_c\|\right)^{2s}
+    \le \left(\sum_c n(c)\right)^{2(s-1)} \left(\sum_c n(c)^2\right) \left(\sum_c \|A_c\|^{2s}\right).
+  \]
+  Substituting $\sum_c n(c) = M^r$ and $\sum_c n(c)^2 = \mathrm{VKCompleteCount}(r,k,M)$ from \texttt{vk\_reduction\_defs} yields Ford (5.3).
+\end{enumerate}

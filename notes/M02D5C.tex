@@ -1,0 +1,113 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+\title{M02D5C: Lemma A.7 renormalization via Granville--Soundararajan Lemma 7.1}
+\author{Voirilean card M02D5C}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{References}
+\begin{itemize}
+\item K.~Matom\"aki, M.~Radziwi\l{}l{}, T.~Tao, \emph{An averaged form of Chowla's conjecture},
+  arXiv:1503.05121v3, Appendix A, Lemma A.7 and display (A.8), pp.~24--25
+  (\texttt{docs/shared/papers/MatomakiRadziwillTao2015-AveragedChowla.pdf}).
+\item A.~Granville, K.~Soundararajan, \emph{Decay of mean values of multiplicative functions},
+  arXiv:math/9911246, Lemma 7.1, pp.~22--23
+  (\texttt{docs/shared/papers/GranvilleSoundararajan1999-DecayMeanValues.pdf}).
+\item K.~Matom\"aki, M.~Radziwi\l{}l{}, \emph{Multiplicative functions in short intervals},
+  arXiv:1501.04585v4, Lemma 5 (the completely multiplicative factor $g_I$).
+\end{itemize}
+
+\section*{Formalized declarations}
+The file
+\verb|src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/LowFreqBound/Renormalization.lean|
+extends the namespace
+\verb|ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound|
+and provides:
+\begin{itemize}
+\item \verb|RenormalizationStatement|:
+  \[
+  \exists C>0,\ \forall \eta,X_0,X,t_1,t,P,Q,J,f,I,\ 
+  \text{ValidIntervals}\ \eta\ X_0\ P\ Q\ J\to \sqrt X\le X_0\le X
+  \]
+  \[
+  \to \text{$f$ completely multiplicative},\ \abs{f(n)}\le 1\
+  \to -X\le t_1\le X\to M(f;X)=\text{primeDist}\ f\ t_1\ X<\tfrac18\log\log X
+  \]
+  \[
+  \to I\subseteq\{1,\dots,J\}\to \abs{t-t_1}\le(\log X)^{1/16}\to
+  \]
+  \[
+  \norm{\sum_{n\le X} g_I(n)f(n)n^{-it}
+    -\frac{X^{i(t_1-t)}}{1+i(t_1-t)}\sum_{n\le X}g_I(n)f(n)n^{-it_1}}
+  \le \frac{C X}{(\log X)^{1/10}} .
+  \]
+  Formally the sums are \verb|subsetSummatory P Q I f t X| and
+  \verb|subsetSummatory P Q I f t₁ X|, and the main factor is
+  \verb|(X:ℂ)^(Complex.I * (t₁ - t)) / (1 + Complex.I * (t₁ - t))|.
+\item \verb|renormalization : RenormalizationStatement|: the proof.
+\item Internal reusable estimates:
+  \begin{itemize}
+  \item \verb|gCM h = h * μ|, divisor sum \verb|h n = ∑ d ∣ n, gCM h d|, and the
+    prime-power formulas \verb|gCM_prime_pow_formula|;
+  \item \verb|hr_bound|: an upper mean-value estimate of Halberstam--Richert type,
+    $\sum_{n\le N}\abs{g(n)}\le K\,(N/\log N)\sum_{n\le N}\abs{g(n)}/n$, proved by
+    strong induction using the Chebyshev bound $\psi(x)\le C_\psi x$
+    (\verb|Selberg.chebyshev_psi_linear_bound|) and the discrete identity
+    \verb|sum_log_div_eq|;
+  \item \verb|SCM_le_exp_primeSum|: the Euler-product bound
+    $\sum_{n\le X}\abs{g(n)}/n\le C\exp\bigl(\sum_{p\le X}\abs{1-h(p)}/p\bigr)$
+    with the analytic constants absorbed (the local factor estimate is
+    \verb|local_factor_le_exp|);
+  \item \verb|osc_sum_real|: the oscillation estimate
+    $\norm{\sum_{n\le z}n^{i\alpha}-z^{1+i\alpha}/(1+i\alpha)}
+      \le 4+\abs{\alpha}(1+\log z)$, obtained from the exact integral
+    \verb|integral_cpow_one_to| and a harmonic-sum bound;
+  \item \verb|gs_renorm_bound|: the specialized Granville--Soundararajan Lemma 7.1
+    renormalization for a completely multiplicative $1$-bounded $h$.
+  \end{itemize}
+\end{itemize}
+
+\section*{Proof outline}
+Write $h(n)=g_I(n)f(n)n^{-it_1}$ and $g=gCM(h)=h*\mu$. Then
+\verb|Tsum h α N| $=\sum_{n\le N}h(n)n^{i\alpha}$.
+The divisor-sum identity $h(n)=\sum_{d\mid n}g(d)$ and the power estimate
+$\norm{m^{i\alpha}-n^{i\alpha}}\le\abs{\alpha}\abs{\log m-\log n}$ (proved via
+\verb|norm_exp_mul_I_sub_le|) give the Granville--Soundararajan Lemma 7.1
+renormalization in the form
+\[
+\sum_{n\le X}h(n)n^{i\alpha}
+ =\frac{X^{i\alpha}}{1+i\alpha}\sum_{n\le X}h(n)
+ +O\!\left(\frac{X}{\log X}\log(e+\abs{\alpha})
+   \exp\sum_{p\le X}\frac{\abs{1-h(p)}}p\right).
+\]
+The $O(\cdot)$ is formalized in \verb|gs_renorm_bound| with an explicit absolute
+constant and the cutoff $D=\lfloor X/(1+\abs{\alpha})\rfloor$: the main term is
+$\sum_{d\le D}g(d)d^{i\alpha}\sum_{m\le X/d}m^{i\alpha}$, the tail
+$d>D$ is bounded trivially by $2X\sum_{d>D}\abs{g(d)}/d$, and the tail of the
+arithmetic sum is controlled using \verb|tail_sum_aCM_div_le| and the
+logarithmic-integral estimate \verb|integral_inv_mul_log|.
+
+For the application we use \verb|primeSumBound| from card M02D5B:
+\[
+\sum_{p\le X}\frac{\abs{1-f(p)p^{-it_1}g_I(p)}}p
+ \le \frac78\log\log X+C_0,
+\]
+so the exponential factor is $\ll(\log X)^{7/8}$ and the error is
+$\ll X(\log X)^{-1/8}\log(e+\abs{t_1-t})$. Since
+$\abs{t_1-t}\le(\log X)^{1/16}$ and $X$ is sufficiently large, this is
+$\ll X/(\log X)^{1/10}$; for bounded $X$ the crude bound
+$\norm{\sum h(n)n^{-it_1}}\le X$ and $\norm{\sum h(n)n^{-it}}\le X$
+suffices after enlarging the constant. Finally the difference between using
+$N=\lfloor X\rfloor$ and the real $X$ in the main coefficient is controlled by
+\verb|norm_cpow_floor_sub|, which is $O(\abs{\alpha})$.
+There are no \verb|sorry|, \verb|axiom| or \verb|native_decide| uses, and the
+file never imports \verb|Targets.*|.
+
+\end{document}

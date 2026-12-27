@@ -1,0 +1,55 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D6C2A1CC\_MAJORANT: Ford (5.4)--(5.6) majorant bound}
+
+This card proves
+\[
+  \mathrm{VKMajorantStatement}
+\]
+from \texttt{src/ErdosDiscrepancy/Specs/VKReduction.lean}, i.e.
+\[
+  \mathrm{VKT}(r,k,M,s,t,z,B,\varepsilon)
+  \le (5r)^k M^{k(k+1)/2}\,\mathrm{VKIncompleteCount}(s,g,h,B)
+      \prod_{j=h}^{g} \mathrm{VKWeight}(N,M,M_2,t,r,s,j),
+\]
+for $N\ge1$, $t\ge N$, $k,r,s\ge2$, $1\le h\le g\le k$, $1\le M$, $1\le M_2\le N$,
+$B\subseteq[1,M_2]$ nonempty, $N\le z\le2N$, and $|\varepsilon_b|=1$ on $B$.
+
+The proof follows Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta
+function}, Proc. London Math. Soc. (3) 85 (2002), Lemma 5.1, pp.~43--45 (equations
+(5.4)--(5.6)), and uses the already formalised children of
+\texttt{M02D6C2A1CC}: \texttt{DEFS}, \texttt{COUNT} (Ford (5.6) and $|D_j|\le W_j$),
+\texttt{FOURIER} (the identity for $\ell$ and $f_A$), and Proposition ZRD
+(\texttt{SmoothSystemAux/CountingToolsAux/ZRD.lean}, \texttt{vk\_zrd}).
+
+Main steps formalised in \texttt{Lemma51Aux/Majorant.lean}:
+\begin{enumerate}
+  \item For $A_j=rM^j$ and $f_j=\mathrm{VKf}(A_j)$,
+        coordinates of $\mathrm{VKPowerVec}\,k\,r\,M\,a$ lie in $[r,rM^j]$, so
+        $f_j\ge1$ there. Nonnegativity of $f_j$ outside the image of the power-sum
+        map lifts $\mathrm{VKT}$ to a sum over all $c\in\mathbb Z^k$ weighted by
+        $\prod_j f_j(c_j)$.
+  \item Expanding $\|A_c\|^{2s}=A_c^s\overline{A_c}^s$ over pairs
+        $x,y\in(\mathrm{Fin}\,s\to B)$ and using the absolute convergence of the
+        product weight (Fourier identity at $y=0$) allows one to interchange the
+        sum over $c$ with the finite sum over $(x,y)$ and factor over the $k$
+        coordinates. The Fourier identity gives
+        $\prod_j(\pi^2A_j/2)\,\ell(d_j\gamma_j;1/(2A_j))$, with
+        $d_j=\sum_i x_i^j-\sum_i y_i^j$.
+  \item Since $0\le\ell\le1$, factors outside $[h,g]$ are discarded; for
+        $s\ge2$, $|d_j|<sM_2^j-1$, and positive $\ell$ forces $d_j\in D_j$.
+        Grouping pairs by the vector $(d_j)_{h\le j\le g}$ and applying
+        \texttt{vk\_zrd} bounds each fibre by $\mathrm{VKIncompleteCount}(s,g,h,B)$.
+        Summing over $D_j$, using $|D_j|\le\mathrm{VKWeight}$ from \texttt{COUNT},
+        and $\pi^2/2<5$ gives the required estimate.
+\end{enumerate}
+
+Artifacts:
+\begin{itemize}
+  \item \texttt{src/ErdosDiscrepancy/Impl/.../Lemma51Aux/Majorant.lean}
+        (proof of \texttt{vk\_fourier\_majorant}).
+  \item Target \texttt{src/Targets/M02D6C2A1CC\_MAJORANT.lean}:
+        \texttt{verify\_m02d6c2a1cc\_majorant}.
+\end{itemize}
+\end{document}

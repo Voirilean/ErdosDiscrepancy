@@ -1,0 +1,55 @@
+% Maintenance note for card FIX_M02D6C2A1CAE_S34B_FOURIER_SYNTAX.
+% Repair of src/Targets/FIX_M02D6C2A1CAE_S34B_FOURIER.lean (Ford, Lemma 3.2 step 3 aux (B)).
+
+\section*{FIX\_M02D6C2A1CAE\_S34B\_FOURIER target syntax repair}
+
+The verification target \texttt{src/Targets/FIX\_M02D6C2A1CAE\_S34B\_FOURIER.lean}
+(contract for Ford's Lemma~3.2, step~3, auxiliary statement (B): discrete Fourier
+orthogonality, Parseval and AM--GM API) had been generated from an ASCII-mangled
+contract and used Lean~3 style big-operator notation:
+\[
+  \texttt{sum tau in Finset.range N,}\; f,
+  \qquad
+  \texttt{sum m in Finset.Icc (-(B : Int)) B,}\; f,
+  \qquad
+  \texttt{prod i,}\; f,
+  \qquad
+  \texttt{sum i,}\; f .
+\]
+Such notation does not parse under Lean~4 / Mathlib~v4.16.0: \texttt{sum} and
+\texttt{prod} are unknown identifiers, and \texttt{in} is unexpected in that
+position. Consequently the contract could not be typechecked at all, blocking
+card \texttt{FIX\_M02D6C2A1CAE\_S34B\_FOURIER} (whose \texttt{ownedPaths} do not
+include the target).
+
+The repair consists of the minimal, signature-preserving substitutions
+\begin{itemize}
+  \item \texttt{sum tau in Finset.range N,} $\mapsto$ \texttt{$\sum$ tau $\in$ Finset.range N,},
+  \item \texttt{sum m in Finset.Icc (-(B : Int)) B,} $\mapsto$ \texttt{$\sum$ m $\in$ Finset.Icc (-(B : Int)) B,},
+  \item \texttt{prod i,} $\mapsto$ \texttt{$\prod$ i,},
+  \item \texttt{sum i,} $\mapsto$ \texttt{$\sum$ i,}.
+\end{itemize}
+All declaration names, binder types and signatures
+(\texttt{verify\_vkExp\_add}, \texttt{verify\_vkExp\_norm},
+\texttt{verify\_vkExp\_eq\_one\_iff}, \texttt{verify\_vkExp\_orthogonality\_zero},
+\texttt{verify\_vkExp\_orthogonality}, \texttt{verify\_vk\_parseval},
+\texttt{verify\_vk\_indicator}, \texttt{verify\_vk\_amgm\_real},
+\texttt{verify\_vk\_amgm\_complex}) are unchanged. All other ASCII spellings
+(\texttt{Nat}, \texttt{Int}, \texttt{Real}, \texttt{Complex}, \texttt{forall},
+\texttt{->}, \texttt{<->}, \texttt{<=}, and \texttt{!=}) are legal Lean~4 and
+were preserved verbatim; in particular \texttt{(hm : m != 0)} is the
+proposition \texttt{(bne m 0) = true}, convertible to \texttt{m $\ne$ 0} via
+\texttt{simpa using hm} and the simp lemma \texttt{bne\_iff\_ne}.
+
+\paragraph{Verification.}
+The repaired target was written byte-for-byte from
+\texttt{docs/shared/notes/M02D6C2A1CAE/FIX\_M02D6C2A1CAE\_S34B\_FOURIER-fixed-target.lean}
+(SHA-256 \texttt{86cbf67799035a2b7b23267c5a4e9154bf6f05c143d1190e9484ac39efbb50b1}).
+\texttt{vl.sh check --kind SOURCE} passed, and
+\texttt{vl.sh check --kind CHECK} passed with a temporary stub mapping
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/VKIntegralAux/Lemma32Aux/DiscreteFourier.lean}
+to the complete, sorry-free implementation
+\texttt{docs/shared/notes/M02D6C2A1CAE/DiscreteFourier.lean}
+(the module is not yet in mainline because card
+\texttt{FIX\_M02D6C2A1CAE\_S34B\_FOURIER} is unfinished). The axiom audit
+passed (3500 declarations) and the target typechecked with no errors.

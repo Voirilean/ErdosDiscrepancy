@@ -1,0 +1,62 @@
+% Maintenance card FIX_M02D6C2A1CBE_POS
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{FIX\_M02D6C2A1CBE\_POS: missing positivity hypothesis $0<P$ in Ford Lemma 4.2}
+
+The statement \texttt{VKLemma42Statement} pinned for card \texttt{M02D6C2A1CBE}
+(Ford, \emph{Primes in short intervals}, Lemma 4.2, p.~36) omitted the standing
+positivity hypothesis $0<P$.
+
+\subsection*{Why the old statement is false}
+In Lean's \texttt{Real.rpow}, for $P<0$ and real $y$ one has
+\[
+  P^{y}=\exp(\log P\cdot y)\cos(y\pi),
+\]
+so $R=P^{\eta}$ can be large positive while $P^{E}$ is negative whenever
+$\cos(E\pi)<0$.  The pinned statement only assumed $R=P^{\eta}$ with
+$0<\eta\le 2/(3h)$ and $(2/\eta)^{3}\le R$; it never assumed $0<P$.
+For $P<0$, all the hypotheses can still be satisfied: the hypothesis (4.11)
+is vacuous because $P^{1/3}>0>P$, while the left-hand side vanishes because
+$\lfloor P\rfloor_{+}=0$ forces $\mathrm{VKSmoothSet}(P,R)=\varnothing$.
+
+\subsection*{Explicit counterexample}
+Take $k=h=60$, $t=1$, $L=3$, $\eta=1/90$, $P=-\exp(9000)$,
+$R=\exp(100)\cos(\pi/90)$.
+Then:
+\begin{itemize}
+\item $60\le k$, $h\le k$, $t+h=61=k+1$, $6t=6\le60$, $1\le L\le h/2=30$;
+\item $0<\eta=1/90=2/(3\cdot 60)$;
+\item $\log P=9000$, hence
+  $P^{\eta}=\exp(9000/90)\cos(\pi/90)=R$;
+\item $(2/\eta)^{3}=180^{3}\le \exp(100)\cos(\pi/90)=R$, since
+  $\exp(100)\ge 2^{100}$ and $\cos(\pi/90)\ge \cos(\pi/3)=1/2$;
+\item $P^{1/3}=\exp(\log P/3)\cos(\pi/3)>0>P$, so the implication (4.11)
+  is vacuous;
+\item $\lfloor P\rfloor_{+}=0$, so $\mathrm{VKSmoothSet}(P,R)=\varnothing$,
+  and since $Lt=3>0$ we get $\mathrm{VKIncompleteCount}\,3\,60\,60\,\varnothing=0$;
+\item the last exponent is
+  $E=2\cdot3\cdot1-\tfrac12(60+60)+\Delta_3=10979/3600$, and
+  $E\pi=3\pi+179\pi/3600$, so $\cos(E\pi)=-\cos(179\pi/3600)<0$ and
+  $P^{E}<0$;
+\item the other three factors of the right-hand side are strictly positive,
+  hence the right-hand side is negative, contradicting $0\le$ RHS.
+\end{itemize}
+A complete machine-checked Lean proof of the negation of the old statement
+(no \texttt{sorry}) is in
+\texttt{docs/shared/notes/M02D6C2A1CBE/counterexample-old-statement.lean}.
+
+\subsection*{Fix}
+Insert the single hypothesis \texttt{0 < P} after
+\texttt{$\eta\le 2/(3h)$} in \texttt{VKLemma42Statement}, and store the
+repaired definition in
+\texttt{SmoothSystemAux/Lemma42Statement.lean}.  With $0<P$,
+$R=P^{\eta}\ge(2/\eta)^{3}>1$ together with $\eta>0$ forces $P>1$, so all
+\texttt{Real.log\_rpow}/\texttt{Real.rpow} manipulations of Ford's proof
+(pp.~36--38) are valid.  The target
+\texttt{src/Targets/M02D6C2A1CBE.lean} is repointed to import both
+\texttt{SmoothSystemAux.Lemma42Statement} and
+\texttt{SmoothSystemAux.Lemma42} and keeps
+\texttt{verify\_m02d6c2a1cbe : VKLemma42Statement := vk\_lemma42}, locking the
+repaired statement.
+\end{document}

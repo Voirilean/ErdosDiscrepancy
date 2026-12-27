@@ -1,0 +1,16 @@
+\section{Card M04B1A: Vinogradov--Korobov Exponential Sum Bound for $\lambda \ge 220$}
+
+\paragraph{Statement.}
+We establish \texttt{VKExpSumLargeLambdaStatement} in the namespace
+\texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums}: there exist absolute constants
+$C, D > 0$ such that for every integer $N \ge 2$, real $t \ge N$ with
+$\lambda = \log t / \log N \ge 220$, integer $R$ with $N < R \le 2N$, and real $u \in (0, 1]$,
+\[
+  \left\| \sum_{N < n \le R} (n + u)^{-it} \right\|
+  \le C \, N^{1 - 1/(D \lambda^2)}.
+\]
+
+\paragraph{Proof.}
+This follows immediately from card \texttt{M04B1A1}
+(\texttt{vk\_exp\_sum\_large\_lambda\_aux}), which establishes the identical bound in the
+same namespace by restricting the mainline $\lambda \ge 87$ bound from card \texttt{M02D6C2A1CF}.

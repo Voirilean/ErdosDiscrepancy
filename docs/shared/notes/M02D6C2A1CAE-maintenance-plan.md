@@ -73,3 +73,24 @@ theorem vk_lemma32_differencing : VKLemma32Statement := by
 The constant bookkeeping is `2 · 8k³ · d! · 2 · (k-d)! = 32 k³ k! ≤ 64 k³ k!`
 (using `d! (k-d)! ≤ k!`), and the exponent identity is
 `2s - d + (r-d-1)(r-d)/2 + rd = 2s + (r²-r+d²-d)/2`.
+
+## Addendum (same session, after the cards were published)
+
+The parallel maintenance card `FIX_M02D6C2A1CAE_PHI` has in the meantime been
+**COMPLETED**, so `...VKIntegralAux/Section3Defs.lean` now already contains the
+q-corrected transform and its basic properties:
+
+* `VKPhiCoefQ (q c : ℤ) (j l : ℕ) : ℤ` with `VKPhiCoefQ_pow_mul :
+  VKPhiCoefQ q c j l = q ^ (j - l) * VKPhiCoef c j l`, `VKPhiCoefQ_self`,
+  `VKPhiCoefQ_one`, `VKPhiCoefQ_eq_zero_of_lt`;
+* `VKPhiFromPsi (k q : ℕ) (Ψ : Fin k → Polynomial ℤ) (c : ℤ) :
+  Fin k → Polynomial ℤ` together with `VKPhiFromPsi_polyType
+  (hΨ : VKPolyType k d T Ψ) : VKPolyType k d T (VKPhiFromPsi k q Ψ c)` and
+  `VKPhiFromPsi_eq_zero_of_le`.
+
+`FIX_M02D6C2A1CAE_DEFS` should therefore **reuse** `VKPhiFromPsi` (and drop the
+`VKPhiFromΨ` of `docs/shared/notes/M02D6C2A1CAE/Defs.lean`, or introduce it as an
+alias `abbrev VKPhiFromΨ := VKPhiFromPsi`) rather than redefining it; the only
+missing piece of the transform API is the Jacobian invariance
+`vk_jacFirst_phi : VKJacFirst k d (VKPhiFromPsi k q Ψ c) z = VKJacFirst k d Ψ z`,
+which is still required by `FIX_M02D6C2A1CAE_S6L`.

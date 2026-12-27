@@ -1,0 +1,75 @@
+# M02D6C2A1CAE — maintenance-card route (split blocked by `maxSplitDepth = 10`)
+
+Written by session `6a3fdfc4-4976-4e0b-a779-68e445dd882b` (card `M02D6C2A1CAE`, Ford
+Lemma 3.2, efficient differencing `K_s → L_s`).
+
+## Why this route
+
+Card `M02D6C2A1CAE` sits at `splitDepth = 10`, i.e. at the project's
+`maxSplitDepth`.  The explicit single-sink split of
+`docs/shared/notes/M02D6C2A1CAE-split-plan.md` is therefore rejected by the
+backend (children would have depth 11), while the monolithic proof of
+`VKLemma32Statement` is roughly 2 500–3 000 lines of new Lean spread over five
+independent mathematical steps (Hölder on exponential sums, Vandermonde
+divisibility, Newton identities mod `p` + AM–GM, Hölder again, and Wooley's
+nonsingular congruence counting) — far beyond a single session, and there is no
+local `lean`/`lake` in this sandbox (every compile is a remote `check` job).
+
+Per the user's instruction the work was therefore decomposed into
+**MAINTENANCE cards** (which are created directly at depth 0 and are not subject
+to the split-depth quota).  Each card owns one new, non-overlapping file.
+
+## The cards
+
+| code | file | content | depends on |
+| --- | --- | --- | --- |
+| `FIX_M02D6C2A1CAE_DEFS` | `.../VKIntegralAux/Lemma32Aux/Defs.lean` | `VKJacFirst`, `VKDistinctCount` (`S_1`), `VKCollisionCount` (`S_2`), `VKS3Count` (`S_3(p)`), `VKS4Cond`/`VKS4Count` (`S_4(c,p)`), `VKS6Count` (`S_6(c,p)`), the **q-corrected** binomial transform `VKPhiFromPsi` (`Φ_j = ∑_{ℓ=1}^j binom(j,ℓ)(qc)^{j-ℓ} Ψ_ℓ`), the pinned `VKLemma32Statement`, `VKLemma32DefsStatement` + `vk_lemma32_defs` (partition `K_s = S_1+S_2`, `2Ψ` and `Φ` keep type `(d,T)`) + `vk_jacFirst_phi` | — |
+| `FIX_M02D6C2A1CAE_CB` | `Lemma32Aux/CollisionBound.lean` | step 1 (Ford pp. 14–15): `K_s ≤ 2 S_1` for a maximiser | DEFS |
+| `FIX_M02D6C2A1CAE_PD` | `Lemma32Aux/PrimeDivisibility.lean` | step 2 (p. 15): `S_1 ≤ 8k³ S_3(p)` for some prime `p` | DEFS |
+| `FIX_M02D6C2A1CAE_S34` | `Lemma32Aux/S3ToS4.lean` | step 3 (pp. 15–16, (3.4)): `S_3(p) ≤ d! p^{2s-d} max_c S_4(c,p)` | DEFS |
+| `FIX_M02D6C2A1CAE_S46` | `Lemma32Aux/S4VsS6.lean` | step 4 (pp. 16–17): `S_4(c,p) ≤ 2 S_6(c,p)` for `Q > 16 s² p` | DEFS |
+| `FIX_M02D6C2A1CAE_WOO` | `VKIntegralAux/WooleyLemma.lean` | Ford Lemma 2.4 (Wooley), diagonal form: a nonsingular system `∑_i φ_j(z_i) ≡ m_j (mod p^s)` has at most `∏_j deg φ_j` solutions | — |
+| `FIX_M02D6C2A1CAE_S6L` | `Lemma32Aux/S6ToL.lean` | step 5 (pp. 17–18, (3.7)): `S_6(c,p) ≤ (k-d)! p^{(r-d-1)(r-d)/2+rd} L_s(P,Q/p;Φ;p,q,r)` | DEFS, WOO |
+
+The exact Lean statements are those of
+`docs/shared/notes/M02D6C2A1CAE/{Defs,CollisionBound,PrimeDivisibility,S3ToS4,S4VsS6,S6ToL}.lean`
+(verbatim, with `sorry` replaced by real proofs) and are repeated in the card
+descriptions together with the proof route and the Lean-level hints.
+
+## Two corrections to the literature text found while checking the statements
+
+1. **`q^{j-ℓ}` in `Φ`.**  Ford's printed display `Φ_j(z) = ∑_ℓ binom(j,ℓ) Ψ_ℓ(z) c^{j-ℓ}`
+   omits the factor `q^{j-ℓ}`.  The correct identity is
+   `∑_ℓ binom(j,ℓ) q^j c^{j-ℓ} (p x - c)^ℓ = (p q)^j x^j`, giving
+   `Φ_j = ∑_ℓ binom(j,ℓ) (q c)^{j-ℓ} Ψ_ℓ`.  With the printed formula, (3.5) and
+   (3.6) differ already at `j = 2` when `q > 1`.  (Also reported by the earlier
+   maintenance card `FIX_M02D6C2A1CAE_PHI`.)
+2. **Step 4 must use the sharp Hölder constant.**  Ford's printed chain gives
+   `S_4 ≤ (4s)^{2s} ∫|F̃|²`, which in the *discrete* (`Fin ⌊Q/p⌋₊`) setting only
+   contradicts the diagonal lower bound `S_4 ≥ ⌊(Q+c)/p⌋^s ∫|F̃|²` when
+   `⌊Q/p⌋ > 16 s²`, and `Q > 16 s² p` only forces `⌊Q/p⌋ ≥ 16 s²`.  The boundary
+   layer contributes a *single* exponential of modulus 1 per exceeded coordinate
+   (not another factor `|g|`), so the correct Hölder exponents are `s/(s-1)` and
+   `s`, giving `S_4 ≤ (4s)^s ∫|F̃|²`; then `⌊Q/p⌋ ≥ 16 s² > 4s` suffices.
+
+## How to finish `M02D6C2A1CAE` afterwards
+
+Once the seven cards are in mainline, `Lemma32Differencing.lean` is a short
+assembly (no new mathematics):
+
+```lean
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKZeroFreeAux.ExpSumLargeLambdaAux.VKIntegralAux.Lemma32Aux.Defs
+-- ... plus the five step modules
+
+theorem vk_lemma32_differencing : VKLemma32Statement := by
+  -- Ψ₀ = maximiser of K_s over systems of type (d,T)  (natural values, max attained)
+  -- p, Φ, T' from steps 1–5 with T' = T (so 1 ≤ T ≤ P^d ≤ 2P^d)
+  -- K_s(Ψ) ≤ K_s(Ψ₀) ≤ 2 S_1 ≤ 16k³ S_3(p)
+  --   ≤ 16k³ · d! p^{2s-d} max_c S_4(c,p) ≤ 32k³ k! p^{2s-d+(r-d-1)(r-d)/2+rd} L_s
+  --   = 32k³ k! p^{2s+(r²-r+d²-d)/2} L_s ≤ 64k³ k! p^{2s+(r²-r+d²-d)/2} L_s
+  ...
+```
+
+The constant bookkeeping is `2 · 8k³ · d! · 2 · (k-d)! = 32 k³ k! ≤ 64 k³ k!`
+(using `d! (k-d)! ≤ k!`), and the exponent identity is
+`2s - d + (r-d-1)(r-d)/2 + rd = 2s + (r²-r+d²-d)/2`.

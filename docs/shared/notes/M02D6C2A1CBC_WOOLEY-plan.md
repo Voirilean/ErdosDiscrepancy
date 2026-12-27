@@ -146,7 +146,13 @@ The only external algebraic inputs are:
 All modules use the flat namespace
 `ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux`
 (import `Mathlib` only; never import `Targets.*`).  Let
-`Aux = src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/ExpSumLargeLambdaAux/SmoothSystemAux/CountingToolsAux/NonSingularAux`.
+`Aux = src/ErdosDiscrepancy/Impl/VKNonSingularAux`
+(the auxiliary modules are deliberately placed outside
+`src/ErdosDiscrepancy/Impl/LogAveragedElliott`, which is owned by the unfinished
+milestone card `M02`, so that the split children do not conflict with `M02`'s
+directory ownership; the parent card `M02D6C2A1CBC_WOOLEY` keeps ownership of
+`.../SmoothSystemAux/CountingToolsAux/NonSingular.lean`, which after the
+children is a thin module importing `Aux/Assembly.lean`).
 
 | code | file | statement | depends on |
 | --- | --- | --- | --- |
@@ -155,7 +161,7 @@ All modules use the flat namespace
 | `M02D6C2A1CBC_WOOLEYF` | `Aux/FormalIFT.lean` | `vk_formal_ift : VKFormalIFTStatement` (item 3) | `T` |
 | `M02D6C2A1CBC_WOOLEYH` | `Aux/HenselBridge.lean` | definitions + `vk_non_singular_mod_prime : VKNonSingularModPrimeStatement` (item 4) | `T` |
 | `M02D6C2A1CBC_WOOLEYP` | `Aux/ModPCount.lean` | `vk_mod_p_count : VKModPCountStatement` (item 5) | `E`, `F` |
-| `M02D6C2A1CBC_WOOLEYS` | `CountingToolsAux/NonSingular.lean` (sink) | `vk_non_singular : VKNonSingularStatement` (item 6) | `H`, `P` |
+| `M02D6C2A1CBC_WOOLEYS` | `Aux/Assembly.lean` (sink) | `vk_non_singular : VKNonSingularStatement` (item 6) | `H`, `P` |
 
 ## Exact statement pins
 
@@ -258,7 +264,7 @@ def VKNonSingularModPrimeStatement : Prop :=
     VKNonSingularCount d f p s = VKNonSingularZModCount d f p
 ```
 
-### Sink `NonSingular.lean`
+### Sink `Aux/Assembly.lean`
 
 Imports `Eliminant`, `FormalIFT`, `HenselBridge`, `ModPCount` (and transitively
 `Taylor`) and proves
@@ -266,6 +272,13 @@ Imports `Eliminant`, `FormalIFT`, `HenselBridge`, `ModPCount` (and transitively
 ```lean
 theorem vk_non_singular : VKNonSingularStatement
 ```
+
+The parent card `M02D6C2A1CBC_WOOLEY` owns
+`src/.../SmoothSystemAux/CountingToolsAux/NonSingular.lean`; after all children
+are integrated, it only needs to be a thin module importing
+`ErdosDiscrepancy.Impl.VKNonSingularAux.Assembly` (so the parent target
+`src/Targets/M02D6C2A1CBC_WOOLEY.lean` resolves `VKNonSingularStatement` and
+`vk_non_singular`).
 
 ## Formalization hints
 

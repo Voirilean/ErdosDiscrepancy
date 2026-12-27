@@ -1,0 +1,131 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{Notes for card \texttt{M02D6C2A1CA}: Vinogradov integral bound $J_{s,k}(P)$ for $k\ge129$ (Ford Theorem~3, second part)}
+\author{Voirilean session \texttt{14052ff7-b8c5-4a60-84bc-a7eca3f84504}}
+\date{}
+\begin{document}
+\maketitle
+
+\paragraph{Delivered module.}
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/%
+VKZeroFreeAux/ExpSumLargeLambdaAux/VinogradovIntegralBound.lean},
+namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}.
+The file imports \texttt{VKIntegralAux/Section3Defs.lean} and
+\texttt{VKIntegralAux/Assembly.lean}, defines
+\texttt{VKVinogradovIntegralStatement} (definitionally
+\texttt{VKVinogradovIntegralAuxStatement}), and proves
+\texttt{vk\_vinogradov\_integral : VKVinogradovIntegralStatement}.
+The locked target \texttt{src/Targets/M02D6C2A1CA.lean} is therefore verified
+by
+\[
+  \texttt{verify\_m02d6c2a1ca : VKVinogradovIntegralStatement :=
+    vk\_vinogradov\_integral}.
+\]
+
+\paragraph{Reference and exact statement.}
+K.~Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. (3) \textbf{85} (2002), 565--633, arXiv:1910.08209,
+Theorem~3 (p.~6, second part, $k\ge129$) and \S\S2--3.
+In the notation of the project, \texttt{VKCompleteCount s k P} is Ford's
+$J_{s,k}(P)$ (the number of $2s$-tuples $1\le x_i,y_i\le P$ with
+$\sum_i(x_i^j-y_i^j)=0$ for all $1\le j\le k$, i.e.\ Ford (1.3)--(1.4)).
+The delivered statement is the pinned existential-constant weakening: there
+exist absolute constants $\rho,\theta>0$ and $0<\eta\le0.001$ such that for
+every $k\ge129$ there is an integer $s\le\rho k^2$ satisfying
+\[
+  J_{s,k}(P)\le k^{\theta k^3}\,
+    P^{\,2s-\frac{k(k+1)}2+\eta k^2}
+  \qquad\text{for all }P\ge1.
+\]
+Ford's explicit piecewise constants (1.7) (with $\eta=0.001$) are not needed
+for this existential form.
+
+\paragraph{Proof route through the split DAG.}
+The parent card \texttt{M02D6C2A1CA} was split into the single-sink DAG whose
+sink is \texttt{M02D6C2A1CAJ}:
+\begin{itemize}\itemsep0pt
+\item \texttt{M02D6C2A1CAA} (\texttt{Section3Defs.lean}): all definitions
+  ($J_{s,k}$, type $(d,T)$, $J_{k-d}$, $K_s$, $L_s$, $\pi$, $\delta_0$, $C_n$)
+  and the eight elementary counting lemmas.
+\item \texttt{M02D6C2A1CAB} (\texttt{NewtonBase.lean}): base estimate
+  $J_{k,k}(P)\le k!\,P^k$ via Newton--Girard.
+\item \texttt{M02D6C2A1CAC} (\texttt{VandermondeLemma.lean}): Ford Lemma~3.1,
+  the Vandermonde determinant criterion for non-vanishing.
+\item \texttt{M02D6C2A1CAD} (\texttt{PrimeDensity.lean}): short-interval
+  prime density from the explicit PNT (Ford Lemma~2.1 input).
+\item \texttt{M02D6C2A1CAE} (\texttt{Lemma32Differencing.lean}): Ford
+  Lemma~3.2, the efficient differencing step $K_s\to L_s$ using primes in
+  short intervals.
+\item \texttt{M02D6C2A1CAF} (\texttt{Lemma33Differencing.lean}): Ford
+  Lemma~3.3, one difference step $L_s\to K_s$.
+\item \texttt{M02D6C2A1CAG} (\texttt{Lemma34Iteration.lean}): Ford
+  Lemma~3.4, iteration of $j$ difference steps with the recursion for the
+  deficit $\Delta\mapsto\delta_0(k,r,\Delta)$.
+\item \texttt{M02D6C2A1CAH} (\texttt{Lemma35Iteration.lean}): Ford
+  Lemma~3.5, iteration over $n\le k^2$ steps with the constants $C_n$.
+\item \texttt{M02D6C2A1CAI} (\texttt{DeficitDecay.lean}): the uniform decay
+  $\Delta(1-2/k)\le\delta_0(k,r,\Delta)\le\Delta(1-1/k)$ for every $k\ge129$;
+  this replaces Ford's Lemma~3.6 together with the finite computation
+  Program~1.
+\item \texttt{M02D6C2A1CAJ} (\texttt{Assembly.lean}): the single-sink assembly
+  producing \texttt{vk\_vinogradov\_integral\_aux}.
+\end{itemize}
+
+\paragraph{Assembly argument (summary).}
+Fix $k\ge129$ and put $\omega=1/(3\log k)$, $\eta_\omega=1+\omega$,
+$X_0$ from the short-interval prime density, and
+\[
+  V=\max\!\Bigl(X_0,\ \exp(1.5+1.5/\omega),\
+    \frac{200}{\omega}k^3\log k\Bigr).
+\]
+Starting from $\Delta_1=\frac12k^2(1-1/k)$ and choosing
+$r_m$ by the uniform deficit decay while $\Delta_m>0.001k^2$, the sequence
+eventually falls below $0.001k^2$ in a first index
+$N\le10k\le k^2$.  Applying Ford Lemma~3.5 with $s=Nk$ gives
+\[
+  J_{Nk,k}(P)\le C_N\,
+    P^{\,2Nk-k(k+1)/2+\Delta_N}.
+\]
+The recursive constant satisfies
+$C_N\le k^{(132+\log X_0)k^3}$ (the per-step factors, the
+$\omega$-powers and the telescoping $V$-powers contribute
+$1+1+123+7+\log X_0$ powers of $k$), and
+$Nk\le10k^2$.  Taking $\rho=10$, $\theta=132+\log X_0$ and
+$\eta=0.001$ proves the required statement for all integers $P\ge1$.
+This is exactly the content of \texttt{vk\_vinogradov\_integral\_aux} in
+\texttt{Assembly.lean}.
+
+\paragraph{Diagonally forced lower bound on $s$.}
+The same module also records two elementary consequences of the upper bound,
+useful downstream (for instance in choosing the parameter $r$ in the proof of
+Ford Lemma~5.2).
+From \texttt{VKCompleteCount\_diag\_lower} we have $P^s\le J_{s,k}(P)$ for all
+$P\ge1$.  If a pair $(k,s)$ satisfies the Vinogradov upper bound with
+parameters $\theta,\eta$, then
+$P^{s}\le k^{\theta k^3}P^{2s-k(k+1)/2+\eta k^2}$ for all $P\ge1$;
+sending $P\to\infty$ forces
+\[
+  s \ge \frac{k(k+1)}2-\eta k^2
+    = \Bigl(\frac12-\eta\Bigr)k^2+\frac k2
+    \ge \Bigl(\frac12-\eta\Bigr)k^2.
+\]
+This is formalized as \texttt{vk\_vinogradov\_integral\_s\_lower} and
+\texttt{vk\_vinogradov\_integral\_s\_lower\_half}; when $\eta\le0.001$ the
+latter gives $s\ge0.499\,k^2$.
+
+\emph{Remark.} The informal prose in the split plan also writes
+``$s\ge k^2/2$ for every $k\ge129$''.  That stronger inequality does not
+follow for a fixed $\eta>0$: the diagonal argument gives only
+$(\frac12-\eta)k^2+k/2$, which is below $k^2/2$ once $k>1/(2\eta)$ (for
+$\eta=0.001$ already for $k>500$).  The valid uniform consequence is
+$s\ge(\frac12-\eta)k^2$, which is the one delivered here; the existential
+statement itself is unaffected and remains Ford's Theorem~3.
+
+\paragraph{Axiom and constraint check.}
+The delivered module contains no \texttt{sorry}, \texttt{admit},
+\texttt{axiom}, \texttt{native\_decide}, \texttt{implemented\_by} or
+\texttt{unsafe}, does not import \texttt{Targets.*}, and does not modify
+\texttt{Specs/} or \texttt{Targets/}.
+
+\end{document}

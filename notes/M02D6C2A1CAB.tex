@@ -1,0 +1,43 @@
+\section*{Card \texttt{M02D6C2A1CAB}: Base Case $J_{k,k}(P) \le k!\, P^k$ via Newton--Girard Identities}
+
+\subsection*{Literature Alignment}
+\begin{itemize}
+  \item \textbf{Primary Reference:} K.\ Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function}, Proc.\ London Math.\ Soc.\ 85 (2002), arXiv:1910.08209 (\texttt{docs/shared/papers/Ford2002-VinogradovIntegral.pdf}), \S 1 equation (1.5) and \S 3 (base case $n = 1$ in the proof of Lemma~3.5).
+  \item \textbf{Formal Declarations:}
+  \begin{itemize}
+    \item \texttt{Targets.M02D6C2A1CAB.verify\_m02d6c2a1cab}
+    \item \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.VKBaseCaseStatement}
+    \item \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.vk\_completeCount\_base}
+    \item \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.vk\_completeCount\_base\_all}
+  \end{itemize}
+\end{itemize}
+
+\subsection*{Statement}
+For all integers $k \ge 1$ and $P \ge 1$, the complete Vinogradov count $J_{k,k}(P) = \mathrm{VKCompleteCount}(k,k,P)$ — the number of $2k$-tuples $(x_1,\dots,x_k, y_1,\dots,y_k) \in \{1,\dots,P\}^{2k}$ satisfying
+\[
+  \sum_{i=1}^k x_i^j = \sum_{i=1}^k y_i^j \qquad (1 \le j \le k)
+\]
+obeys $J_{k,k}(P) \le k!\, P^k$ (in fact, the bound holds unconditionally for all $k, P \in \mathbb{N}$).
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Associated monic polynomial:} For any tuple $a : \mathrm{Fin}\,k \to \mathbb{Q}$, define the monic degree-$k$ polynomial
+  \[
+    P_a(X) = \prod_{i=1}^k (X - a_i) \in \mathbb{Q}[X],
+  \]
+  and write $c_m = [X^{k-m}] P_a(X)$ for $0 \le m \le k$ (with $c_0 = 1$).
+  \item \textbf{Newton--Girard recurrence (\texttt{newton\_girard\_coeff}):}
+  For $1 \le m < k$, write $P_a(X) = (X - a_i) Q_i(X)$ with $Q_i(X) = \prod_{l \neq i} (X - a_l)$. Induction on $m$ gives
+  \[
+    [X^{k-1-m}] Q_i(X) = \sum_{j=0}^m c_{m-j} a_i^j.
+  \]
+  Summing over $i \in \mathrm{Fin}\,k$ and comparing with $[X^{k-1-m}] P_a'(X) = (k-m) c_m$ yields
+  \[
+    -m\, c_m = \sum_{j=1}^m c_{m-j} \sum_{i=1}^k a_i^j.
+  \]
+  For $m = k$, summing $P_a(a_i) = 0$ over $i \in \mathrm{Fin}\,k$ yields the same identity $-k\, c_k = \sum_{j=1}^k c_{k-j} \sum_{i=1}^k a_i^j$.
+  \item \textbf{Uniqueness of the root multiset (\texttt{monicRootPoly\_eq\_of\_power\_sums\_eq}):}
+  If two tuples $a, b : \mathrm{Fin}\,k \to \mathbb{Q}$ have identical power sums $\sum_i a_i^j = \sum_i b_i^j$ for $1 \le j \le k$, strong induction on $m \le k$ (dividing by $-m \neq 0$ in $\mathbb{Q}$) shows $c_m(a) = c_m(b)$ for all $m \le k$, hence $P_a = P_b$. Taking root multisets gives $\{a_i\} = \{b_i\}$.
+  \item \textbf{Permutation injection and counting (\texttt{vk\_completeCount\_base\_all}):}
+  Casting $x_i, y_i \in \{1,\dots,P\}$ injectively into $\mathbb{Q}$ shows that $(x,y)$ in the solution set satisfies $\{x_i\} = \{y_i\}$ as multisets. Matching fiber cardinalities yields a permutation $\sigma \in S_k$ with $y = x \circ \sigma$. Choosing such a $\sigma$ for each solution $(x,y)$ gives an injection into $(\mathrm{Fin}\,k \to \mathrm{Fin}\,P) \times \mathrm{Perm}(\mathrm{Fin}\,k)$, so $J_{k,k}(P) \le P^k \cdot k! = k!\, P^k$.
+\end{enumerate}

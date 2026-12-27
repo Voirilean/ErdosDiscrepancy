@@ -1,0 +1,27 @@
+\section*{M02D6C2A1CBD\_CASES3: Assembly of Ford Lemma 4.1 ($S_3$ Case)}
+
+Let $B = C(P,R)$, $C = |B|$, $S_0 = J_{s,k,h}(B)$, and
+\[
+M = (8s)^2 (8 e t^2)^{2/\eta} P^{1/r}.
+\]
+Under \texttt{VKLemma41Hyp} and $S_0 \le 4 S_3$, combining the seven sub-lemmas in \texttt{CaseS3Aux} yields:
+\begin{align*}
+S_0 &\le (8s)^2 I_2 \le (8s)^2 N_2 \\
+    &\le (8s)^2 \Bigl(\sum_{g \in \mathrm{Gset}} \#_g^2\Bigr)
+         \Bigl(\sum_{g \in \mathrm{Gset}} L_g\Bigr) \\
+    &\le (8s)^2 \bigl(2^{4/\eta} C P^{1/r}\bigr)
+         \bigl(J_{s-1,k,h}(B)\,(e t^2)^{2/\eta}\bigr)
+    \le M C \, J_{s-1,k,h}(B),
+\end{align*}
+using $2^{4/\eta}(et^2)^{2/\eta} = (4et^2)^{2/\eta} \le (8et^2)^{2/\eta}$.
+
+By Hölder interpolation (\texttt{vk\_incompleteCount\_interp}) with $d = s - t \ge 1$ and the top-count bound $J_{t,k,h}(B) \le k^t C^t$ (\texttt{vk\_incomplete\_count\_top}),
+\[
+J_{s-1,k,h}(B) \le J_{t,k,h}(B)^{1/d} S_0^{(d-1)/d}
+  \le (k^t C^t)^{1/d} S_0^{(d-1)/d}.
+\]
+Since $S_0 \ge C^s > 0$, cancelling $S_0^{(d-1)/d}$ gives
+$S_0^{1/d} \le M C (k^t C^t)^{1/d}$. Raising both sides to the $d$-th power yields
+\[
+S_0 \le M^{s-t} k^t C^{d + t} = M^{s-t} k^t C^s = \mathrm{VKLemma41A}(k,h,t,s,r,\eta,P,R).
+\]

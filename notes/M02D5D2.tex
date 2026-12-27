@@ -1,0 +1,14 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\title{M02D5D2: Shiu's bound (GHS Lemma 2.3, $q=1$, $\kappa=1$)}
+\date{}
+\begin{document}
+\maketitle
+\paragraph{Statement.} There is an absolute $C>0$ such that for completely multiplicative
+$0\le g\le 1$ and all $x\ge 2$,
+\[\sum_{n\le x}g(n)\le C\,\frac{x}{\log x}\exp\Big(\sum_{p\le x}\frac{g(p)}p\Big).\]
+
+\paragraph{Proof.} For $x\ge X_0$ this is \texttt{shiu\_large} (M02D5D2E), with constant $C_1$.
+For $2\le x<X_0$ the left side is at most $x$, while $\log x\le\log X_0$ and the exponential is at
+least $1$. Hence $C=\max(C_1,\log X_0)$ works for all $x\ge2$.
+\end{document}

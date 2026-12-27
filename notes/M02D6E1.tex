@@ -1,0 +1,105 @@
+\documentclass[11pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=2.5cm]{geometry}
+\title{M02D6E1 --- Complex Granville--Soundararajan Lemma 3.2}
+\author{Voirilean formalization session}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statement formalized}
+
+The target file \texttt{src/Targets/M02D6E1.lean} requires
+\[
+  \texttt{complex\_derivative\_mean\_square} :
+  \texttt{ComplexDerivativeMeanSquareStatement},
+\]
+where \texttt{ComplexDerivativeMeanSquareStatement} is defined in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/ComplexHalaszAux/DerivativeMeanSquare.lean}.
+In mathematical notation it asserts the existence of an absolute constant \(C>0\)
+such that for every multiplicative \(f:\mathbb N\to\mathbb C\) satisfying
+\(\|f(n)\|\le 1\) for all \(n\ge 1\), all real \(x,T,\alpha\) with
+\(x\ge 3\), \(T\ge 1\), \(0<\alpha\le 1\), writing
+\[
+  F(s)=\prod_{p\le x}\Bigl(1+\sum_{k\ge 1} f(p^k)p^{-ks}\Bigr),\qquad
+  s(y)=1+\alpha+iy,\qquad
+  m=\min\bigl(\log x,1/\alpha\bigr),
+\]
+one has
+\[
+  \int_{\mathbb R}\left|\frac{F'(s(y))}{s(y)}\right|^2\,dy<\infty
+\]
+and
+\[
+  \frac1{2\pi}\int_{\mathbb R}\left|\frac{F'(s(y))}{s(y)}\right|^2\,dy
+  \le
+  \Bigl(\sup_{|t|\le T}|F(1+\alpha+it)|\Bigr)^2
+      \frac{1-x^{-2\alpha}}{2\alpha}
+  + C\Bigl(\frac1T+\frac{m^3}{T^2}+m^2\Bigr).
+\]
+
+This is the complex-valued version of Granville--Soundararajan,
+\emph{Decay of mean-values of multiplicative functions}
+(arXiv:math/9911246v1), Lemma~3.2, pp.~16--18.  The real non-negative
+specialization was already formalized as \texttt{HalaszDerivativeMeanSquareStatement}
+in \texttt{UnitReductionAux/HalaszAux/DerivativeMeanSquare.lean}; here the
+non-negativity hypothesis is removed and the main term \(\|F(1+\alpha)\|^2\)
+is replaced by the sup-norm \(\bigl(\sup_{|y|\le T}\|F(1+\alpha+iy)\|\bigr)^2\).
+The derivative identity
+\[
+  F'(s)=-\bigl(\log H\bigr)(s)\,G(s)-F(s)\,c(s),\qquad c(n)=g(n)\Lambda(n),
+\]
+is kept without dividing by \(F\), so the statement remains valid when \(F\)
+has zeros.
+
+\section*{Proof structure}
+
+The file reuses the generic analytic kernel lemmas (weighted Montgomery--Vaughan
+mean-square inequality, Plancherel inequality, Cauchy-kernel integrals, tail
+summation, \(W\)-bounds and partial-summation estimates) from
+\texttt{UnitReductionAux.HalaszAux.DerivativeMeanSquare}.  The complex-specific
+part consists of the following steps.
+
+\begin{enumerate}
+\item Define the completely multiplicative companion \(g=gc(f)\) by
+  \(g(n)=\prod_{p^k\parallel n} f(p)^k\), and the truncations
+  \(F_t(n)=\widetilde f(n)\), \(G_t(n)=\widetilde g(n)\).
+  Since \(\|f(n)\|\le1\), one has \(\|F_t(n)\|,\|G_t(n)\|\le W_x(n)\), where
+  \(W_x(n)\) is the indicator of \(x\)-smooth integers.
+\item Define \(U(n)=\mu(n)G_t(n)\), \(H=F_t*U\).  The Euler product
+  \(F=\prod_{p\le x}(1+\sum_{k\ge1}f(p^k)p^{-ks})\) factors as
+  \(F=H\cdot G\) in the Dirichlet-series sense, and
+  \[
+    H(p)=0,\qquad \|H(p^{k+1})\|\le2.
+  \]
+  The constant \(2\) (instead of the real-case bound \(1\)) is the only
+  quantitative change forced by dropping non-negativity.
+\item Absolute convergence of \(\sum_n\|H(n)\|n^{-3/4}\) is proved by a
+  finite-Euler-product induction: inserting a prime \(q\) uses
+  \(\texttt{truncatedBy\_insert\_mul}\), injective reindexing
+  \(m q^e\leftrightarrow(m,e)\) with \(q\nmid m\), and the local bound
+  \(1+2\sum_{e\ge2}q^{-3e/4}\le\exp(5q^{-3/2})\).  The product over
+  \(p\le x\) is bounded uniformly by \(\exp(5\sum_{n\ge1}n^{-3/2})\).
+\item The derivative identity yields, for every \(K\ge\sup_{|y|\le T}\|F(s(y))\|\),
+  \[
+    \|F'(s(y))\|\le 4C_H\,\|G(y)\|+K\,\|L_c(y)\|,
+  \]
+  where \(G(y)=\sum_n G_t(n)n^{-\sigma}e^{-iy\log n}\) and
+  \(L_c(y)=\sum_n c(n)n^{-\sigma}e^{-iy\log n}\).  Integrability of
+  \(\|F'(s(y))/s(y)\|^2\) follows from the global bound obtained by taking
+  \(K=\sum_n\|F_t(n)\|n^{-\sigma}\le C_Wm\); the sharper estimate on
+  \([-T,T]\) uses \(K=\sup_{|t|\le T}\|F(1+\alpha+it)\|\).
+\item The two mean-square terms are estimated by Plancherel
+  (\(\int |L_c(y)|^2(\sigma^2+y^2)^{-1}dy\le2\pi(P+C_Q)\), where
+  \(P=(1-x^{-2\alpha})/(2\alpha)\)) and by the weighted mean-value theorem
+  for \(G\) (\(\int |G(y)|^2(\sigma^2+y^2)^{-1}dy\le C_Vm\)).
+  For \(|y|>T\), the identity \(F'(s(y))=-L_{\log F_t}(s(y))\) bounds the tail
+  directly by \(\|D(y)\|^2/y^2\), with
+  \(\int_{c-T}^{c+T}\|D\|^2\le B_T=K_0(TS_2+C_Lm^3)\).
+  Integrating the resulting inequality gives the claimed bound.
+\end{enumerate}
+
+No \texttt{Targets.*} imports, no \texttt{Specs/} edits, and no forbidden
+constants are used.
+\end{document}

@@ -1,0 +1,16 @@
+\section*{M02D6F4: Assembly of Smooth-Number Reciprocal Bound and Lemma A.5}
+
+This module is the single sink for \texttt{M02D6F}, assembling \texttt{smooth\_count : SmoothCountStatement} alongside the imported \texttt{prime\_product\_ratio : PrimeProductRatioStatement} from \texttt{SmoothCountAux/PrimeProduct}.
+
+For all real $Y, Q \ge 2$, we prove
+\[
+\sum_{\substack{Y \le n \le 2Y \\ p \mid n \implies p \le Q}} \frac{1}{n}
+\;\le\; C \left(\frac{1}{(\log Y)^2} + \exp\!\left(-\frac{\log Y}{2 \log Q} \log\!\frac{\log Y}{\log Q}\right)\right).
+\]
+Setting $u = \frac{\log Y}{\log Q}$, $Y_0 = \max(\exp(\exp(10^6)), N_0, 100)$, and $U_0 = \max(4, \exp(4K))$, the proof splits into four cases:
+\begin{enumerate}
+  \item $Y \le Y_0$: bounded trivially by $2 \le C / (\log Y)^2$.
+  \item $Y > Y_0$ and $u \le U_0$ (including $Q \ge Y$): bounded trivially by $2 \le C \exp(-u \log u / 2)$.
+  \item $Y > Y_0$, $u > U_0$, and $Q \le \log(2Y)$: apply \texttt{Selberg.LambdaBoxes.smooth\_tail} at $N = \lfloor 2Y \rfloor$, $z = Q + 1 \le (\log N)^4$, $\theta = 1/2$, $A = 2$ to obtain $C_s / (\log N)^2 \le C / (\log Y)^2$.
+  \item $Y > Y_0$, $u > U_0$, and $Q > \log(2Y)$: bound the reciprocal sum by $\Psi(2Y, Q)/Y$, apply \texttt{ford\_smoothCard\_bound} at $(2Y, Q)$, and absorb the linear term $K u' \le \frac{1}{4} u' \log u'$ using $u' \ge u > \exp(4K)$.
+\end{enumerate}

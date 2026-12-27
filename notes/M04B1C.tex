@@ -1,0 +1,35 @@
+\section*{M04B1C: growth and strip bounds for Dirichlet $L$-functions}
+
+\textbf{Lean.} \texttt{vk\_dirichlet\_growth}, with the statements
+\texttt{VKDirichletGrowthStatement} and \texttt{VKDirichletStripStatement}, all in
+\texttt{VKDirichlet/DirichletGrowth.lean}.
+
+\textbf{Statements.} For a fixed modulus $r\ge1$ there are constants depending only on $r$ with,
+for every character $\psi$ modulo $r$:
+\[
+|L(s,\psi)|\le A\,|t|^{B(1-\sigma)^{3/2}}(\log|t|)^{2/3}
+\qquad(1/2\le\sigma\le1,\ |t|\ge3),
+\]
+\[
+|L(s,\psi)|\le A\,\log(|t|+2)\qquad(1\le\sigma\le3,\ |t|\ge3),
+\]
+where $s=\sigma+it$. The strip statement allows any power of the logarithm; the proof gives $K=1$.
+
+\textbf{Proof.} \emph{Hurwitz decomposition.} For $0<u\le1$ put
+$D(u,s)=\sum_{n\ge0}\bigl((n+u)^{-s}-(n+1)^{-s}\bigr)$. The terms with $n\ge1$ are bounded by
+$|s|\,n^{-\sigma-1}$, so the series is holomorphic on $\sigma>0$. It equals
+$\zeta(s,u)-\zeta(s)$ for $\sigma>1$, hence on $\sigma>0$ by the identity theorem. Therefore
+$L(s,\psi)=r^{-s}\sum_{j \bmod r}\psi(j)\bigl(\zeta(s)+D(u_j,s)\bigr)$ with $u_j=j/r$ (and no
+$D$ term for $j=0$), and $|L(s,\psi)|\le r\,(P+Q)$ when $|\zeta(s)|\le P$ and
+$|D(u,s)|\le Q$ for $u\ge1/r$. No orthogonality of characters is needed, and the principal
+character is not treated separately.
+
+\emph{Growth.} Insert the two bounds of card M04B1B for $\zeta$ and $D$.
+
+\emph{Strip.} With $N=\lfloor|t|\rfloor$, estimate the first terms of $D(u,s)$ trivially (their
+sum is at most $r^{3}+1+2(1+\log N)$) and the tail by $|s|/N$. For $\zeta$ use the first-order
+Euler--Maclaurin formula
+$\zeta(s)=\sum_{n\le N}n^{-s}+N^{1-s}/(s-1)+\sum_{k\ge0}e(N+k)$ with
+$|e(n)|\le|s|\,n^{-\sigma-1}$.
+
+The Euler--Maclaurin lemmas are private in the file of card M04B1B and are restated here.

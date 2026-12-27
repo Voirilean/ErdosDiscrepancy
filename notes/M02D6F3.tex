@@ -1,0 +1,13 @@
+\section*{M02D6F3: Ford's Dickman-Type Smooth-Number Estimate}
+
+We establish \texttt{ford\_smoothCard\_bound : FordSmoothCardStatement}: there exists a constant $K > 0$ such that for all real $x \ge \exp(\exp(10^6))$ and $\log x \le y \le x$, setting $u = \frac{\log x}{\log y}$,
+\[
+\Psi(x, y) := \#\{1 \le n \le x : p \mid n \implies p \le y\} \le K x \exp(-u \log u + K u).
+\]
+
+\paragraph{Proof outline.}
+Set $\alpha = 1 - \frac{\log u}{\log y} \in (0, 1]$, so that $x^\alpha = x \exp(-u \log u)$.
+\begin{enumerate}
+  \item \textbf{Case A ($\alpha < 2/3$):} Directly combine Rankin's bound $\Psi(x,y) \le x^\alpha \mathrm{eulerAlpha}(\alpha,y)$ with \texttt{log\_eulerAlpha\_caseA} ($\log \mathrm{eulerAlpha}(\alpha,y) \le 8u$).
+  \item \textbf{Case B ($\alpha \ge 2/3$):} Decompose $(\log x)\Psi(x,y) = \sum_{n} \log(x/n) + \sum_{n} \log n$. The first sum is bounded by $\frac{3}{2} x^\alpha \mathrm{eulerAlpha}(\alpha, y)$ via $\log(x/n) \le \alpha^{-1}(x/n)^\alpha$. The second sum splits by prime-power multiplicity into the squarefree part ($j=1$), bounded by $(\log 4)\, u x^\alpha \mathrm{eulerAlpha}(\alpha,y)$ via the bijection $n = pm$ and Chebyshev's $\theta(t) \le (\log 4) t$, and the higher-power part ($j \ge 2$), bounded by $108 x^\alpha \mathrm{eulerAlpha}(\alpha,y)$ via $p^{-\alpha} \le 2^{-2/3} < 2/3$, $\log p \le 6 p^{1/6}$, and $\sum_{n \ge 2} n^{-7/6} \le 6$. Dividing by $\log x = u \log y$ cancels the $\log y$ factor from \texttt{log\_eulerAlpha\_caseB}.
+\end{enumerate}

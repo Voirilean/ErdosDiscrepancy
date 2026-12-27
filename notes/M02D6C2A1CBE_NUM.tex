@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Numerical core of Ford's Lemma 4.2 (card \texttt{M02D6C2A1CBE\_NUM})}
+\author{Voirilean session \texttt{e5ad9e7f-fb8f-4335-a3bc-9990996e18c5}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference and scope}
+Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. (3) \textbf{85} (2002), 565--633, Lemma~4.2 and its proof,
+pp.~36--38.  The formalisation follows the split plan
+\texttt{docs/shared/notes/M02D6C2A1CBE-split-plan.md} and adapts the verified
+draft \texttt{docs/shared/notes/M02D6C2A1CBE/partial-proof-draft.lean}.
+The module \texttt{SmoothSystemAux/Lemma42Aux/Numerics.lean} exports the single
+theorem \texttt{vk42\_numerics}, a conjunction of the numerical inequalities used in
+the Setup, Base and Step parts of Ford's Lemma~4.2.
+
+\section*{The exported conjunction}
+Writing $k,h,t,j\in\mathbb N$, $\nu,\eta,\eta_1\in\mathbb R$, the theorem bundles:
+\begin{enumerate}
+\item \textbf{keyA\_const.}  Under $60\le k$, $h\le k$, $t+h=k+1$, $6t\le k$,
+  $2\le j\le h/2$, $0<\nu\le 2/h$,
+  \[
+    k\,(8jt)^2\,(8 e t^2)^{2/\nu}\le k^{4/\nu}.
+  \]
+  The proof uses $j\le h/2$, $t\le k/6$ to bound $k(8jt)^2\le h^5$; raising to
+  $\nu/2$ and using $\nu/2\le 1/h$ yields $h^{5\nu/2}\le h^{5/h}\le 153/100$
+  (from $\log h\le h/12$ for $h\ge 51$).  Since $8et^2\le(136/225)k^2$, the
+  left side is at most $k^2$, which gives the claim after raising to $2/\nu$.
+\item \textbf{keyB\_general.}  Under the hypotheses of Ford's iteration
+  ($60\le k$, $h\le k$, $t+h=k+1$, $6t\le k$, $0<\eta\le 2/(3h)$, $1\le t$,
+  $51\le h$, $0<\nu$, $\eta\le\nu\le\eta_1$, $0<\eta_1$, $\eta/\eta_1\le1$) and
+  either ratio case
+  \[
+    (h\le100\ \wedge\ \eta/\eta_1\ge 26/75)
+    \quad\text{or}\quad
+    (h\ge100\ \wedge\ \eta/\eta_1\ge 343/1000),
+  \]
+  \[
+    4 k^{\,2t(1/(h\nu)+1)}(2\nu)^{t/\nu}\le (10\eta)^{t/\eta_1}.
+  \]
+  After taking logarithms and multiplying by $\nu/t$, it suffices to bound
+  $G(\nu)\le G(\eta_1)\le0$, where $G$ is increasing in the relevant range.
+  The endpoint estimate $G(\eta_1)\le0$ is reduced to the elementary inequalities
+  \texttt{keyB\_arith}, \texttt{log\_le\_52\_750\_mul} and \texttt{hk\_le\_of}
+  in the two ratio cases, using the exponential bounds
+  $\exp(547/1000)\le173/100$ (for $h\le100$) and
+  $\exp(538/1000)\le1715/1000$ (for $h\ge100$).
+\item \textbf{Exponential constants.}
+  $608/1000\le \exp(-99/200)$, $20/33\le\exp(-1/2)$ and $\exp(51/100)\le5/3$.
+  The last one is new relative to the draft: it combines
+  $\exp(1/2)\le165/100$ with $\exp(1/100)\le100/99$, obtained by inverting
+  $1-x\le e^{-x}$ at $x=1/100$.
+\item \textbf{Logarithmic bound.}  For $60\le k$, $\log k\le (52/750)k$,
+  proved from $\log 60\le6\log2$ and $\log(k/60)\le k/60-1$.
+\item \textbf{Linear consequence.}  $t+h=k+1$ and $6t\le k$ imply
+  $k\le 6(h-1)/5$.
+\item \textbf{Elementary power estimates.}  For $h\ge2$ and $m\ge0$:
+  \[
+    \Bigl(1-\frac1h\Bigr)^m\le 1-\frac mh+\frac{m^2}{2h^2},\qquad
+    1-\frac mh\le\Bigl(1-\frac1h\Bigr)^m,
+  \]
+  \[
+    \exp\Bigl(-\frac m{h-1}\Bigr)\le\Bigl(1-\frac1h\Bigr)^m,\qquad
+    \Bigl(1-\frac1h\Bigr)^m\le\exp\Bigl(-\frac mh\Bigr).
+  \]
+  These follow respectively from $e^{-x}\le1-x+x^2/2$ for $x\ge0$ and from the
+  standard logarithmic bounds
+  $-\frac1{h-1}\le\log(1-\frac1h)\le-\frac1h$.
+\end{enumerate}
+
+\section*{Verification}
+The proof uses only Mathlib (import \texttt{Mathlib}); no project definitions are
+needed by the numerical bundle.  The target \texttt{verify\_m02d6c2a1cbe\_num}
+type-checks against \texttt{vk42\_numerics} and the full axiom audit reports no
+additional axioms.
+
+\end{document}

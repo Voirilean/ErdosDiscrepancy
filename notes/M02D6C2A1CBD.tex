@@ -1,0 +1,70 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\title{Ford Lemma 4.1: assembly of the four-case estimate}
+\author{Erdős discrepancy project --- card M02D6C2A1CBD}
+\begin{document}
+\maketitle
+
+\paragraph{Statement.}
+We prove \verb|VKLemma41Statement|, the statement of Lemma~4.1 of Kevin Ford,
+\emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc. London Math. Soc. (3) 85 (2002), 565--633, p.~30, with the corrected
+$A$-term constant $(8 e t^2)^{2/\eta}$ (see the note
+\texttt{M02D6C2A1CBD-statement-constant-fix} for the repair of the printed
+$(2^{2t^2})^{2/\eta}$ at $t=1$).  Under the hypotheses (4.3)
+$k\ge h\ge 8$, $t+h=k+1$, $s\ge t+1$, $h\le r\le k$, $P>(8s)^{20}$,
+$R=P^\eta>k^2$ and $|C(P,R)|\ge P^{1/2}$, the claim is
+\[
+ J_{s,k,h}(C(P,R)) \le \max\{A,B\},
+\]
+where
+\[
+ A=\bigl((8s)^2(8 e t^2)^{2/\eta}P^{1/r}\bigr)^{s-t}k^t|C(P,R)|^s,
+\]
+\[
+ B=4\,k^{2t(1/(r\eta)+1)}|C(P,R)|^t(P^{1/r}R)^{(r-h)(r-h+1)/2}
+ \Bigl(\sum_{P^{1/r}<q\le P^{1/r}R}J_{s-t,k,h}(C(P/q,R))^{1/(2s-2t)}\Bigr)^{2s-2t}.
+\]
+
+\paragraph{Proof route.}
+The definitions of the squarefree kernel $s_0$, the divisor relation
+$x\mathrel{D(Q)}J(x)$, the Jacobian $J(x)$ and the four solution classes
+$S_0,S_1,S_2,S_3,S_4$, together with the already proved partition
+$S_0=S_1+S_2+S_3+S_4$, live in
+\texttt{SmoothSystemAux/Lemma41Statement.lean}.  The proof follows
+Ford, pp.~30--35:
+\begin{enumerate}
+\item \emph{Small variation} ($S_1,S_2$ eliminated, pp.~30--31).
+  Finite Fourier orthogonality and H\"older give
+  $S_1\le 2s\,S_0^{1-1/(2s)}P^{1/5}$ and
+  $S_2\le t^2 S_0^{1-1/(2s)}$.  If either exceeded $S_0/4$, then
+  $S_0^{1/(2s)}$ would be bounded by $8sP^{1/5}$ resp.\ $4t^2$, contradicting
+  $S_0\ge |C(P,R)|^s\ge P^{s/2}$ and $P>(8s)^{20}$.  Hence
+  $S_0\le 4\max(S_3,S_4)$ (\texttt{vk\_lemma41\_small\_var}).
+\item \emph{The $S_3$ case} (pp.~31--34).
+  From $S_4\le S_3$ and $S_0\le 4S_3$, reduction to the single-divisor count
+  $T_H$, Cauchy--Schwarz ($S_0\le(8s)^2I_2$), parametrisation by
+  $(g=X_0,x',u,d,w)$, convolution/Young/Cauchy--Schwarz
+  ($I_2\le(\sum_g \#_g^2)\sum_g L_g$), the arithmetic bounds
+  $\sum_g \#_g^2\le 2^{4/\eta}|C(P,R)|P^{1/r}$ and
+  $\#\{g\in G:g\mid J(X)\}\le(e t^2)^{2/\eta}$, and the interpolation
+  $J_{s-1}\le J_t^{1/(s-t)}J_s^{1-1/(s-t)}$ with $J_t\le k^t|C(P,R)|^t$,
+  one obtains $S_0\le A$ (\texttt{vk\_lemma41\_case\_s3}).
+\item \emph{The $S_4$ case} (pp.~34--35).
+  From $S_3<S_4$ and $S_0\le4S_4$, every surviving coordinate $x_i$ ($i\ge t$)
+  yields a smooth divisor $q_i\in C(QR,R)$ with $q_i>Q$ coprime to $J(x)$
+  (and similarly $p_i$ for $y$), so $S_4\le T$.  H\"older's inequality (4.8)
+  gives $T\le(\sum_q W(q)^{1/(2s-2t)})^{2s-2t}$, ZRD bounds $W(q)$ by
+  $|C(P,R)|^t B_{\max}(q^r)J_{s-t}(C(P/q,R))$, modular counting via CRT and
+  Lemma~2.4 gives $B_{\max}(q^r)\le k^{2t(1/(r\eta)+1)}$ using $\omega(q)\le
+  2/(r\eta)+2$, and the pinned range $\mathrm{Ioc}\,\lfloor Q\rfloor\lfloor QR\rfloor$
+  contains all relevant $q$.  Hence $S_0\le B$
+  (\texttt{vk\_lemma41\_case\_s4\_self}, assembled in
+  \texttt{SmoothSystemAux/Lemma41.lean} from the completed
+  \texttt{S4CaseAux} components).
+\item \emph{Assembly.}  If $S_3<S_4$, then $\max(S_3,S_4)=S_4$ and the $S_4$
+  case gives $S_0\le B$; otherwise $\max(S_3,S_4)=S_3$ and the $S_3$ case gives
+  $S_0\le A$.  In both cases $S_0\le\max\{A,B\}$, which is
+  \texttt{vk\_lemma41} in \texttt{SmoothSystemAux/Lemma41.lean}.
+\end{enumerate}
+\end{document}

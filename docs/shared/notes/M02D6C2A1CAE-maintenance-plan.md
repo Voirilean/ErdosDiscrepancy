@@ -113,6 +113,12 @@ all `c < 3` (since `⌊(3+c)/3⌋ = 1`).  Hence `d! p^{2s-d} max_c S₄(c,p) = 2
 A brute-force sweep over `k ≤ 3`, `d ≤ 2`, `s ≤ 4`, `p ≤ 7`, `q ≤ 3`, `P ≤ 3`,
 `Q ≤ 7` found **32 failures, all with `q = 0`, and none with `q ≥ 1`**.
 
+The counterexample is **machine checked** in Lean:
+`docs/shared/notes/M02D6C2A1CAE/S3ToS4-counterexample.lean` contains
+`ce_counterexample : ¬ OldS3ToS4Statement` (with `OldS3ToS4Statement` the verbatim
+old pin), compiling with no `sorry` and depending only on `propext`,
+`Classical.choice` and `Quot.sound`.
+
 Actions taken:
 
 1. `docs/shared/notes/M02D6C2A1CAE/S3ToS4.lean` has been corrected: the

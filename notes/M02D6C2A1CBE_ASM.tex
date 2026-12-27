@@ -1,0 +1,125 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Ford Lemma 4.2 final assembly (card \texttt{M02D6C2A1CBE\_ASM})}
+\author{Erd\H{o}s discrepancy project}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference and scope}
+Kevin Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+Proc.\ London Math.\ Soc.\ (3) \textbf{85} (2002), 565--633, Lemma~4.2 and its proof,
+pp.~36--38, in particular equations (4.9)--(4.13).
+This card is the sink of the split of \texttt{M02D6C2A1CBE}; it follows
+\texttt{docs/shared/notes/M02D6C2A1CBE-split-plan.md}, \S3.6, and assembles
+the child modules
+\begin{itemize}
+\item \texttt{Lemma42Aux/Numerics.lean}: \texttt{vk42\_numerics} (card \texttt{M02D6C2A1CBE\_NUM}),
+\item \texttt{Lemma42Aux/Setup.lean}: \texttt{vk42\_setup} (card \texttt{M02D6C2A1CBE\_SETUP}),
+\item \texttt{Lemma42Aux/Base.lean}: \texttt{vk42\_base} (card \texttt{M02D6C2A1CBE\_BASE}),
+\item \texttt{Lemma42Aux/Step.lean}: \texttt{vk42\_step} (card \texttt{M02D6C2A1CBE\_STEP}).
+\end{itemize}
+The module \texttt{SmoothSystemAux/Lemma42.lean} exports the theorem
+\texttt{vk\_lemma42 : VKLemma42Statement}; the target file
+\texttt{src/Targets/M02D6C2A1CBE\_ASM.lean} proves
+\texttt{verify\_m02d6c2a1cbe := vk\_lemma42}.
+
+\section*{Statement of \texttt{VKLemma42Statement}}
+Let $k,h,t,L\in\mathbb N$ and $\eta,P,R\in\mathbb R$ satisfy
+\[
+  60\le k,\quad h\le k,\quad t+h=k+1,\quad 6t\le k,\quad 1\le L\le h/2,
+\]
+\[
+  0<\eta\le \frac{2}{3h},\quad 0<P,\quad R=P^\eta,\quad (2/\eta)^3\le R,
+\]
+and assume the lower bound
+\[
+  |C(Q,R)|\ge Q^{1/2}\qquad (P^{1/3}\le Q\le P)
+\]
+for the smooth set $C(Q,R)$ of Ford \S2.  Put $\alpha=1-1/h$ and
+\[
+  \Delta_L=t(t-1)/2+ht\alpha^L,\qquad
+  C_L=C_L(k,h,L,t,\eta,P)=\max_{2\le j\le L} e^{tE_j}
+\]
+(with $C_L=k^t$ when $L\le1$), as defined in \texttt{SmoothSystemAux/Defs.lean}.
+Then
+\[
+  J_{tL,k,h}(C(P,R)) \le
+    (10\eta)^{tL\left((1/\eta+h)\alpha^{L-1}-h\right)}
+    \, C_L \, (e^2 R)^{\frac t2 L(L-1)}\,
+    P^{\,2Lt-\frac t2(h+k)+\Delta_L}.
+\]
+
+\section*{Induction target and proof route}
+Set $\alpha=1-1/h$ and, for $1\le j\le L$,
+\[
+  P_j=P^{\alpha^{L-j}},\qquad
+  M_j=P^{\alpha^{L-j}}R^{-h(1-\alpha^{L-j})},\qquad
+  \eta_1=\frac{\log R}{\log M_1},\qquad
+  C_L=C_L(k,h,L,t,\eta,P).
+\]
+We prove by induction on $j\in\{1,\dots,L\}$ the inequality (4.13) at each
+stage with the fixed global constant $C_L$:
+\[
+  H_j(M):=J_{tj,k,h}(C(M,R))\le
+    (10\eta)^{tj/\eta_1}\,C_L\,(e^2R)^{\frac t2 j(j-1)}
+    \,M^{\,2jt-\frac t2(h+k)+\Delta_j}
+  \qquad(M_j\le M\le P_j).
+\]
+\begin{enumerate}
+\item \textbf{Base case $j=1$.}  By \texttt{vk42\_base},
+  \[
+    J_{t,k,h}(C(M,R))\le (10\eta)^{t/\eta_1}C_L M^t
+    \qquad(M_1\le M\le P_1).
+  \]
+  Since $t+h=k+1$, a direct computation with $\alpha=1-1/h$ gives
+  \[
+    2t-\tfrac t2(h+k)+\Delta_1
+      =2t-\tfrac t2(h+k)+\tfrac{t(t-1)}2+ht\left(1-\tfrac1h\right)=t,
+  \]
+  and the factors for $j=1$ reduce to the base-case bound
+  ($(e^2R)^{\frac t2\cdot1\cdot0}=1$).
+\item \textbf{Induction step.}  For $2\le j\le L$, \texttt{vk42\_step} states
+  precisely that the bound at $j-1$ for all $M'\in[M_{j-1},P_{j-1}]$
+  implies the bound at $j$ for all $M\in[M_j,P_j]$.  Applying it with
+  $j=m+1$ and the induction hypothesis at $m$ closes the induction via
+  \texttt{Nat.le\_induction}.
+\item \textbf{Evaluation at $j=L$, $M=P$.}  Since $\alpha^{L-L}=1$,
+  \[
+    P_L=P^{\alpha^0}=P,\qquad M_L=P\cdot R^{-h(1-1)}=P.
+  \]
+  Hence the induction bound at $j=L$ applies with $M=P$, and gives the
+  theorem with the exponent $\eta_1$ in place of
+  $(1/\eta+h)\alpha^{L-1}-h$.
+\item \textbf{Identification of $1/\eta_1$.}  From \texttt{vk42\_setup},
+  $\log R=\eta\log P$, $\log P>0$, and $M_1>1$.  Expanding
+  \[
+    M_1=P^{\alpha^{L-1}}R^{-h(1-\alpha^{L-1})}
+  \]
+  gives
+  \[
+    \log M_1=\log P\left(\alpha^{L-1}-h\eta(1-\alpha^{L-1})\right),
+  \]
+  and the bracket is nonzero because $\log M_1>0$ and $\log P>0$.
+  Therefore
+  \[
+    \eta_1=\frac{\eta}{\alpha^{L-1}-h\eta(1-\alpha^{L-1})},
+    \qquad
+    \frac1{\eta_1}
+      =\frac{\alpha^{L-1}}{\eta}-h(1-\alpha^{L-1})
+      =\left(\frac1\eta+h\right)\alpha^{L-1}-h.
+  \]
+  Finally, since $L\ge1$,
+  $\alpha^{(L:\mathbb R)-1}=\alpha^{L-1}$ by \texttt{Real.rpow\_natCast},
+  so the two exponents agree, and rewriting the right-hand side of the
+  $j=L$ bound yields the stated inequality with
+  $(10\eta)^{tL((1/\eta+h)\alpha^{L-1}-h)}$.
+\end{enumerate}
+
+All numerical inequalities used along the way are packaged without new
+definitions in \texttt{vk42\_numerics}; the algebraic identity for
+$1/\eta_1$ and the base-case exponent identification are the only new
+steps in this sink card.
+
+\end{document}

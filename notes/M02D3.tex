@@ -1,0 +1,19 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D3: minor arc estimate (MRT \S3, Proposition 2.4, $d=1$)}
+
+Source: Matom\"aki--Radziwi\l\l--Tao, arXiv:1503.05121v3, \S3, pp.~11--14. Lean:
+\texttt{minor\_arc\_short\_sum : MinorArcStatement} in \texttt{ShortSumsAux/MinorArc.lean}.
+The statement (in \texttt{MinorArc/Defs.lean}) is (3.1) with $d=1$: for $X,H,W$ as in
+Proposition 2.4, completely multiplicative $1$-bounded $g$ satisfying (2.3), $\alpha$ on a minor
+arc and measurable $1$-bounded $\theta$ supported in $[0,X]$,
+\[
+\Big\|\int_{\mathbb R}\theta(x)\sum_{x\le n\le x+H}1_S(n)g(n)e(\alpha n)\,dx\Big\|
+\le C\,\frac{(\log H)^{1/4}\log\log H}{W^{1/4}}\,HX .
+\]
+The steps are the child cards: M02D3A (definitions, corrected Ramar\'e identity, dyadic
+bookkeeping), M02D3B (reduction to dyadic block sums), M02D3C1--C2 (fourth moment), M02D3D1--D2
+(prime pairs and four-prime representations), M02D3E (Vinogradov's lemma) and M02D3F
+(assembly). This card only exposes the assembled theorem under its final name.
+\end{document}

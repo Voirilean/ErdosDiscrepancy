@@ -259,3 +259,16 @@ Assume all hypotheses of `VKSmoothCardHalfStatement`; write `R = P^η`,
 VKSmoothCardHalfStatement` and proves it as
 `⟨vk_smooth_card_upper, vk_smooth_card_half⟩`.  Target
 `src/Targets/M02D6C2A1CBB.lean` then resolves unchanged.
+
+
+## 6. Cards actually created by session d28fb678
+
+* `FIX_M02D6C2A1CBB_PI` (READY, priority 1995) — `SmoothCountAux/PrimeLower.lean`.
+* `FIX_M02D6C2A1CBB_UPPER` (READY, priority 1994) — `SmoothCountAux/Upper.lean`.
+* `FIX_M02D6C2A1CBB_HALF` (BLOCKED on `_PI`, priority 1993) —
+  `SmoothCountAux/Half.lean`.
+
+`docs/shared/notes/M02D6C2A1CBB/UpperDraft.lean` contains the already
+type-checked base lemmas (`vkTheta`, `vkTheta_le`, `vkTheta_natCast`,
+`vkTheta_diff`, `telescope_Ioc`, `abel_theta`, `gfun_hasDerivAt`,
+`gfun_diff_le`) that can be pasted verbatim into `Upper.lean`.

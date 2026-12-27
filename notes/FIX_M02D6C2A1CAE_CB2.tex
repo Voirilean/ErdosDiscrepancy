@@ -1,0 +1,128 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm,hyperref}
+\usepackage[margin=2.5cm]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\title{Ford's Lemma 3.2, step 1: the collision bound\\ \large\texttt{FIX\_M02D6C2A1CAE\_CB2}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Card}
+Maintenance card \texttt{FIX\_M02D6C2A1CAE\_CB2} (follow-up of \texttt{FIX\_M02D6C2A1CAE}).
+The module
+\begin{center}
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/\\
+VKZeroFreeAux/ExpSumLargeLambdaAux/VKIntegralAux/Lemma32Aux/CollisionBound.lean}
+\end{center}
+is created from the archived draft
+\texttt{docs/shared/notes/M02D6C2A1CAE/draft-CollisionBound.lean}; every private
+lemma of the draft is kept verbatim, one auxiliary identity
+(\texttt{vkPsiSum\_double}) is added, and the final assembly theorem
+\texttt{vk\_lemma32\_collision\_bound} is completed.
+
+\section*{Literature}
+K.~Ford, \emph{Vinogradov's mean value theorem via friendly major arcs}, arXiv:1910.08209,
+Lemma~3.2 and its proof (pp.~14--15).  The relevant counts are Ford's
+$K_s(P,Q;\Psi;q)$ (eq.~(3.1)), the complete Vinogradov integral $J_{s,k}(P)$
+((1.3)--(1.4)), and the decomposition $K_s = S_1 + S_2$ of the solutions of (3.1)
+according to whether the $z$- and $w$-tuples have pairwise distinct entries.
+
+\section*{Declarations}
+\begin{description}
+\item[\texttt{vk\_lemma32\_collision\_bound}] Ford's Lemma 3.2, step~1: if $\Psi$ is a
+maximiser of $K_s(P,Q;\Psi;q)$ over all systems of type $(d,T)$, then
+\[
+  K_s(P,Q;\Psi;q)\;\le\; 2\,S_1 ,
+\]
+i.e.\ in the notation of the module
+\[
+  \texttt{VKCountK } k\ s\ P\ Q\ \Psi\ q \le 2\ *\ \texttt{VKDistinctCount } k\ s\ P\ Q\ \Psi\ q .
+\]
+The hypotheses are $k \ge 4$, $s\ge 1$, $q\ge 1$, $Q\ge 1$,
+$4k^4 < \lfloor P\rfloor$, $\Psi$ of type $(d,T)$, and maximality of $\Psi$.
+\item[\texttt{VKCollisionBoundStatement}] the pinned statement of the theorem above.
+\item[\texttt{vkPsiSum\_double}] (new, private) doubling the polynomials $\Psi$ is the
+same as doubling the Fourier frequency: for $\Psi' = (2\Psi_\ell)_\ell$,
+$\texttt{vkPsiSum}\ k\ N\ M\ \Psi'\ \alpha = \texttt{vkPsiSum}\ k\ N\ M\ \Psi\ (2\alpha)$.
+This is the bridge between the diagonal Fourier identity \texttt{fourier\_diag}
+(stated with the doubled frequency $2\alpha$) and the Hölder factor
+$\|\texttt{vkPsiSum}\ k\ N\ M\ \Psi_2\ \alpha\|$ attached to the doubled system
+$\Psi_2 = 2\Psi$.
+\end{description}
+
+\section*{Proof outline}
+Write $N=\lfloor P\rfloor$, $L=\lfloor Q\rfloor$, $M=\texttt{vkModulus}$ (larger than
+twice every integer occurring in the equations), $K = K_s(P,Q;\Psi;q)$,
+$K_2 = K_s(P,Q;2\Psi;q)$, $J = J_{s,k}(L)$, $C = $ the number of solutions with a
+collision, $D = S_1$ the number of solutions with all coordinates distinct, so that
+$K = D + C$ (\texttt{vk\_lemma32\_defs}).
+
+\begin{enumerate}
+\item \emph{Discrete Fourier orthogonality.} For a vector $v \in \mathbb{Z}^k$ with
+$\|v\|_{\infty}<M$ one has $\#\{t : v(t)=0\} = M^{-k}\sum_{\alpha} \mathbf{e}(\alpha\cdot v)$;
+applied to the three systems this gives \texttt{fourier\_K} (for $\Psi$ and for
+$\Psi_2 = 2\Psi$), \texttt{fourier\_J} and, for the classes with two coincident
+$z$-coordinates, \texttt{fourier\_diag}.  Since $\|z\|_{\mathbf{C}}\|^2 = z\bar z$,
+each of these identities converts into a real identity
+(\texttt{hKr'}, \texttt{hK2r'}, \texttt{hJr'}), e.g.
+\[
+  M^k K \;=\; \sum_{\alpha\in(\mathbb{Z}/M)^k} \|\texttt{vkPsiSum}\,\Psi\,\alpha\|^{2k}
+     \,\|\texttt{vkXSum}\,\alpha\|^{2s}.
+\]
+\item \emph{Hölder.} With $w_1=(k-1)/k$, $w_2 = 1/(2k)$ (so $w_1+2w_2=1$) the three-factor
+inequality \texttt{holder3'} gives
+\[
+ \sum_\alpha \|\texttt{vkPsiSum}\,\Psi\,\alpha\|^{2(k-1)}\,
+   \|\texttt{vkPsiSum}\,\Psi_2\,\alpha\|\,\|\texttt{vkXSum}\,\alpha\|^{2s}
+ \le (M^kK)^{w_1}(M^kK_2)^{w_2}(M^kJ)^{w_2}.
+\]
+\item \emph{Diagonal classes.} For $i\ne j$ let $c_{i,j}$ (resp.\ $c'_{i,j}$) be the number of
+solutions with $z_i=z_j$ (resp.\ $w_i=w_j$).  Taking norms in \texttt{fourier\_diag},
+using \texttt{vkPsiSum\_double} and the triangle inequality over the sum of characters,
+\[
+  M^k c_{i,j} \le \sum_\alpha \|\texttt{vkPsiSum}\,\Psi\,\alpha\|^{2(k-1)}
+    \|\texttt{vkPsiSum}\,\Psi_2\,\alpha\|\,\|\texttt{vkXSum}\,\alpha\|^{2s}
+  \le (M^kK)^{w_1}(M^kK_2)^{w_2}(M^kJ)^{w_2},
+\]
+and the swap $(z,w,x,y)\mapsto(w,z,y,x)$ shows $c_{i,j} = c'_{i,j}$ (\texttt{hswap}).
+\item \emph{Union bound and the count of pairs.} $C \le \sum_{i<j}(c_{i,j}+c'_{i,j})$
+(\texttt{hS2}).  The two symmetric classes $i<j$ and $j<i$ are disjoint with equal
+cardinalities, hence $2\,\#\{i<j\} \le k^2$ (\texttt{hcardpair}); therefore
+\[
+  M^k C \le k^2 (M^kK)^{w_1}(M^kK_2)^{w_2}(M^kJ)^{w_2}.
+\]
+\item \emph{Contradiction.} Assume $2D > K$.  Since $K = D + C$, this gives $D < C$, hence
+$K \le 2C$, and by maximality $K_2 \le K$.  Cancelling the powers of $M^k$,
+\[
+  K \le 2k^2\, K^{w_1+w_2} J^{w_2},
+\]
+which, using $K = K^{w_1+w_2}K^{w_2}$, yields $K^{w_2} \le 2k^2 J^{w_2}$ and then
+\[
+  K \le (2k^2)^{2k} J = (4k^4)^{k} J < N^{k} J \le K,
+\]
+the last step being \texttt{VKCountK\_ge\_diag} together with $4k^4 < N$
+(\texttt{hClt}, \texttt{hNkJ}) and $J \ge 1$ (\texttt{VKCompleteCount\_diag\_lower}).
+This is absurd, so $K \le 2D$.
+\end{enumerate}
+
+\section*{Remarks on the completion}
+\begin{itemize}
+\item The casts $\mathbb{R}\to\mathbf{C}$ are handled with the explicit lemmas
+\texttt{Complex.ofReal\_mul}, \texttt{Complex.ofReal\_pow}, \texttt{Complex.ofReal\_natCast}
+and \texttt{Complex.ofReal\_sum} instead of \texttt{push\_cast}/\texttt{ring}, because the
+\texttt{binop\%} elaborator distributes the coercion $(a*b:\mathbf{C})$ over the product
+whenever the expected type is $\mathbf{C}$.
+\item The triangle inequality over a finite sum is \texttt{norm\_sum\_le}; the conjugate
+norm is \texttt{RCLike.norm\_conj} (the names \texttt{Complex.norm\_mul} and
+\texttt{Complex.norm\_conj} do not exist in the pinned Mathlib).
+\item The sharp factor in the final constant comes from $2\,\#\{i<j\}\le k^2$: the crude
+bound $\#\{i<j\}\le k^2$ would lose a factor $2$ and the contradiction
+$(2k^2)^{2k}<N^k$ would fail.
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,120 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\eps}{\varepsilon}
+
+\title{Final assembly: Tao's \emph{The Erd\H{o}s discrepancy problem}}
+\author{Voirilean formalization (card TERMINAL)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Source and scope}
+
+This terminal card assembles the unconditional consequences of the five completed
+milestones M01--M05 for Terence Tao, \emph{The Erd\H{o}s discrepancy problem},
+Discrete Analysis 2016:1 (\texttt{arXiv:1509.05363v6}).  The reference text is
+stored at \texttt{docs/shared/papers/Tao2015-ErdosDiscrepancy.tex} (and
+\texttt{.pdf}), and the short-interval/Elliott input follows
+\texttt{docs/shared/papers/Tao2015-LogAveragedElliott.pdf}.
+
+All seven statements formalised in \texttt{src/Targets/TERMINAL.lean} are
+transcriptions of numbered results of the paper into
+\texttt{ErdosDiscrepancy.Specs.Statements}:
+\[
+\begin{array}{lll}
+\texttt{LogAveragedElliottStatement} &\leftrightarrow& \text{Theorem 1.9 (\texttt{\textbackslash label\{elliott\}})},\\
+\texttt{VanDerCorputPretentiousStatement} &\leftrightarrow& \text{Proposition 1.10 (\texttt{\textbackslash label\{star\}})},\\
+\texttt{MultiplicativeVanDerCorputStatement} &\leftrightarrow& \text{Remark 3.1 (\texttt{\textbackslash label\{gil\}})},\\
+\texttt{MeasureTheoreticDiscrepancyStatement} &\leftrightarrow& \text{Theorem 1.8 (\texttt{\textbackslash label\{mes\}})},\\
+\texttt{HilbertDiscrepancyStatement} &\leftrightarrow& \text{Theorem 1.1 (\texttt{\textbackslash label\{hilbert\}})},\\
+\texttt{OriginalDiscrepancyStatement} &\leftrightarrow& \text{Corollary 1.2 (\texttt{\textbackslash label\{edp\}})},\\
+\texttt{BoundedMultiplicativeSumsStatement} &\leftrightarrow& \text{Theorem 5.1 (\S5, \texttt{\textbackslash label\{sumsec\}})}.
+\end{array}
+\]
+The two non-original ``upstream conjectural'' statements (Theorem 1.9 and
+Proposition 1.10/Remark 3.1) are not assumed here: they are proved from the
+first principles of the formalization by M02 and M03 respectively.
+
+\section*{Milestone modules and the logical chain}
+
+No new mathematical argument is introduced on this card.  The assembly is the
+following direct chain of already verified implications:
+\begin{enumerate}
+  \item \textbf{M02} (\texttt{Impl/LogAveragedElliott/Main.lean}):
+    \texttt{log\_averaged\_elliott : LogAveragedElliottStatement}.  This is
+    Theorem 1.9, i.e.\ Theorem 1.3 of \texttt{arXiv:1509.05422v4}, derived by
+    \texttt{unit\_reduction (complete\_mult\_reduction (normalization theorem23))}.
+  \item \textbf{M03} (\texttt{Impl/VanDerCorput/Main.lean}):
+    the stochastic van der Corput argument and its deterministic multiplicative
+    variant,
+    \begin{align*}
+      \texttt{van\_der\_corput\_of\_elliott} &: \texttt{LogAveragedElliottStatement}
+        \to \texttt{VanDerCorputPretentiousStatement.\{u\}},\\
+      \texttt{mult\_van\_der\_corput\_of\_elliott} &: \texttt{LogAveragedElliottStatement}
+        \to \texttt{MultiplicativeVanDerCorputStatement},
+    \end{align*}
+    corresponding to Proposition 1.10 and Remark 3.1.
+  \item \textbf{M04} (\texttt{Impl/BorweinChoiCoons/Main.lean}):
+    \texttt{measure\_discrepancy\_of\_van\_der\_corput :
+      VanDerCorputPretentiousStatement.\{u\} $\to$
+      MeasureTheoreticDiscrepancyStatement.\{u\}},
+    the generalised Borwein--Choi--Coons analysis of \S4, yielding Theorem 1.8.
+  \item \textbf{M01} (\texttt{Impl/FourierReduction/Main.lean}):
+    \begin{align*}
+      \texttt{hilbert\_of\_measure} &: \texttt{MeasureTheoreticDiscrepancyStatement.\{0\}}
+        \to \texttt{HilbertDiscrepancyStatement.\{u\}},\\
+      \texttt{original\_of\_hilbert} &: \texttt{HilbertDiscrepancyStatement.\{0\}}
+        \to \texttt{OriginalDiscrepancyStatement},
+    \end{align*}
+    the Fourier-analytic reduction of \S2, yielding Theorem 1.1 and Corollary 1.2.
+  \item \textbf{M05} (\texttt{Impl/MultiplicativeSums/Main.lean}):
+    \texttt{bounded\_multiplicative\_sums\_of\_van\_der\_corput :
+      MultiplicativeVanDerCorputStatement $\to$
+      BoundedMultiplicativeSumsStatement},
+    the \S5 proof of Theorem 5.1 from Remark 3.1.
+\end{enumerate}
+
+Composing these implications gives the seven unconditional theorems recorded in
+\texttt{src/ErdosDiscrepancy/Impl/Final.lean} and, equivalently, in the locked
+contract \texttt{src/Targets/TERMINAL.lean}:
+\[
+\begin{aligned}
+\texttt{verify\_terminal\_log\_averaged\_elliott} &= \texttt{log\_averaged\_elliott},\\
+\texttt{verify\_terminal\_van\_der\_corput} &= \texttt{van\_der\_corput\_of\_elliott}\,
+  \texttt{verify\_terminal\_log\_averaged\_elliott},\\
+\texttt{verify\_terminal\_multiplicative\_van\_der\_corput}
+  &= \texttt{mult\_van\_der\_corput\_of\_elliott}\,
+  \texttt{verify\_terminal\_log\_averaged\_elliott},\\
+\texttt{verify\_terminal\_measure\_theoretic}
+  &= \texttt{measure\_discrepancy\_of\_van\_der\_corput}\,
+  \texttt{verify\_terminal\_van\_der\_corput},\\
+\texttt{verify\_terminal\_hilbert}
+  &= \texttt{hilbert\_of\_measure}\,
+  \texttt{verify\_terminal\_measure\_theoretic},\\
+\texttt{verify\_terminal\_original}
+  &= \texttt{original\_of\_hilbert}\,
+  \texttt{verify\_terminal\_hilbert},\\
+\texttt{verify\_terminal\_bounded\_multiplicative\_sums}
+  &= \texttt{bounded\_multiplicative\_sums\_of\_van\_der\_corput}\,
+  \texttt{verify\_terminal\_multiplicative\_van\_der\_corput}.
+\end{aligned}
+\]
+
+\section*{Verification status}
+
+The source file \texttt{src/ErdosDiscrepancy/Impl/Final.lean} has the same
+seven theorem signatures as \texttt{src/Targets/TERMINAL.lean} and imports only
+\texttt{Specs.Statements} plus the five milestone \texttt{Main} modules (never
+\texttt{Targets.*}).  The card's \texttt{check --kind CHECK} build compiles
+\texttt{Targets.TERMINAL} and passes the axiom audit over all 6396 declarations
+of the project, reporting only Lean's standard axioms
+(\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}); no
+\texttt{sorry}, \texttt{admit}, \texttt{axiom}, \texttt{native\_decide},
+\texttt{implemented\_by} or \texttt{unsafe} is used.
+
+\end{document}

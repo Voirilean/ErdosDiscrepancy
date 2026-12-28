@@ -1,0 +1,9 @@
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Specs.LogAveragedElliott
+import ErdosDiscrepancy.Specs.ShortSumsAssembly
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsMertens
+
+open ErdosDiscrepancy.Specs.ShortSumsAssembly
+
+theorem verify_m02d10_mertens_transfer : MertensTransferStatement :=
+  ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsMertens.mertens_transfer

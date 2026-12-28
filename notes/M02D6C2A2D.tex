@@ -1,0 +1,86 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{Card M02D6C2A2D: Ford growth bound and strip log bound for $\zeta$}
+\author{Voirilean formalization (project \texttt{erdos-discrepancy})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Statements formalized}
+
+In \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/GrowthBoundAux/FinalAssembly.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}) we define
+
+\begin{verbatim}
+def VKZetaGrowthStatement : Prop :=
+  ∃ A B : ℝ, 0 < A ∧ 0 < B ∧
+    ∀ s : ℂ, (1 / 2 : ℝ) ≤ s.re → s.re ≤ 1 → 3 ≤ |s.im| →
+      ‖riemannZeta s‖ ≤
+        A * |s.im| ^ (B * (1 - s.re) ^ ((3 : ℝ) / 2)) * (Real.log |s.im|) ^ ((2 : ℝ) / 3)
+
+def VKZetaStripLogStatement : Prop :=
+  ∃ A : ℝ, 0 < A ∧
+    ∀ s : ℂ, 1 ≤ s.re → 3 ≤ |s.im| →
+      ‖riemannZeta s‖ ≤ A * (Real.log |s.im|) ^ ((2 : ℝ) / 3)
+\end{verbatim}
+
+and prove
+\[
+\texttt{vk\_zeta\_growth : VKZetaGrowthStatement}, \qquad
+\texttt{vk\_zeta\_strip\_log : VKZetaStripLogStatement}.
+\]
+
+\section*{Literature}
+
+\begin{itemize}
+\item K. Ford, \emph{Vinogradov's integral and bounds for the Riemann zeta function},
+  arXiv:1910.08209, Theorem~1: $|\zeta(\sigma+it)| \le A t^{B(1-\sigma)^{3/2}}(\log t)^{2/3}$
+  for $1/2 \le \sigma \le 1$, $t \ge 3$.
+\item K. Ford, \emph{Zero-free regions for the Riemann zeta function}, arXiv:1910.08205, (1.2);
+  T. Khale, arXiv:2210.06457, (2.4): the Hurwitz/Dirichlet-$L$ forms of the same growth bound.
+\item N. Leong, arXiv:2405.04869, Lemma~6: $|\zeta(\sigma+it)| \le C(\log t)^{2/3}$ for
+  $\sigma \ge 1$, $t \ge 3$.
+\end{itemize}
+
+\section*{Proof outline}
+
+\paragraph{Growth bound.}
+The mainline module \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.VKDirichlet.HurwitzGrowth}
+(card \texttt{M04B1B}) already proves \texttt{VKHurwitzGrowthStatement}, whose second conjunct is
+literally \texttt{VKZetaGrowthStatement}; we import it and re-export the statement
+(\texttt{vk\_zeta\_growth}).
+
+We record why the naive assembly route sketched in the card description (combining only the
+crude truncation \texttt{ZetaTruncBoundStatement} with the dyadic and cubic bounds) cannot work:
+the truncation error is $O(t^{1-\sigma})$, and for $0 < 1-\sigma < B^{-2}$ one has
+$B(1-\sigma)^{3/2} < 1-\sigma$, so $t^{1-\sigma}$ cannot be absorbed into
+$t^{B(1-\sigma)^{3/2}}(\log t)^{2/3}$ uniformly in $t$.  The completed mainline proof avoids this
+by summing the partial Dirichlet polynomial up to $\lfloor t^2\rfloor$ (using Kusmin--Landau for
+blocks past $t$) and truncating the Euler--Maclaurin remainder at $M = \lfloor t^2\rfloor$, where
+the remainder is $O(t^{1-2\sigma}) = O(1)$ for $\sigma \ge 1/2$.
+
+\paragraph{Strip bound.}
+For $1 \le \sigma \le 2$ we write
+$\zeta(s) = \sum_{n \le \lfloor t\rfloor} n^{-s} + O(1)$ using \texttt{zeta\_trunc\_bound}
+(whose remainder $C_A(t^{1-\sigma}+1)$ is $\le 2C_A$ for $\sigma \ge 1$).  The partial sum is
+decomposed into the singleton terms $f(1) + f(2)$ and the dyadic blocks
+$\operatorname{Ioc}(2^j, \min(\lfloor t\rfloor, 2^{j+1}))$, $1 \le j \le r-1$,
+$r = \lfloor \log_2 \lfloor t\rfloor\rfloor + 1$.  On each block,
+\texttt{dyadic\_weighted\_block} gives
+$\|\sum_{2^j < n \le R} n^{-s}\| \le C_B \exp((1-\sigma)u_j - u_j^3/(D_B L^2))$
+with $u_j = j \log 2$ and $L = \log t$; since $\sigma \ge 1$ the exponent is
+$\le -u_j^3/(D_B L^2)$.  Summing and applying \texttt{cubic\_exp\_sum} with $a = 0$
+yields $\|\sum_{n \le \lfloor t\rfloor} n^{-s}\| \le 2 + C_B K L^{2/3}$.
+For $\sigma \ge 2$ we use the absolute convergence of the Dirichlet series,
+$\|\zeta(s)\| \le \sum_{n \ge 1} n^{-2} \le 2 \le 2 L^{2/3}$.  Choosing
+$A = 2C_A + 2 + C_B K + 2$ finishes the strip bound.
+
+\section*{Checks}
+
+The module is proved without \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/
+\texttt{implemented\_by}/\texttt{unsafe}, does not import \texttt{Targets.*}, and passes the central
+\LaTeX{} axiom audit (\texttt{check --kind CHECK}) together with
+\texttt{src/Targets/M02D6C2A2D.lean}.
+
+\end{document}

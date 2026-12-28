@@ -54,6 +54,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.Main
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CMReduction.MixedReduction
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CircleMethod
 import ErdosDiscrepancy.Impl.LogAveragedElliott.CompleteMultReduction
+import ErdosDiscrepancy.Impl.LogAveragedElliott.Contradiction
 import ErdosDiscrepancy.Impl.LogAveragedElliott.EntropyDecrement
 import ErdosDiscrepancy.Impl.LogAveragedElliott.Hoeffding
 import ErdosDiscrepancy.Impl.LogAveragedElliott.Normalization

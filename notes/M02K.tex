@@ -1,0 +1,53 @@
+\section*{M02K: Theorem 2.3 (Contradiction Assembly)}
+
+\subsection*{Source and Target}
+\begin{itemize}
+  \item \textbf{Literature source}: Terence Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures for two-point correlations}, \texttt{arXiv:1509.05422v4}, Theorem~2.3 and Sections~2--3 (equations (2.2)--(2.18) and (3.1)--(3.21)).
+  \item \textbf{Specification}: \texttt{ErdosDiscrepancy.Specs.LogAveragedElliott.Theorem23Statement} in \texttt{src/ErdosDiscrepancy/Specs/LogAveragedElliott.lean}.
+  \item \textbf{Implementation}: \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.theorem23} in \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/Contradiction.lean}.
+\end{itemize}
+
+\subsection*{Dependencies Assembled}
+The proof assembles the seven completed components \texttt{M02D}--\texttt{M02J}:
+\begin{enumerate}
+  \item \texttt{M02D} (\texttt{prop24}, Proposition~2.4, (2.6)/(2.8)): uniform control of short modulated sums of $g_1$.
+  \item \texttt{M02E} (\texttt{approx\_affine\_invariance}, Lemma~2.5): approximate affine invariance of the logarithmic distribution.
+  \item \texttt{M02F} (\texttt{prop26\_discretized}, Proposition~2.6 + discretisation, (2.11)/(2.17)): averaging over medium primes $P_H$ and discretisation to the lattice $\varepsilon^2\mathbb{Z}[i]$.
+  \item \texttt{M02G} (\texttt{entropy\_decrement}, Lemma~3.2, (3.13); \texttt{weak\_uniform}, Lemma~3.3, (3.14)): entropy decrement selection of a scale $H \in [H_-, H_+]$ divisible by $a$ and weak uniform distribution of $Y_H$ conditioned on good values of $X_H$.
+  \item \texttt{M02H} (\texttt{hoeffding}, Lemma~3.5): Hoeffding concentration of $F(x, Y_H)$ around its uniform $y$-average $\mathrm{FvalMean}(x)$.
+  \item \texttt{M02I} (\texttt{circle\_method}, Lemma~3.6, (3.19)): Hardy--Littlewood circle method bound for the decoupled bilinear sum.
+  \item \texttt{M02J} (\texttt{restriction\_primes}, Lemma~3.7): restriction estimate $|\Xi_H| \ll_{a,h,\varepsilon} 1$ for the exceptional frequency set $\Xi_H$.
+\end{enumerate}
+
+\subsection*{Proof Outline and Parameter Hierarchy}
+Fix $a \ge 1$, $b, h \in \mathbb{Z}$ with $h \neq 0$, and $\varepsilon_{\mathrm{orig}} > 0$. Setting $c_0 := \frac{1}{4a}$, Proposition~2.6 (\texttt{prop26\_discretized}), Hoeffding's lemma (\texttt{hoeffding}), and the circle method (\texttt{circle\_method}) yield constants $c_{26}, \varepsilon_{0,26}, \varepsilon_{0,\mathrm{hoef}}, C_{\mathrm{cm}} > 0$ depending only on $(a, b, h)$. We shrink $\varepsilon > 0$ so that $\varepsilon \le \min(\varepsilon_{\mathrm{orig}}, \varepsilon_{0,26}, \varepsilon_{0,\mathrm{hoef}}, 1)$ and
+\[
+  K \varepsilon \le \frac{c_{26}}{2}, \qquad K := 2 + 16 \log 4 + 2 C_{\mathrm{cm}}.
+\]
+Next we choose the remaining scales in strict non-circular order:
+\begin{enumerate}
+  \item Fix $\delta_{\mathrm{wu}} := \varepsilon^2 / 432$ and obtain $(\delta_0, H_{0,\mathrm{wu}})$ from \texttt{weak\_uniform}, $(C_{\mathrm{res}}, H_{0,\mathrm{res}})$ from \texttt{restriction\_primes}, and $H_{0,24}$ from \texttt{prop24} with $\delta_{24} := \varepsilon^2 / (4 a C_{\mathrm{res}})$. Set $\delta_{\mathrm{mi}} := \delta_{\mathrm{wu}} \delta_0 / 2$ and $\delta_{\mathrm{aff}} := \min(\varepsilon / (4a), \varepsilon^2 / (2 a C_{\mathrm{res}}))$.
+  \item Choose $H_- \ge 1$ exceeding all lower thresholds ($H_{0,26}, H_{0,\mathrm{hoef}}, H_{0,\mathrm{cm}}, H_{0,\mathrm{res}}, H_{0,\mathrm{wu}}, H_{0,24}$), as well as $9$, $4/\varepsilon^4$, $2a/\varepsilon^2 + 1$, $\max(a, |b|+1)$, and $(2\log 2 / \delta_{\mathrm{mi}})^2$.
+  \item Choose $H_+ \ge H_-$ from \texttt{entropy\_decrement} at $(\delta_{\mathrm{mi}}, H_-)$.
+  \item Choose $A > 1$ exceeding all thresholds $A_0$ from \texttt{prop26\_discretized}, \texttt{weak\_uniform}, \texttt{entropy\_decrement}, \texttt{prop24}, and \texttt{approx\_affine\_invariance}, as well as $16$ and $2 \exp((4^{\lfloor \varepsilon^2 H_+ \rfloor})^2)$ (ensuring $\mathrm{harmonicMass}(x,\omega) \ge P_H^2$ for all $H \le H_+$).
+\end{enumerate}
+
+Assuming for contradiction that (2.4) holds at scale $(x, \omega)$ with $A \le \omega \le x$ and $\omega \le x / \log x$:
+\begin{enumerate}
+  \item \textbf{Harmonic mass and (2.7)/(2.10)}: Elementary telescoping bounds (\texttt{ContradictionAux.harmonicMass\_le\_two\_log} and \texttt{half\_log\_le\_harmonicMass}) give $\frac{1}{2}\log\omega \le \mathrm{harmonicMass}(x,\omega) \le 2\log\omega$, yielding (2.7) with constant $\frac{1}{2}$, and Lemma~2.5 with $(q,r)=(a,b)$ gives (2.10) with constant $c_0 = \frac{1}{4a}$.
+  \item \textbf{Scale selection and (2.17)}: Lemma~3.2 selects $H \in [H_-, H_+]$ with $a \mid H$ and $I(X_H, Y_H) \le \delta_{\mathrm{mi}} H / \log H$. Proposition~2.6 (discretised) gives the lower bound
+  \[
+    c_{26} \varepsilon \frac{H}{\log H} \le \bigl\|\mathbb{E}\,F(X_H, Y_H)\bigr\|,
+  \]
+  using the pointwise identity \texttt{prop26SumRounded\_eq\_Fval}.
+  \item \textbf{Concentration and Markov on good $X_H$}: Via the Shannon entropy chain rule (\texttt{mutualInfoOf\_eq\_sum\_condEntropy}), the near-uniform entropy lower bound $H(Y_H) \ge \log P_H - \log 2$ (\texttt{entropy\_YH\_ge\_log\_sub\_log\_two}), and $H(Y_H \mid X_H = x) \le \log P_H$, the shifted deficit $D(x) := H(Y_H) - H(Y_H \mid X_H = x) + \log 2$ is nonnegative with mean $I(X_H, Y_H) + \log 2 \le \delta_{\mathrm{wu}} \delta_0 H / \log H$. Markov's inequality plus Lemmas~3.3 and~3.5 (\texttt{prob\_bad\_event\_le}) bound the probability that $Y_H \in E_{X_H}$ by $2\delta_{\mathrm{wu}}$. Combined with the deterministic bound $\|F(X_H, y)\| \le 108 H / \log H$ (\texttt{norm\_Fval\_le}, \texttt{norm\_FvalMean\_le}), this gives
+  \[
+    \bigl\|\mathbb{E}\,F(X_H, Y_H) - \mathbb{E}\,\mathrm{FvalMean}(X_H)\bigr\| \le 2 \varepsilon^2 \frac{H}{\log H}.
+  \]
+  \item \textbf{Decoupling and un-rounding}: Since every $p \in P_H$ exceeds $a$, averaging over $y \in \mathbb{Z}/P_H\mathbb{Z}$ via the Chinese remainder theorem (\texttt{FvalMean\_eq\_decoupled}) produces the decoupled sum (3.16), and replacing $g_{i,\varepsilon^2}$ back by $g_i$ (\texttt{norm\_FvalMean\_sub\_unrounded\_le}) incurs error at most $(16\log 4)\varepsilon^2 H / \log H$.
+  \item \textbf{Circle method, restriction, and (2.9)}: Applying Lemma~3.6 to $(\overline{g_1}, \overline{g_2})$ and $(x_1(j), x_2(j)) = (g_1(an+j), g_2(an+j))$, averaging over $n$, and bounding each frequency $\xi \in \Xi_H$ by Lemma~2.5 + Proposition~2.4 (\texttt{short\_sum\_dilated\_bound}) and $|\Xi_H| \le C_{\mathrm{res}}$ (Lemma~3.7) yields
+  \[
+    \bigl\|\mathbb{E}\,\mathrm{unrounded}\bigr\| \le 2 C_{\mathrm{cm}} \varepsilon^2 \frac{H}{\log H}.
+  \]
+\end{enumerate}
+Combining the lower and upper bounds yields $c_{26} \varepsilon \frac{H}{\log H} \le K \varepsilon^2 \frac{H}{\log H}$, hence $c_{26} \le K \varepsilon \le c_{26}/2$, contradiction.

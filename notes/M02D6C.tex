@@ -1,0 +1,151 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{M02D6C: MRT Lemma A.4(ii), large-shift case --- cosine lower bound via Erd\H{o}s--Tur\'an and Vinogradov--Korobov}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Module and target}
+
+Module \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.Equidistribution}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}).
+
+The locked target \texttt{src/Targets/M02D6C.lean} is
+\begin{verbatim}
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.Equidistribution
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux
+
+theorem verify_m02d6c : LargeShiftStatement :=
+  large_shift_equidistribution
+\end{verbatim}
+
+\section*{Statement}
+
+\texttt{LargeShiftStatement} is
+\[
+  \forall \varepsilon \in (0, 1/4),\ \exists C, X_{\min} \in \mathbb{R},\
+  C > 0 \ \wedge\ X_{\min} > 1 \ \wedge\
+  \forall X \ge X_{\min},\ \forall \alpha,\
+  (\log X)^{20} < |\alpha| \le 2X \implies
+\]
+\[
+  \Bigl(1 - \frac{2}{\pi}\Bigr)\,
+    \log \frac{\log X}{(\log X)^{2/3+\varepsilon}} - C
+  \ \le\
+  \sum_{\substack{Y < p \le X \\ p \text{ prime}}}
+    \frac{1 - |\cos(\alpha \log p / 2)|}{p},
+  \qquad Y := \exp\bigl((\log X)^{2/3+\varepsilon}\bigr).
+\]
+This is Matom\"aki--Radziwi\l\l--Tao, \emph{An averaged form of Chowla's conjecture},
+arXiv:1503.05121v3, Appendix~A, Lemma~A.4(ii), eq.~(A.5) (p.~23), in the large-shift case
+$(\log X)^{20} < |\alpha| \le 2X$, with truncation parameter
+$Y = \exp((\log X)^{2/3+\varepsilon})$.
+
+\section*{Split structure and delivered children}
+
+Card \texttt{M02D6C} was decomposed into three children, all completed before this umbrella
+card was closed:
+
+\begin{enumerate}
+\item \texttt{M02D6C1} (module \texttt{HighFreqAux/ErdosTuran.lean}, note
+  \texttt{notes/M02D6C1.tex}): the weighted Erd\H{o}s--Tur\'an equidistribution theorem
+  \texttt{weighted\_cosine\_equidist : WeightedCosineEquidistStatement}.  Using the absolute
+  Fourier expansion of $|\cos|$ from \texttt{CosineSegment.lean},
+  \[
+    |\cos x| = \sum_{n \in \mathbb{Z}} \widehat{|\cos|}(n) e^{2\pi i n x},\qquad
+    \widehat{|\cos|}(0) = \frac 2\pi,\qquad
+    |\widehat{|\cos|}(n)| \le \frac{1}{n^2}\ (n \ne 0),
+  \]
+  it proves: if $w_p \ge 0$, $W = \sum_{p\in S} w_p > 0$, $H \ge 1$, $\delta \ge 0$ and
+  $\bigl|\sum_{p\in S} w_p e^{2\pi i n x_p}\bigr| \le \delta W$ for all $0 < |n| \le H$,
+  then
+  \[
+    \Bigl|\frac{1}{W}\sum_{p\in S} w_p |\cos x_p| - \frac 2\pi\Bigr|
+      \le C \Bigl(\frac 1H + \delta\Bigr)
+  \]
+  (with the explicit constant $C = 4$).
+\item \texttt{M02D6C2} (module \texttt{HighFreqAux/PrimeExpSum.lean}, note
+  \texttt{notes/M02D6C2.tex}): the uniform large-shift prime exponential sum bound
+  \texttt{PrimeExpSumStatement}: for fixed $2/3 < \theta < 1$, $A > 0$, $\eta > 0$,
+  \[
+    \Bigl\|\sum_{\exp((\log X)^\theta) < p \le X} p^{-1 + i\tau}\Bigr\|
+      \le \eta \sum_{2 \le p \le X} \frac 1p
+  \]
+  for all large $X$ and all real $\tau$ with $(\log X)^{20} \le |\tau| \le AX$.  It is
+  assembled from \texttt{M02D6C2A} (Vinogradov--Korobov zero-free region and polylogarithmic
+  logarithmic-derivative bound, \texttt{VKZeroFree.lean}) and \texttt{M02D6C2B} (twisted
+  Perron formula plus contour shift, \texttt{PrimeExpSumPerron.lean}).
+\item \texttt{M02D6C3} (module \texttt{HighFreqAux/Equidistribution.lean}, note
+  \texttt{notes/M02D6C3.tex}): the assembly
+  \texttt{large\_shift\_equidistribution : LargeShiftStatement}, which expands inside the
+  owned module above.  It also contains the private uniform absolute bound
+  \texttt{prime\_exp\_sum\_abs} (the twisted Perron/VK argument stopped before the Mertens
+  normalization step, yielding a constant independent of $X$ and $\tau$); this absolute form
+  is needed because $H$ in the Erd\H{o}s--Tur\'an step grows like $W \asymp \log\log X$.
+\end{enumerate}
+
+\section*{Proof outline of the assembly (\texttt{large\_shift\_equidistribution})}
+
+Fix $0 < \varepsilon < 1/4$ and set $\theta := 2/3 + \varepsilon \in (2/3, 11/12)$.
+
+\begin{enumerate}
+\item \textbf{Uniform absolute prime exponential sum bound.}
+  \texttt{prime\_exp\_sum\_abs} gives, for any $2/3 < \theta' < 1$, a constant
+  $C_A \ge 0$ and $X_1 > 1$ with
+  \[
+    \Bigl\|\sum_{\exp((\log X)^{\theta'}) < p \le X} p^{-1 + i\tau}\Bigr\| \le C_A
+    \qquad (X \ge X_1,\ (\log X)^{20} \le |\tau| \le X^2/4),
+  \]
+  uniformly in $X$ and $\tau$.
+\item \textbf{Mertens on the shifted interval.}
+  \texttt{Selberg.mertens\_prime\_reciprocal\_interval} with
+  $a = \exp((\log X)^\theta)$, $b = X$ gives
+  \[
+    W := \sum_{\exp((\log X)^\theta) < p \le X} \frac 1p
+      = L(X) + O\bigl((\log X)^{-\theta}\bigr) = L(X) + O(1),
+    \qquad L(X) := \log\frac{\log X}{(\log X)^\theta} = (1-\theta)\log\log X.
+  \]
+  In particular $|W - L(X)| \le C_M$ and $W > 0$ for large $X$.
+\item \textbf{Weighted Erd\H{o}s--Tur\'an.}
+  Take $S$ the primes in $(\exp((\log X)^\theta), X]$, $w_p = 1/p$,
+  $x_p = \alpha\log p/2$, $H = \lceil W \rceil + 1$, and $\delta = C_A/W$.
+  For $0 < |n| \le H$ one has $(\log X)^{20} < |n\alpha| \le H\cdot 2X \le X^2/4$, and the
+  summand identity
+  $\frac 1p e^{2 i n x_p} = p^{-1 + i n\alpha}$ yields
+  \[
+    \Bigl|\sum_{p\in S} w_p e^{2\pi i n x_p}\Bigr| \le C_A = \delta W,
+  \]
+  so \texttt{PhaseExpSumSmall} $S\ w\ x\ H\ \delta$ holds.  Then
+  \texttt{weighted\_cosine\_equidist} gives
+  \[
+    \Bigl|\frac 1W\sum_{p\in S} w_p |\cos x_p| - \frac 2\pi\Bigr|
+      \le C\Bigl(\frac 1H + \delta\Bigr)
+  \]
+  with $C = 4$.
+\item \textbf{Conclusion.}
+  Since $1/H \le 1/W$ and $\delta W = C_A$,
+  \[
+    \sum_{p\in S} \frac{1 - |\cos(\alpha\log p/2)|}{p}
+      = W - \sum_{p\in S} w_p |\cos x_p|
+      \ge \Bigl(1 - \frac 2\pi\Bigr) W - C(1 + C_A).
+  \]
+  Using $W \ge L(X) - C_M$ yields the statement with
+  $C_{\mathrm{final}} = (1 - 2/\pi) C_M + C(1 + C_A)$ and a threshold $X_{\min}$
+  incorporating $X_1$, $16384$, and $(1-\theta)\log\log X \ge C_M + 1$.
+\end{enumerate}
+
+\section*{Verification and alignment notes}
+
+``\texttt{check --kind SOURCE}'' and ``\texttt{check --kind CHECK --wait}'' both pass
+(\texttt{Targets.M02D6C} builds and the project axiom audit passes, 5430 declarations).
+The module contains no \texttt{sorry}/\texttt{admit}/\texttt{axiom}/\texttt{native\_decide}/
+\texttt{implemented\_by}/\texttt{unsafe}, and imports no \texttt{Targets.*} module.
+Literature alignment: MRT arXiv:1503.05121v3, Appendix A, Lemma A.4(ii), eq.~(A.5);
+Vinogradov--Korobov zero-free region and logarithmic-derivative bounds for $\zeta$ as in
+Montgomery, \emph{Topics in Multiplicative Number Theory}, \S9.5, Ford arXiv:1910.08205,
+Khale arXiv:2210.06457; twisted Perron/Abel prime-sum conversion as in mainline
+\texttt{PrimeExpSumPerron.lean}; weighted Erd\H{o}s--Tur\'an as in
+\texttt{ErdosTuran.lean}.
+\end{document}

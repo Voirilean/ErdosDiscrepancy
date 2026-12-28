@@ -1,0 +1,185 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1.1in]{geometry}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{definition}{Definition}
+
+\title{Card \texttt{M02D7B2C2}: dyadic summation of block van der Corput bounds}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{Summary}
+
+This card proves the pointwise van der Corput bound for the integer
+exponential sum from the corresponding bound on half-dyadic blocks.  The
+relevant Lean declarations live in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqMeanSquare/MeanValue/IntegerVdcSum.lean}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare});
+the statement pins \texttt{intExpSum}, \texttt{IntegerExpSumVdCStatement} and
+\texttt{IntegerVdCBlockStatement} are the immutable ones of
+\texttt{src/ErdosDiscrepancy/Specs/IntegerHalaszAux.lean}.
+
+\begin{definition}[Statement pins]
+For $N \in \mathbb{N}$ and $\theta \in \mathbb{R}$ put
+\[
+  \mathtt{intExpSum}\ N\ \theta \;=\; \sum_{n \in \mathrm{Icc}\ 1\ N} e^{i\theta \log n}.
+\]
+\texttt{IntegerExpSumVdCStatement} is
+\[
+  \exists C > 0\ \forall N \ge 1\ \forall \theta \ge 1 :\quad
+  \Big\|\sum_{1 \le n \le N} n^{i\theta}\Big\| \le C\left(\frac{N}{\theta} + \sqrt{\theta}\,\log(2\theta)\right),
+\]
+and \texttt{IntegerVdCBlockStatement} says that for some $C > 0$, for all
+$\theta \ge 1$, $A \ge 1$ and $B$ with $2A \le B \le 2A+1$ (so that $M := B-A$,
+$A \le M \le A+1$),
+\[
+  2\theta \le A \Longrightarrow
+  \Big\|\sum_{A < n \le B} n^{i\theta}\Big\| \le C\,\frac{M}{\theta},
+  \qquad
+  A < 2\theta \Longrightarrow
+  \Big\|\sum_{A < n \le B} n^{i\theta}\Big\| \le C\left(\sqrt{M} + \sqrt{\theta} + \sqrt{M \log(2M)}\right).
+\]
+The first branch is the first-derivative (Kusmin--Landau) regime
+$|\theta/x| \le 1/2$, the second one is the second-derivative
+(van der Corput) regime; see Iwaniec--Kowalski, \emph{Analytic Number Theory},
+Ch.~8, and Matom\"aki--Radziwi\l\l, \emph{Multiplicative functions in short
+intervals}, arXiv:1501.04585, Lemma~9, which is the source of the block
+statement.  The bound proved here is the classical estimate for
+$\sum_{n \le N} n^{i\theta}$ (Titchmarsh, \emph{The Theory of the Riemann
+Zeta-function}, (5.14); it is the input for Tao's logarithmically averaged
+Elliott conjecture machinery, cf.\ Tao, \emph{The Erd\H{o}s discrepancy
+problem}, arXiv:1509.05363, \S5).
+\end{definition}
+
+\begin{theorem}[Main result]
+\texttt{integer\_vdc\_sum}:
+\[
+  \texttt{IntegerVdCBlockStatement} \;\Longrightarrow\; \texttt{IntegerExpSumVdCStatement}.
+\]
+\end{theorem}
+
+\section*{Proof}
+
+Throughout, $S_N(\theta) = \sum_{1 \le n \le N} n^{i\theta}$ and $C > 0$ is the
+constant of the block statement; we set $K := 8C + 1$.
+
+\subsection*{Step 1: the dyadic splitting}
+
+\texttt{intExpSum\_split} states that for $A \le N$
+\[
+  S_N(\theta) \;=\; S_A(\theta) + \sum_{A < n \le N} n^{i\theta},
+\]
+because $\mathrm{Icc}\ 1\ N = (\mathrm{Icc}\ 1\ A) \sqcup (\mathrm{Ioc}\ A\ N)$
+and the two sets are disjoint.  The blocks used are always
+$(\lfloor B/2\rfloor, B]$, for which $A = \lfloor B/2\rfloor \ge 1$ and
+$2A \le B \le 2A+1$ hold whenever $B \ge 2$; hence the block statement applies
+with $M = B - \lfloor B/2\rfloor = \lceil B/2\rceil$.
+
+\subsection*{Step 2: the chain bound}
+
+Define
+\[
+  \mathtt{chainBound}\ K\ N\ \theta \;=\;
+  K\left(\frac{N}{\theta} + \sqrt{\theta}\log(2N) + \sqrt{N\log(2N)} + \sqrt{N}\right).
+\]
+\texttt{chain\_le} proves by strong induction on $N \ge 1$ that
+\[
+  \|S_N(\theta)\| \le \mathtt{chainBound}\ K\ N\ \theta .
+\]
+For $N = 1$ we have $S_1(\theta) = 1$ and the $\sqrt{N}$ term alone is
+$\ge K \ge 1$.  For $N \ge 2$ put $A = \lfloor N/2\rfloor \ge 1$ and
+$M = N - A$, so $2A \le N \le 2A+1$, $1 \le M$, $A \le M$ and (this is the
+only numerically delicate point, proved by \texttt{omega} plus a cast)
+\[
+  4M \;\le\; 2N + 2, \qquad\text{hence}\qquad M \le \frac{49}{64}\,N ,
+\]
+the last inequality using $N \ge 2$.  Applying the induction hypothesis at $A$
+and the triangle inequality,
+\[
+  \|S_N(\theta)\| \le \|S_A(\theta)\| + \Big\|\sum_{A < n \le N} n^{i\theta}\Big\| .
+\]
+
+\emph{Slow case $2\theta \le A$.}  The block contributes at most
+$C M/\theta \le K M/\theta$, while the three nonlinear terms of
+\texttt{chainBound} are nondecreasing in $N$ (\texttt{chainTail\_mono}) and
+$K A/\theta + K M/\theta = K N/\theta$.  Hence the claim.
+
+\emph{Fast case $A < 2\theta$.}  The block contributes at most
+$C(\sqrt{M} + \sqrt{\theta} + \sqrt{M\log(2M)})$.  Since $A \le M \le
+\frac{49}{64} N$ and $\log(2M) \le \log(2N)$,
+\[
+  \sqrt{A} \le \sqrt{M} \le \tfrac78 \sqrt{N},
+  \qquad
+  \sqrt{A\log(2A)} \le \sqrt{M \log(2M)} \le \tfrac78 \sqrt{N\log(2N)},
+\]
+(\texttt{sqrt\_le\_seven\_eights}, i.e.\ $\sqrt{x} \le \frac78\sqrt{y}$ whenever
+$x \le \frac{49}{64} y$).  Moreover $2A \le N$ gives $4A \le 2N$, so
+\[
+  \log(2N) - \log(2A) \;\ge\; \log 2 \;\ge\; \tfrac12 ,
+\]
+the last inequality being \texttt{Real.log\_two\_gt\_d9}.  Since $K \ge 8C$,
+\[
+  C\sqrt{\theta} \le K\sqrt{\theta}\,\big(\log(2N)-\log(2A)\big), \qquad
+  C\sqrt{M} \le \tfrac18 K\sqrt{N} \le K\sqrt{N} - K\sqrt{A},
+\]
+and similarly for the logarithmic terms.  Adding these three estimates to the
+induction hypothesis at $A$ closes the fast case.  This is the point where the
+geometric decrease of $M$ along the chain is used: the \emph{per-block} cost
+$C\sqrt{M\log(2M)}$ is of size $\sqrt{N\log N}$ at the top of the chain but the
+\emph{slack} $K(\sqrt{N\log(2N)} - \sqrt{A\log(2A)})$ is a fixed proportion
+($\ge \frac18$) of it, so the costs form a convergent geometric series.
+
+\subsection*{Step 3: absorption below the threshold $N \le 4\theta + 2$}
+
+\texttt{chainBound\_absorb} shows that if $1 \le B$ and $B \le 4\theta + 2$
+then
+\[
+  \mathtt{chainBound}\ K\ B\ \theta \;\le\; 48\,K\,\sqrt{\theta}\,\log(2\theta).
+\]
+Indeed $B/\theta \le 6$, $\log(2B) \le \log(8\theta+4) \le 4\log(2\theta)$
+(the latter because $(2\theta)^4 = 16\theta^4 \ge 16\theta \ge 8\theta+4$ for
+$\theta \ge 1$), $\sqrt{B} \le \sqrt{6\theta} \le \frac52\sqrt{\theta}$, and
+\[
+  \sqrt{B\log(2B)} \le \sqrt{24\,\theta\log(2\theta)}
+  \le 5\sqrt{\theta}\sqrt{\log(2\theta)} \le 10\sqrt{\theta}\log(2\theta),
+\]
+where $\sqrt{\log(2\theta)} \le 2\log(2\theta)$ follows from
+$\log(2\theta) \ge \log 2 \ge \frac14$.  The constants $6$ and $\frac52$ are
+absorbed because $\sqrt{\theta}\log(2\theta) \ge 1 \cdot \frac14$.
+
+\subsection*{Step 4: the slow regime and conclusion}
+
+In \texttt{integer\_vdc\_sum} a second strong induction (on $N$) shows
+\[
+  \|S_N(\theta)\| \le C\frac{N}{\theta} + 48K\sqrt{\theta}\log(2\theta)
+  \qquad (N \ge 1,\ \theta \ge 1).
+\]
+If $N \le 4\theta+2$ this is Steps 2 and 3.  Otherwise
+$A = \lfloor N/2\rfloor$ satisfies $2\theta \le A$ (because
+$2A + 1 \ge N > 4\theta + 2$), so the block is slow, contributes
+$\le CM/\theta$, and the induction hypothesis at $A$ finishes the proof since
+$A + M = N$.  Finally
+\[
+  C\frac{N}{\theta} + 48K\sqrt{\theta}\log(2\theta)
+  \;\le\; (48K + C)\left(\frac{N}{\theta} + \sqrt{\theta}\log(2\theta)\right),
+\]
+so \texttt{IntegerExpSumVdCStatement} holds with the constant $48(8C+1) + C$.
+
+\section*{Remarks}
+
+\begin{itemize}
+\item All estimates are elementary: monotonicity of $\log$ and $\sqrt$,
+  $\log(uv) = \log u + \log v$, $\log(x^4) = 4\log x$, $\sqrt{x}^2 = x$, and
+  the numerical bounds $\log 2 \ge \frac12$ (\texttt{Real.log\_two\_gt\_d9}).
+\item No appeal is made to the analytic part of the block statement: only the
+  two resulting inequalities are used, exactly as they are pinned in
+  \texttt{IntegerVdCBlockStatement}.
+\item The file does not import \texttt{Targets.*} and uses no
+  \texttt{sorry}/\texttt{axiom}/\texttt{native\_decide}.
+\end{itemize}
+
+\end{document}

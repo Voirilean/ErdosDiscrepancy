@@ -1,0 +1,98 @@
+\section{Card M02D8A: MRT Proposition A.3 (full mean-square bound on $[-T,T]$)}
+
+\paragraph{Declaration.}
+\texttt{PropA3.prop\_a3\_bound : PropA3Statement}
+in \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/MajorArc/PropA3/Main.lean},
+i.e.\ the theorem
+\[
+  \exists C>0\;\forall \eta\in(0,\tfrac16)\;\exists X_{\min}\ge 10\;\forall X_0,X,T,M,P,Q,J,f,
+\]
+under \texttt{ValidIntervals $\eta$ $X_0$ $P$ $Q$ $J$}, $\sqrt X\le X_0\le X$, $X_{\min}\le X$,
+$1\le T$, complete multiplicativity of $f$ with $\|f(n)\|\le 1$ ($n\ge 1$), $0\le M$ and
+$M\le \operatorname{primeDist}(f,u;X)$ for $|u|\le X$,
+\[
+  \int_{-T}^{T}\Bigl\|\sum_{\substack{X\le n\le 2X\\ n\in S_{P_1,Q_1,\sqrt X,X}}}
+      \frac{f(n)}{n^{1+it}}\Bigr\|^{2}dt
+  \;\le\;
+  C\Bigl(e^{-M}+\Bigl(\frac{T}{X/Q_1}+1\Bigr)
+     \Bigl(\frac{(\log Q_1)^{1/3}}{P_1^{1/6-\eta}}+(\log X)^{-1/50}\Bigr)\Bigr).
+\]
+Here $S$ is \texttt{HasTypicalFactors} and the left-hand side is
+$\int_{-T}^{T}\|\texttt{dirPolyTypical}\;P\;Q\;J\;f\;(1+it)\;X\|^2$.
+
+\paragraph{Literature.}
+This is Proposition~A.3 of K.~Matom\"aki, M.~Radziwi\l\l{} and T.~Tao,
+\emph{An averaged form of Chowla's conjecture}, arXiv:1503.05121v3, Appendix~A, p.~22.
+The proof organises the two ranges of $T$ exactly as in the paper.
+
+\paragraph{Proof outline.}
+Fix $\eta\in(0,1/6)$ and let $C_2>0$, $X_2>1$, $C_3>0$, $C_0>0$ be the constants extracted from
+the already completed cards \texttt{M02D7} (\texttt{HighFreqMeanSquare.high\_freq\_mean\_square}),
+\texttt{M02D5} (\texttt{LowFreqBound.low\_freq\_pointwise\_bound}) and
+\texttt{H04} (\texttt{HalaszAux.halaszMontgomeryVaughan}) respectively.
+Set $C=C_2+8C_3^2+40C_0$ and $X_{\min}=\max(10,X_2)$.
+
+\emph{Step 1 (minimiser).} The function $u\mapsto\operatorname{primeDist}(f,u;X)$
+is a finite sum of continuous functions of $u$ (each term contains
+$p^{-iu}=e^{-iu\log p}$), hence attains a minimum $t_1$ on the compact interval $[-X,X]$.
+In particular $|t_1|\le X$ and $\operatorname{primeDist}(f,t_1;X)\le
+\operatorname{primeDist}(f,u;X)$ for all $|u|\le X$.
+(When $X\ge 10$, $t_1$ is well defined and $M\le\operatorname{primeDist}(f,t_1;X)$.)
+
+\emph{Step 2 ($1\le T\le X/2$).} The integral of $\|F(t)\|^2$, where
+$F(t)=\texttt{dirPolyTypical}\;P\;Q\;J\;f\;(1+it)\;X$, is split as the integral of
+\texttt{highFreqMeanSquareIntegrand} plus the integral of
+$\mathbf 1_{T_1^{\mathrm c}}(t)\|F(t)\|^2$.
+
+\begin{itemize}
+\item If $\tfrac18\log\log X\le\operatorname{primeDist}(f,t_1;X)$, then
+  \texttt{highFreqT1} is all of $\mathbb R$; \texttt{M02D7} directly bounds the
+  whole integral by $C_2\frac{T}{X/Q_1}+1$ times the bracket.
+\item Otherwise $\operatorname{primeDist}(f,t_1;X)<\tfrac18\log\log X$. On the complement
+  $|t-t_1|\le(\log X)^{1/16}$ one has $|t|\le T\le X/2$, so the pointwise bound
+  of \texttt{M02D5} applies:
+  \[
+    \|F(t)\|\le C_3\Bigl(\frac{e^{-M/2}}{1+|t-t_1|}+(\log X)^{-1/16}\Bigr).
+  \]
+  Squaring, extending the domain to $[t_1-2\delta,t_1+2\delta]$ with
+  $\delta=(\log X)^{1/16}$ and translating $u=t-t_1$ gives
+  \[
+    \int \mathbf 1_{T_1^{\mathrm c}}\|F\|^2
+    \le C_3^2\int_{-2\delta}^{2\delta}
+        \Bigl(\frac{E}{1+|u|}+\varepsilon\Bigr)^2du,
+    \qquad E=e^{-M/2},\ \varepsilon=(\log X)^{-1/16}.
+  \]
+  Using $(a+b)^2\le 2a^2+2b^2$ and the elementary bound
+  $\int_{-\delta}^{\delta}(1+|u|)^{-2}\,du\le 2$ (proved by the fundamental theorem
+  of calculus on $[0,\delta]$ for the antiderivative $-(1+u)^{-1}$), the right-hand
+  side is at most $4C_3^2e^{-M}+8C_3^2\varepsilon\le 8C_3^2(e^{-M}+(\log X)^{-1/16})$.
+  Since $\log X\ge 1$ and $T/(X/Q_1)+1\ge 1$,
+  $(\log X)^{-1/16}\le (\log X)^{-1/50}\le (T/(X/Q_1)+1)(\log X)^{-1/50}$;
+  adding the \texttt{M02D7} bound gives the claimed inequality with constant
+  $C_2+8C_3^2\le C$.
+\end{itemize}
+
+\emph{Step 3 ($T>X/2$).} Write $F(1+it)=\sum_{n\le N}a_n e^{-it\log n}$ with
+$N=\lfloor 2X\rfloor$ and $a_n=\mathbf 1_{n\in S}f(n)/n$ (Clausen's total division at
+$n=0$ is harmless since $\lfloor X\rfloor\ge 1$). Changing $t\mapsto -t$ and applying
+the Montgomery--Vaughan mean-square inequality (\texttt{H04}) gives
+\[
+  \int_{-T}^{T}\|F(t)\|^2\,dt \le C_0\,(T+N)\sum_{n\le N}\|a_n\|^2 .
+\]
+Here $\sum_{n\le N}\|a_n\|^2\le\sum_{X-1<n\le 2X}n^{-2}\le 8/X$, and
+$T+N\le T+2X<5T$ since $T>X/2$. Hence the integral is at most $40C_0\,T/X$. Finally,
+from $10<P_1<Q_1$ and $0<\eta<1/6$ one has
+$1/Q_1\le(\log Q_1)^{1/3}/P_1^{1/6-\eta}$ (indeed
+$P_1^{1/6-\eta}\le Q_1^{1/6-\eta}\le Q_1\le Q_1(\log Q_1)^{1/3}$), so
+$T/X=(T/(X/Q_1))/Q_1\le(T/(X/Q_1)+1)\,(\log Q_1)^{1/3}/P_1^{1/6-\eta}$, and the
+claim follows with constant $40C_0\le C$.
+
+\paragraph{Remarks.}
+All analysis is elementary real analysis on top of the already integrated contracts
+\texttt{M02D1}, \texttt{M02D5}, \texttt{M02D7} and \texttt{H04}; no new definitions are
+introduced and the locked specification \texttt{PropA3Statement} is used verbatim.
+The Lean development factors out the three self-contained pieces
+(\texttt{continuous\_primeDist}/\texttt{exists\_minimizer\_primeDist},
+\texttt{integral\_inv\_one\_add\_abs\_sq\_le},
+\texttt{low\_freq\_complement\_bound} and \texttt{mv\_large\_T\_bound}) before the final
+assembly \texttt{prop\_a3\_bound}.

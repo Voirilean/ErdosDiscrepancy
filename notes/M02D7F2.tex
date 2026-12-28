@@ -1,0 +1,25 @@
+\section*{M02D7F2: MR §§8.1--8.2 ($T_j$ Mean-Square Bounds on $T_1$)}
+
+This module assembles the proof of \texttt{HighFreqTjBoundStatement}
+(Matom\"aki--Radziwi\l\l, arXiv:1501.04585v4, §§8.1--8.2, pp.\ 25--27, adapted to
+complex $1$-bounded completely multiplicative functions in MRT Appendix~A) from
+three parallel sub-cards:
+\begin{enumerate}
+  \item \texttt{M02D7F2A} (\texttt{SubsetBuchstab.lean}): proves the $L^2$ error
+    bound \texttt{ramare\_error\_l2\_bound} for the pointwise Ramar\'e--Buchstab
+    decomposition on $[X, 2X]$ with $4Q \le X$, yielding both Cauchy--Schwarz
+    and Minkowski bounds on arbitrary measurable subsets $E \subseteq [-T, T]$.
+  \item \texttt{M02D7F2B} (\texttt{HigherLevels.lean}): proves the MR §8.2 bound
+    for $2 \le j \le J$ using \texttt{ramare\_error\_l2\_bound},
+    \texttt{momentComputation} (\texttt{M02D7E}), and the \texttt{ValidIntervals}
+    conditions (A.1)--(A.2).
+  \item \texttt{M02D7F2C} (\texttt{FirstLevel.lean}): proves the MR §8.1 bound
+    for $j = 1$ using \texttt{ramare\_error\_l2\_bound} and the mean value
+    theorem.
+\end{enumerate}
+
+The assembly splits $\sum_{j=1}^J$ into $j = 1$ and $\sum_{j=2}^J$ (using
+$1 \le J$ from \texttt{ValidIntervals.J\_one\_le}), establishes measurability of
+\texttt{mrTjSet} and \texttt{IntervalIntegrable} for each summand, and adds the
+two bounds with combined constant $C_1 + C_2$ and threshold
+$\max(X_{\min,1}, X_{\min,2})$.

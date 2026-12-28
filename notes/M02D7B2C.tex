@@ -1,0 +1,61 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D7B2C: MR \S4 Lemma 9 (Hal\'asz inequality for integers)}
+
+\paragraph{Target.} Prove \texttt{HalaszIntegersStatement}: there is $C>0$ such that for
+all $a:\mathbb{N}\to\mathbb{C}$, $N\ge 1$, $T\ge 1$ and every $1$-separated finite set
+$S\subset[-T,T]$,
+\[
+ \sum_{t\in S}\Bigl|\sum_{n\le N} a_n\,n^{it}\Bigr|^2
+ \le C\,(N+|S|\sqrt T)\,\log(2T)\sum_{n\le N}|a_n|^2 .
+\]
+This is Lemma~9 (Hal\'asz inequality for integers) of Matom\"aki--Radziwi\l\l,
+\emph{Multiplicative functions in short intervals}, arXiv:1501.04585v4, p.~16,
+proved there via Iwaniec--Kowalski, \emph{Analytic Number Theory}, Theorem~9.6.
+
+\paragraph{Proof route (split into three flat children).}
+\begin{enumerate}
+\item \textbf{M02D7B2C1 (blockwise van der Corput bound).}
+For $Z(\theta)=\sum_{n\le N} n^{i\theta}$ and $\theta\ge 1$ one has
+$|Z(\theta)|\ll N/\theta+\sqrt\theta\log(2\theta)$ (IW Theorem~9.6, eq.~(9.20)).
+On a half-dyadic block $(A,B]$ with $2A\le B\le 2A+1$ and $M=B-A$:
+\begin{itemize}
+\item if $2\theta\le A$, then $|g'(x)|=\theta/(2\pi x)\le 1/2$ and the
+Kusmin--Landau first-derivative test (\texttt{kusmin\_landau}, mainline
+\texttt{HighFreqAux/\dots/ExpSumMidLambdaAux/KusminLandau.lean}) with
+$\rho=\theta/(2\pi B)$ gives $\ll M/\theta$;
+\item if $A<2\theta$, Weyl differencing (\texttt{weyl\_differencing}, same module)
+with $H=\min(\lfloor M/2\rfloor,\lfloor \pi M^2/(2\theta)\rfloor)$ reduces to
+first-difference phases $\Delta_d g$ whose derivative is
+$-\frac{\theta}{2\pi}\frac{d}{x(x+d)}$, so Kusmin--Landau applies with
+$\rho=\theta/(10\pi M^2)$; this yields
+$\ll \sqrt M+\sqrt\theta+\sqrt{M\log(2M)}$.
+\end{itemize}
+\item \textbf{M02D7B2C2 (dyadic summation).} Decompose $\{1,\dots,N\}$ into the
+half-dyadic blocks $(\lfloor B/2\rfloor,B]$ for $B=N,\lfloor N/2\rfloor,\dots$.
+Blocks with $\lfloor B/2\rfloor\ge 2\theta$ contribute $\ll N/\theta$ because the
+block lengths sum to $N$. Blocks with $\lfloor B/2\rfloor<2\theta$ are
+$O(\log\theta)$ in number and have geometrically decreasing lengths
+$M_k$, so $\sum\sqrt{M_k}\ll\sqrt\theta$, giving
+$\ll\sqrt\theta\log(2\theta)$. Hence
+$|Z(\theta)|\ll N/\theta+\sqrt\theta\log(2\theta)$.
+\item \textbf{M02D7B2C3 (Schur test + duality).} By finite-dimensional duality
+(\texttt{dirichlet\_transpose\_duality}, mainline
+\texttt{MeanValue/TransposeDuality.lean}, MR Lemma~10) it suffices to bound, for
+every $b:S\to\mathbb{C}$,
+\[
+ \sum_{n\le N}\Bigl|\sum_{t\in S} b_t\,n^{it}\Bigr|^2
+ = \sum_{t,r\in S} b_t\overline{b_r}\,Z(t-r)
+ \le \Bigl(\max_{t\in S}\sum_{r\in S}|Z(t-r)|\Bigr)\sum_{t\in S}|b_t|^2 .
+\]
+Using the pointwise bound and the $1$-separation of $S\subset[-T,T]$:
+$|Z(0)|=N$, $\sum_{r\ne t}1/|t-r|\le 2(1+\log(2T))$ and
+$|S|\le 2T+1$, which gives
+$\max_t\sum_r|Z(t-r)|\ll (N+|S|\sqrt T)\log(2T)$.
+\end{enumerate}
+
+\paragraph{Assembly.} \texttt{M02D7B2C} combines
+\texttt{integer\_vdc\_sum integer\_vdc\_block} and \texttt{integer\_halasz};
+the parent wrapper is \texttt{MeanValue/IntegerHalasz.lean}.
+\end{document}

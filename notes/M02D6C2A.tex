@@ -1,0 +1,11 @@
+\section*{M02D6C2A: Vinogradov--Korobov Zero-Free Region and Log-Derivative Bound for $\zeta$}
+
+\subsection*{Statement}
+We establish \texttt{VKZeroFreeStatement}: there exist $c, C > 0$ and $k \in \mathbb{N}$ such that for all $s = \sigma + it \in \mathbb{C}$ with $|t| \ge 10$ and
+\[
+  1 - \frac{c}{(\log |t|)^{2/3} (\log\log |t|)^{1/3}} \le \sigma \le 3,
+\]
+we have $\zeta(s) \ne 0$ and $\|\zeta'(s)/\zeta(s)\| \le C (\log(|t| + 2))^k$.
+
+\subsection*{Proof Summary}
+The combined result is directly exported from \texttt{vk\_zero\_free\_aux} in \texttt{VKZeroFreeAux/Assembly.lean} (card \texttt{M02D6C2A5}), which combines the Vinogradov--Korobov zero-free region (\texttt{M02D6C2A3}) and the logarithmic-derivative bound (\texttt{M02D6C2A4}) built atop the Vinogradov--Korobov growth and strip bounds (\texttt{M02D6C2A2}).

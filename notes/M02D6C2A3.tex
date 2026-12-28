@@ -1,0 +1,11 @@
+\section*{M02D6C2A3: Vinogradov--Korobov Zero-Free Region for $\zeta(s)$}
+
+\subsection*{Statement}
+We establish \texttt{VKZeroFreeRegionStatement}: there exists a constant $c > 0$ such that for all $s = \sigma + it \in \mathbb{C}$ with $|t| \ge 10$ and
+\[
+  1 - \frac{c}{(\log |t|)^{2/3} (\log \log |t|)^{1/3}} \le \sigma \le 3,
+\]
+we have $\zeta(s) \ne 0$.
+
+\subsection*{Proof Summary}
+The general Vinogradov--Korobov zero-free region for Dirichlet $L$-functions modulo $r$, \texttt{vk\_dirichlet\_zero\_free\_region}, is already formalized in \texttt{VKDirichlet/ZeroFreeRegion.lean} via the $(1-\sigma)^{3/2}$ growth bound, Landau's lemma, and the $3\text{-}4\text{-}1$ inequality. Specializing to modulus $r = 1$ and the principal character $\psi = 1$, and rewriting $L(s, 1) = \zeta(s)$ via \texttt{DirichletCharacter.LFunction\_modOne\_eq}, directly yields \texttt{vk\_zero\_free\_region}.

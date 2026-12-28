@@ -1,0 +1,7 @@
+\section*{M02D6C2A5: Assembly of VK Zero-Free Region and Logarithmic-Derivative Bound}
+
+\subsection*{Statement}
+We establish \texttt{VKZeroFreeAuxStatement}, combining the Vinogradov--Korobov zero-free region for $\zeta(s)$ and the polylogarithmic bound on $\|\zeta'(s)/\zeta(s)\|$ on a common zero-free strip $1 - c / ((\log |t|)^{2/3}(\log\log |t|)^{1/3}) \le \operatorname{Re} s \le 3$ for $|t| \ge 10$.
+
+\subsection*{Proof Summary}
+Given $c_3 > 0$ from \texttt{vk\_zero\_free\_region} (\texttt{M02D6C2A3}) and $(c_4, C_4, k_4)$ from \texttt{vk\_log\_deriv\_bound} (\texttt{M02D6C2A4}), we take $c = \min(c_3, c_4)$, $C = C_4$, and $k = k_4$. Since $\Delta(|t|) = (\log |t|)^{2/3}(\log\log |t|)^{1/3} > 0$ for $|t| \ge 10$, the region with constant $c$ is contained in both regions with constants $c_3$ and $c_4$, yielding both conclusions simultaneously.

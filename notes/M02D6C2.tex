@@ -1,0 +1,17 @@
+\section*{M02D6C2: Large-Shift Prime Exponential Sum Bound}
+
+\subsection*{Statement}
+We prove \texttt{PrimeExpSumStatement}: for every fixed $2/3 < \theta < 1$, $A > 0$ and $\eta > 0$, there exists $X_0 > 1$ such that for all $X \ge X_0$ and all real $\tau$ with $(\log X)^{20} \le |\tau| \le A X$,
+\[
+  \left\| \sum_{\exp((\log X)^\theta) < p \le X} p^{-1 + i\tau} \right\| \le \eta \sum_{2 \le p \le X} \frac{1}{p}.
+\]
+This is the large-shift prime exponential-sum input (MRT, arXiv:1503.05121v3, Appendix A, (A.4)--(A.5); equivalently Tao, arXiv:1509.05363, proof of Lemma 4.1, and Matom\"aki--Radziwi\l\l, arXiv:1502.02374, Lemma 2), in the paper-faithful truncated-prime-segment form fixed by \texttt{FIX\_M02D6C2\_SEGMENT}.
+
+\subsection*{Proof}
+The statement is assembled from the two completed child cards of this split:
+\begin{enumerate}
+  \item \texttt{vk\_zero\_free} (\texttt{VKZeroFree.lean}, card \texttt{M02D6C2A}, assembled in \texttt{VKZeroFreeAux/Assembly.lean}): the Vinogradov--Korobov zero-free region
+  $\operatorname{Re} s \ge 1 - c/((\log|t|)^{2/3}(\log\log|t|)^{1/3})$ for $|t| \ge 10$, together with the polylogarithmic bound $\|\zeta'(s)/\zeta(s)\| \le C(\log(|t|+2))^k$ there (Montgomery, \emph{Topics in Multiplicative Number Theory}, \S 9.5; Ford, arXiv:1910.08205, Theorem 1; Khale, Appendix B).
+  \item \texttt{prime\_exp\_sum\_perron} (\texttt{PrimeExpSumPerron.lean}, card \texttt{M02D6C2B}): assuming the Vinogradov--Korobov input, a twisted Perron formula with truncation height $T = \min(\sqrt N, |\tau|/2)$ is shifted left to the line $\operatorname{Re} s = 1 - c_{\mathrm{vk}}/\Delta(Z)$ (with $Z = (2A+2)X$), the zero-free region and log-derivative bound control the contour integral, and the resulting twisted Chebyshev bound is converted by Abel summation and prime-power removal into $\|\sum_{\exp((\log X)^\theta)<p\le X} p^{-1+i\tau}\| \le C_A$ uniformly in $\tau$. Finally the Mertens estimate \texttt{Selberg.mertens\_prime\_reciprocal\_interval} gives $\sum_{2\le p\le X} 1/p \ge \log(\log X/\log 2) - C_M/\log 2 \to \infty$, which dominates $C_A/\eta$ for all sufficiently large $X$.
+\end{enumerate}
+Unfolding the verbatim-identical auxiliary copy \texttt{PrimeExpSumAuxStatement} and applying \texttt{prime\_exp\_sum\_perron vk\_zero\_free} yields \texttt{prime\_exp\_sum\_bound}.

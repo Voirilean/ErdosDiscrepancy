@@ -1,3 +1,4 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.PrimeExpSumPerron
 import Mathlib
 import ErdosDiscrepancy.Specs.Statements
 
@@ -17,5 +18,13 @@ def PrimeExpSumStatement : Prop :=
         ‖∑ p ∈ (Finset.Ioc ⌊Real.exp ((Real.log X) ^ θ)⌋₊ ⌊X⌋₊).filter Nat.Prime,
             (p : ℂ) ^ (-(1 : ℂ) + (τ : ℂ) * Complex.I)‖
           ≤ η * ∑ p ∈ (Finset.Icc 2 ⌊X⌋₊).filter Nat.Prime, (1 : ℝ) / (p : ℝ)
+
+/-- The large-shift prime exponential sum bound (MRT (A.5)): combine the
+Vinogradov–Korobov zero-free region and logarithmic-derivative bound
+(`vk_zero_free`, card `M02D6C2A`) with the twisted Perron / contour-shift
+conversion (`prime_exp_sum_perron`, card `M02D6C2B`). -/
+theorem prime_exp_sum_bound : PrimeExpSumStatement := by
+  unfold PrimeExpSumStatement
+  exact prime_exp_sum_perron vk_zero_free
 
 end ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux

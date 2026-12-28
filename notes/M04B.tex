@@ -1,0 +1,20 @@
+\section*{M04B: Prime Sums Twisted by a Dirichlet Character (MR Lemma 2)}
+
+We establish \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.prime\_sum\_lower} in
+\texttt{src/ErdosDiscrepancy/Impl/BorweinChoiCoons/PrimeSums.lean}.
+
+\subsection*{Proof Summary}
+For any modulus $r \ge 1$ and parameters $0 < \delta \le 1/2$, $0 < \varepsilon < 1/3$, we combine:
+\begin{enumerate}
+  \item \textbf{Vinogradov--Korobov zero-free region and log-derivative bound (\texttt{M04B1})}:
+  \texttt{vk\_dirichlet\_zero\_free r} yields uniform constants $c, C > 0$ and $k \in \mathbb{N}$ such that for every Dirichlet character $\psi \bmod r$ and every $s \in \mathbb{C}$ with $|{\rm Im}\, s| \ge 10$ and
+  \[
+    1 - \frac{c}{(\log |{\rm Im}\, s|)^{2/3}(\log\log |{\rm Im}\, s|)^{1/3}} \le {\rm Re}\, s \le 3,
+  \]
+  we have $L(s, \psi) \neq 0$ and $|L'(s, \psi)/L(s, \psi)| \le C (\log(|{\rm Im}\, s| + 2))^k$.
+  \item \textbf{Twisted Perron contour shift and Mertens assembly (\texttt{M04B2})}:
+  Applying \texttt{prime\_sum\_lower\_of\_vk r h\textdelta\ h\textdelta2 h\textepsilon\ h\textepsilon2} to \texttt{vk\_dirichlet\_zero\_free r} directly yields $c > 0$ and $X_0 \ge 3$ such that for all $Z \ge X_0$, all $\psi \bmod r$, and all $Z^\delta \le |\tau| \le Z$,
+  \[
+    c \log\log Z \le \sum_{\substack{\exp((\log Z)^{2/3+\varepsilon}) < p \le Z^\delta \\ p\ \text{prime}}} \frac{1 - {\rm Re}(\psi(p) p^{-i\tau})}{p}.
+  \]
+\end{enumerate}

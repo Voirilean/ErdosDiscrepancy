@@ -1,0 +1,23 @@
+\section{M02D7B2B1: Unit-Interval Sampling Inequality (MR \S 4 Lemma 7)}
+
+\subsection*{Statement}
+Let $f, g : \mathbb{R} \to \mathbb{R}$ be continuous nonnegative functions such that for every $x \in \mathbb{R}$ there exists $d \in \mathbb{R}$ with $f'(x) = d$ and $|d| \le g(x)$. Let $R \ge 0$ and let $S \subset \mathbb{R}$ be a finite $1$-separated set satisfying $-R \le t$ and $t + 1 \le R$ for all $t \in S$. Then
+\[
+  \sum_{t \in S} f(t) \le \int_{-R}^{R} (f(x) + g(x))\,dx.
+\]
+
+\subsection*{Proof}
+For a fixed $t \in S$, define $H(x) = f(x) + \int_t^x g(u)\,du$. Since $g$ is continuous, the fundamental theorem of calculus gives $H'(x) = f'(x) + g(x) \ge -|f'(x)| + g(x) \ge 0$ for every $x \in \mathbb{R}$, so $H$ is monotone nondecreasing on $\mathbb{R}$. Hence for every $x \in [t, t + 1]$,
+\[
+  f(t) = H(t) \le H(x) = f(x) + \int_t^x g(u)\,du \le f(x) + \int_t^{t+1} g(u)\,du,
+\]
+using $g \ge 0$ on $[x, t + 1]$. Integrating both sides over $x \in [t, t + 1]$ yields
+\[
+  f(t) \le \int_t^{t+1} f(x)\,dx + \int_t^{t+1} g(u)\,du = \int_{(t, t+1]} (f(x) + g(x))\,dx.
+\]
+Since $S$ is $1$-separated, the half-open intervals $(t, t + 1]$ for $t \in S$ are pairwise disjoint, and each is contained in $(-R, R]$. Summing over $t \in S$ and using $f + g \ge 0$ gives
+\[
+  \sum_{t \in S} f(t) \le \sum_{t \in S} \int_{(t, t+1]} (f(x) + g(x))\,dx
+  = \int_{\bigcup_{t \in S} (t, t+1]} (f(x) + g(x))\,dx
+  \le \int_{(-R, R]} (f(x) + g(x))\,dx = \int_{-R}^{R} (f(x) + g(x))\,dx.
+\]

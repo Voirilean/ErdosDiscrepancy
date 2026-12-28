@@ -1,0 +1,44 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D8C: MRT \S4 major-arc reduction ($d=1$)}
+
+This note records the decomposition of the proof of
+\[
+  \texttt{ThmA2Statement} \Longrightarrow \texttt{MajorArcStatement}
+\]
+following Matom\"aki--Radziwi\l{}l--Tao, \emph{An averaged form of Chowla's
+conjecture}, arXiv:1503.05121v3, \S4, equations (4.1)--(4.4), in the case
+$d=1$, together with Theorem A.2 (Appendix A).
+
+The reduction is split into three flat subcards.
+\begin{enumerate}
+\item \texttt{M02D8C1} proves \texttt{DyadicBlockMeanSquareStatement} from
+  \texttt{ThmA2Statement}.  It verifies \texttt{ValidIntervals} for
+  $P_1=W^{200}$, $Q_1=H/W^3$, $X_0=\sqrt X$ using M02D1, transfers the
+  pretentious distance from $X$ down to every dyadic block scale
+  $X'\in[\sqrt X,X/2]$ with Mertens' theorem
+  (\texttt{Selberg.mertens\_prime\_reciprocal\_interval}), and applies
+  Theorem A.2 at $\eta=1/20$ to obtain mean square $O(W^{-5/2})$ on
+  $[X',2X']$ for every character twist $g\chi$.
+\item \texttt{M02D8C2} proves \texttt{ResidueBoundStatement} from
+  \texttt{DyadicBlockMeanSquareStatement}.  It splits $n$ into residue
+  classes $b\bmod q$, writes $d_0=\gcd(b,q)$, changes variables
+  $n=d_0m$, expands the congruence $m\equiv b_0\pmod{q_0}$ with Dirichlet
+  characters, uses \texttt{hasTypicalFactors\_mul\_of\_lt} for
+  $d_0\le W<P_1$, covers the range by top-down dyadic blocks
+  $[X',2X']$, applies Cauchy--Schwarz to each block, and sums over blocks,
+  characters, and residues.  Trivial ranges $y\le X/W^{10}$ and
+  $h\le H/W^2$ are absorbed by the same bound.
+\item \texttt{M02D8C3} proves \texttt{MajorArcStatement} from
+  \texttt{ResidueBoundStatement}.  It truncates the short-integral tail
+  $x\in[X-H,X]$ trivially ($O(H^2)$), writes $\alpha=a/q+\theta$ with
+  $|\theta|\le W/(qH)$, applies partial summation over $n\in[x,x+H]$,
+  and integrates the resulting $H'$-bounds using
+  \texttt{ResidueBoundStatement} for $H'\in[H/W^2,H]$ and the trivial
+  bound for $H'\in[0,H/W^2]$.  This gives
+  $\ll HX/W^{1/4}$.
+\end{enumerate}
+The final theorem \texttt{MajorArcReduction.major\_arc\_from\_thm\_a2}
+is the composition of these three implications.
+\end{document}

@@ -1,0 +1,50 @@
+\section*{M02D8C3: Partial Summation and Assembly of the Major-Arc Estimate}
+
+We prove \texttt{major\_arc\_from\_residue\_bound : ResidueBoundStatement $\to$ MajorArcStatement}
+in \texttt{Assembly.lean}, completing the final step of MRT (\texttt{arXiv:1503.05121v3}, \S4).
+
+\subsection*{1. Scale Inequalities}
+From \texttt{MajorArcScales} ($10 \le X, H, W$, $(\log H)^5 \le W \le H^{1/250}$, $W \le (\log X)^{1/125}$):
+\begin{itemize}
+  \item Setting $u := (\log X)^{1/125} \ge W \ge 10$, we have $\log H \le (\log H)^5 \le u$,
+        $\log W \le W \le u$, and $2u \le u^2 \le u^{125} = \log X$, hence $HW \le X$ and $H \le X$.
+  \item From $W \le H^{1/250}$ and $W \ge 10$, we have $W^2 \le W^{250} \le H$, hence $t_0 := H / W^2 \ge 1$.
+\end{itemize}
+
+\subsection*{2. Tail Truncation on $[X - H, X]$}
+For any $x \ge 0$ and $h \ge 0$, every term of \texttt{majorPhaseSum} has norm at most $1$ and the index set
+$[ \lceil x \rceil, \lfloor x+h \rfloor ] \cap \mathbb{N}$ has cardinality at most $h + 1$. Thus on $[X - H, X]$,
+\[
+  \int_{X - H}^{X} \| \mathrm{shortMajorSum}(x) \| \, dx \le H(H+1) \le 2H^2 \le 2 \frac{HX}{W} \le 2 \frac{HX}{W^{1/4}}.
+\]
+
+\subsection*{3. Continuous Abel Summation on $[0, X - H]$}
+Write $\alpha = \beta + \theta$ with $\beta = a/q$ and $|\theta| \le W/(qH)$. For every integer
+$n \in [\lceil x \rceil, \lfloor x + H \rfloor]$, the Fundamental Theorem of Calculus applied to
+$\varphi(u) = e((x+u)\theta)$ on $[n-x, H]$ yields
+\[
+  e(n\theta) = \varphi(H) - \int_0^H \mathbf{1}_{n \le x + t}\, (2\pi i \theta)\, \varphi(t)\, dt.
+\]
+Summing against $c_n = \mathbf{1}_S(n) g(n) e(n\beta)$ gives
+\[
+  \mathrm{shortMajorSum}(\alpha, x)
+  = \mathrm{majorPhaseSum}(\beta, H, x)\, \varphi(H)
+    - \int_0^H \mathrm{majorPhaseSum}(\beta, t, x)\, (2\pi i \theta)\, \varphi(t)\, dt,
+\]
+whence
+\[
+  \|\mathrm{shortMajorSum}(\alpha, x)\|
+  \le \|\mathrm{majorPhaseSum}(\beta, H, x)\|
+    + 2\pi|\theta| \int_0^H \|\mathrm{majorPhaseSum}(\beta, t, x)\|\, dt.
+\]
+
+\subsection*{4. Integration, Fubini Swap, and Assembly}
+Integrating over $x \in [0, X - H]$ and swapping the double integral via Fubini's theorem:
+\begin{itemize}
+  \item For $t = H$, \texttt{ResidueBoundStatement} and $q \le W$ give $\le C_{\mathrm{res}} q H X / W^{5/4} \le C_{\mathrm{res}} HX / W^{1/4}$.
+  \item For $t \in [0, t_0]$ ($t_0 = H/W^2 \ge 1$), the trivial bound $\|\mathrm{majorPhaseSum}(\beta, t, x)\| \le t + 1 \le 2 t_0$
+        and $|\theta| \le W/H$ yield $\le 2\pi (W/H) \cdot (2 H^2 X / W^4) = 4\pi HX / W^3 \le 4\pi HX / W^{1/4}$.
+  \item For $t \in [t_0, H]$, \texttt{ResidueBoundStatement} and $|\theta| \le W/(qH)$ cancel $qH$ and give
+        $\le 2\pi (W/(qH)) \cdot (C_{\mathrm{res}} q H^2 X / W^{5/4}) = 2\pi C_{\mathrm{res}} HX / W^{1/4}$.
+\end{itemize}
+Summing all four contributions yields \texttt{MajorArcStatement} with $C = C_{\mathrm{res}} + 4\pi + 2\pi C_{\mathrm{res}} + 2 > 0$.

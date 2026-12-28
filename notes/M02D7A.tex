@@ -1,0 +1,102 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+
+\title{M02D7A: shared definitions and statement pins for the $T_1$ mean-square bound}
+\author{Voirilean card M02D7A}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+
+\begin{itemize}
+\item K.~Matom\"aki, M.~Radziwi\l{}l, \emph{Multiplicative functions in short
+  intervals}, arXiv:1501.04585v4, \S\S4--8 (Lemmas 6--13 and Proposition 1,
+  pp.~15--29).
+\item K.~Matom\"aki, M.~Radziwi\l{}l, T.~Tao, \emph{An averaged form of Chowla's
+  conjecture}, arXiv:1503.05121v3, Appendix A, Proposition A.3 and Lemma A.5,
+  pp.~21--24.
+\item Design note \texttt{docs/shared/notes/statement-pins/M02D7-subdag.md} and
+  typeset draft \texttt{docs/shared/notes/M02D7/Defs-draft.lean}.
+\end{itemize}
+
+\section*{Formalized declarations}
+
+The file
+\verb|src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqMeanSquare/Defs.lean|
+defines the namespace
+\verb|ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare|
+and reproduces verbatim, from the statement-pinned draft, all shared definitions
+and proposition pins for the child cards \texttt{M02D7A}--\texttt{M02D7H}:
+
+\begin{itemize}
+\item \verb|highFreqT1 f t₁ X| $=\{t\in\R : \tfrac18\log\log X \le M(f;X)
+  \text{ or } |t-t_1|>(\log X)^{1/16}\}$: the high-frequency region $T_1$ of
+  MRT Proposition A.3 (in both branches of the paper statement this single
+  predicate describes $T_1$).
+\item \verb|highFreqMeanSquareIntegrand P Q J f t₁ t X|
+  $= \mathbf 1_{T_1}(t)\,\norm{\mathtt{dirPolyTypical}\ P Q J f\, (1+it)\, X}^2$:
+  the squared Dirichlet polynomial restricted to $T_1$.
+\item \verb|HighFreqMeanSquareStatement|: MRT Proposition A.3, $T_1$ part
+  (with $1\le T\le X/2$; the range $T>X/2$ is handled by card \texttt{M02D8}'s
+  mean value theorem assembly), stated for admissible intervals, completely
+  multiplicative $1$-bounded $f$, $|t_1|\le X$ minimizing
+  $u\mapsto\mathtt{primeDist}\ f\,u\,X$ on $[-X,X]$.
+\item MR \S8 notation: \verb|mrAlpha| ($\alpha_j$), \verb|mrH| ($H_j$),
+  \verb|mrI| ($I_j$), \verb|mrQPoly| ($Q_{v,H}$), \verb|mrRPoly| ($R_{v,H}$),
+  \verb|HasTypicalFactorsExcept| ($S_j$), \verb|mrTjSet| ($T_j$),
+  \verb|mrUSet| ($U$).
+\item Elementary Dirichlet polynomials: \verb|mrDirPoly|,
+  \verb|mrPrimeDyadicPoly|, \verb|mrDenseDyadicPoly|, \verb|mrMomentL|,
+  \verb|noPrimeFactorIn|, \verb|mrNoIntervalPrimeSum|.
+\item Proposition pins for the children: \verb|DirichletMeanValueStatement|,
+  \verb|WellSpacedLargeValueStatement|, \verb|HalaszIntegersStatement|,
+  \verb|DualityPrincipleStatement|, \verb|DirichletLargeValueStatement|,
+  \verb|PrimePolyLargeValueStatement|, \verb|HalaszPrimesStatement|,
+  \verb|PrimeLargeValueStatement|, \verb|BuchstabDecompositionStatement|,
+  \verb|MomentComputationStatement|, \verb|HighFreqTjBoundStatement|,
+  \verb|HighFreqUBoundStatement|, \verb|HighFreqMeanSquareDefsStatement|.
+\end{itemize}
+
+\section*{Proved API: \texttt{highFreqMeanSquareDefs}}
+
+The theorem \verb|highFreqMeanSquareDefs : HighFreqMeanSquareDefsStatement| proves
+the four elementary facts of the definitions card (the pins themselves are not
+altered):
+
+\begin{enumerate}
+\item \emph{Measurability of $T_1$} (\verb|measurableSet_highFreqT1|).
+  If $\tfrac18\log\log X\le M(f;X)$ then $T_1=\R$ is measurable; otherwise
+  $T_1=\{t:\abs{t-t_1}>(\log X)^{1/16}\}$, the preimage of the open ray
+  $((\log X)^{1/16},\infty)$ under the continuous function
+  $t\mapsto\abs{t-t_1}$, hence open and measurable.
+\item \emph{Continuity in $t$} (\verb|continuous_dirPolyTypical_line|) of
+  $t\mapsto\mathtt{dirPolyTypical}\ P Q J f\,(1+it)\,X$.  The polynomial is a
+  finite sum over $n\in[\lfloor X\rfloor,\lfloor 2X\rfloor]$.  For $n=0$ the
+  summand is $f(0)/0^{1+it}=0$ identically because $1+it\neq0$ in $\C$.  For
+  $n\ge1$ one has $n^{1+it}=\exp((1+it)\log n)$ (with \verb|Complex.cpow_def_of_ne_zero|),
+  a continuous function of $t$; hence every summand, and the finite sum, is
+  continuous in $t$.  No lower bound on $X$ is needed.
+\item \emph{Nonnegativity} (\verb|highFreqMeanSquareIntegrand_nonneg|): the
+  integrand is an indicator times a squared norm, hence $\ge0$ pointwise.
+\item \emph{Integrability on $[-T,T]$}
+  (\verb|highFreqMeanSquareIntegrand_integrableOn|): the integrand equals the
+  indicator of the measurable set $T_1$ times the continuous function
+  $\norm{\mathtt{dirPolyTypical}\ \cdot\ (1+it)}^2$.  By
+  \verb|ContinuousOn.integrableOn_Icc| the latter is integrable on the compact
+  interval $[-T,T]$, and multiplying by an indicator of a measurable set
+  preserves integrability (\verb|IntegrableOn.indicator|).
+\end{enumerate}
+
+All four components are combined in \verb|highFreqMeanSquareDefs|, which is the
+statement pinned by the locked target \verb|src/Targets/M02D7A.lean|.
+
+\end{document}

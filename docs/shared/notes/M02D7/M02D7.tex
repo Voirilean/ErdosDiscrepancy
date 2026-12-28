@@ -1,0 +1,58 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Card M02D7: mean-square bound on $T_1$ (MR Proposition 1 / MRT Proposition A.3)}
+
+This card proves the high-frequency ($T_1$) part of Proposition A.3 of
+K.~Matom\"aki, M.~Radziwi\l{} and T.~Tao, \emph{An averaged form of Chowla's conjecture},
+arXiv:1503.05121v3, Appendix A, p.~22, by adapting Proposition 1 of
+K.~Matom\"aki and M.~Radziwi\l{}, \emph{Multiplicative functions in short intervals},
+arXiv:1501.04585v4, \S\S4--8 (Lemmas 6--13 and Proposition 1, pp.~15--29), to complex
+$1$-bounded completely multiplicative functions $f:\mathbb{N}\to\mathbb{C}$.
+
+The Lean implementation lives in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqMeanSquare.lean}
+(wrapper, to be written when the parent card is completed) and the child modules under
+\texttt{ShortSumsAux/HighFreqMeanSquare/}.  The main statement is
+\texttt{HighFreqMeanSquareStatement}, proved as \texttt{high\_freq\_mean\_square}.
+The design and the precise statement pins are recorded in
+\texttt{docs/shared/notes/statement-pins/M02D7-subdag.md}; a typeset draft of the
+definitions is \texttt{docs/shared/notes/M02D7/Defs-draft.lean}.
+
+\paragraph{Statement.}
+There is an absolute constant $C>0$ such that for every $\eta\in(0,1/6)$, with
+$X_{\min}=X_{\min}(\eta)$ sufficiently large, and for all $X_0,X,T,P,Q,J,f,t_1$
+with $\eta X_0 P Q J$ valid intervals in the sense of MRT Appendix A
+(conditions (A.1)--(A.2)), $\sqrt X\le X_0\le X$, $X\ge X_{\min}$, $1\le T\le X/2$,
+$f$ completely multiplicative and $1$-bounded, $|t_1|\le X$ minimizing
+$\mathtt{primeDist}\,f\cdot X$ on $[-X,X]$, one has
+\[
+ \int_{-T}^{T} \mathbf 1_{T_1}(t)\,
+   \Big\|\sum_{\substack{X\le n\le 2X\\ n\in S}} \frac{f(n)}{n^{1+it}}\Big\|^2 dt
+ \le C\Big(\frac{T}{X/Q_1}+1\Big)
+   \Big(\frac{(\log Q_1)^{1/3}}{P_1^{1/6-\eta}}+\frac{1}{(\log X)^{1/50}}\Big),
+\]
+where $T_1=\{t: M(f;X)\ge\tfrac18\log\log X\ \text{or}\ |t-t_1|>(\log X)^{1/16}\}$
+and $S$ is the set of integers in $[X,2X]$ with at least one prime factor in every
+$[P_j,Q_j]$, $j\le J$.
+
+\paragraph{Proof decomposition.}
+The card was split into eight child cards:
+\texttt{M02D7A} (definitions and elementary API),
+\texttt{M02D7B} (MR Lemmas 6, 7, 9, 10),
+\texttt{M02D7C} (MR Lemmas 8 and 11, using the Vinogradov--Korobov zero-free region),
+\texttt{M02D7D} (MR Lemma 12, Buchstab/Ramar\'e decomposition),
+\texttt{M02D7E} (MR Lemma 13, moment computation and Shiu's bound),
+\texttt{M02D7F} (MR \S\S8.1--8.2, bounds for the pieces $E_1,E_j$),
+\texttt{M02D7G} (MR \S8.3, bound for $U$, using MRT Lemma A.5
+(\texttt{HighFreqHalaszStatement}, card \texttt{M02D6}) in place of MR Lemma 3 with
+$\rho=1/6-1/(3\pi)-\varepsilon$ and the replacement $1/48\mapsto\rho/3>1/50$),
+and \texttt{M02D7H} (MR \S8.4 assembly; its theorem
+\texttt{highFreqMeanSquareMain} has type
+\texttt{HighFreqMeanSquareStatement $\wedge$ HighFreqMeanSquareDefsStatement},
+the second component re-exporting the definitions API).
+
+The proof uses the mean value theorem \texttt{halaszMontgomeryVaughan}
+(MR Lemma 6) and the Shiu-type bounds already formalized in the project, as well as
+the inclusion--exclusion identity of MR Lemma 5 from \texttt{LowFreqDefsStatement}.
+\end{document}

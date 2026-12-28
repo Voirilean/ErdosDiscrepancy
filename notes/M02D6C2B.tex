@@ -1,0 +1,15 @@
+\section*{M02D6C2B: Twisted Perron and VK Contour-Shift Conversion}
+
+\subsection*{Statement}
+We prove \texttt{PrimeExpSumPerronStatement}: assuming \texttt{VKZeroFreeStatement}, for every $2/3 < \theta < 1$, $A > 0$, and $\eta > 0$, there exists $X_0 > 1$ such that for all $X \ge X_0$ and all $\tau \in \mathbb{R}$ with $(\log X)^{20} \le |\tau| \le AX$,
+\[
+  \left\| \sum_{\exp((\log X)^\theta) < p \le X} p^{-1 + i\tau} \right\| \le \eta \sum_{2 \le p \le X} \frac{1}{p}.
+\]
+
+\subsection*{Proof Summary}
+\begin{enumerate}
+  \item First, specializing the Borel--Carath\'eodory argument from \texttt{VKDirichlet/LogDeriv.lean} to $r = 1$ and the principal character $\psi = 1$ gives an explicit quadratic bound $\|\zeta'(s)/\zeta(s)\| \le C (\log(|t|+2))^2$ on the Vinogradov--Korobov zero-free region.
+  \item For each integer $N \in [\lfloor \exp((\log X)^\theta)\rfloor, \lfloor X \rfloor]$, we choose truncation height $T = \min(\sqrt{N}, |\tau|/2) \ge \frac{1}{2}(\log X)^{20}$ and apply \texttt{PerronTwist.perron\_truncated\_vonMangoldt\_char\_twist} together with \texttt{Selberg.perron\_contour\_shift\_bound} shifted left to $\sigma_0 = 1 - c_{\mathrm{vk}} / \Delta(Z)$ (with $Z = (2A+2)X$). This yields the uniform twisted Chebyshev bound $\|\sum_{1 \le n \le N} \Lambda(n) n^{i\tau}\| \le N / (\log N)^2$.
+  \item Finite Abel summation and prime-power removal (\texttt{PerronTwist.twisted\_prime\_reciprocal\_sum\_le\_of\_chebyshev}) bound the prime sum by an absolute constant $C_A$.
+  \item Finally, \texttt{Selberg.mertens\_prime\_reciprocal\_interval} shows $\sum_{2 \le p \le X} 1/p \ge \log(\log X / \log 2) - C_M / \log 2 \to \infty$, which dominates $C_A / \eta$ for all sufficiently large $X$.
+\end{enumerate}

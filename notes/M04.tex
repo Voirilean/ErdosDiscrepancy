@@ -1,0 +1,30 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb}
+\title{Milestone M04: Section 4 --- Generalised Borwein--Choi--Coons Analysis}
+\begin{document}
+\maketitle
+
+\section{Overview}
+This milestone completes the proof of Theorem~1.8 (the measure-theoretic Erd\H{o}s discrepancy statement \texttt{MeasureTheoreticDiscrepancyStatement}) assuming Proposition~1.10 (the van der Corput pretentiousness statement \texttt{VanDerCorputPretentiousStatement}):
+\[
+  \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.measure\_discrepancy\_of\_van\_der\_corput}
+  \;:\;
+  \texttt{VanDerCorputPretentiousStatement}.\{u\} \to \texttt{MeasureTheoreticDiscrepancyStatement}.\{u\}.
+\]
+
+\section{Component Structure}
+All supporting modules under \texttt{src/ErdosDiscrepancy/Impl/BorweinChoiCoons/} have been verified in prerequisite cards \texttt{M04A}--\texttt{M04H}:
+\begin{itemize}
+  \item \texttt{Defs.lean} (\texttt{M04A}): definitions of $\tilde{\chi}$, $h$-factor, logarithmic class sums, and weighted second moments $W(f, X, H')$.
+  \item \texttt{PrimeSums/} (\texttt{M04B}): twisted prime sums and Vinogradov--Korobov contour shift estimates.
+  \item \texttt{Equidistribution/} (\texttt{M04C}): uniform equidistribution of $h$-factors in arithmetic progressions modulo $q^k$ and lower bounds for the principal class sum.
+  \item \texttt{WeightedMoment.lean} (\texttt{M04D}): uniform Markov/second-moment bounds for $W(\tilde{\chi} h, X, H')$.
+  \item \texttt{Jock.lean} (\texttt{M04E}): reduction from the weighted moment bound to mean-square discrepancy of $\tilde{\chi}$ over good residue classes modulo $q^k$.
+  \item \texttt{TBound.lean} (\texttt{M04F}): propagation of the archimedean frequency bound $|t| \le (A+1) X^{\delta}$ from scale $X^{\delta}$ to scale $X$.
+  \item \texttt{Contradiction.lean} (\texttt{M04G}): contradiction for primitive characters of conductor $q \ge 2$ via the Borwein--Choi--Coons / Tao discrepancy lower bound.
+  \item \texttt{Main.lean} and \texttt{Main/Aux.lean} (\texttt{M04H}): uniform assembly of all parameters $(Q, r, K_1, H, k, \delta, X)$, intersection of the four high-probability events, reduction to primitive characters $\chi_1 \bmod q_1$, and case split between $q_1 = 1$ (direct contradiction) and $2 \le q_1 \le Q$.
+\end{itemize}
+
+\section{Verification}
+\texttt{Targets.M04} directly references \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.measure\_discrepancy\_of\_van\_der\_corput}, compiled and axiom-audited with zero \texttt{sorry} and only standard Lean 4 axioms.
+\end{document}

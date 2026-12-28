@@ -1,0 +1,10 @@
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqHalasz
+
+open ErdosDiscrepancy.Specs.Statements
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqHalasz
+
+theorem verify_m02d6_high_freq_halasz : HighFreqHalaszStatement :=
+  high_freq_ramare_halasz

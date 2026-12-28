@@ -1,0 +1,11 @@
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare.Moment
+
+open ErdosDiscrepancy.Specs.Statements
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare
+
+theorem verify_m02d7e_moment : MomentComputationStatement :=
+  momentComputation

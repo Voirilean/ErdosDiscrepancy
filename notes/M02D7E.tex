@@ -1,0 +1,71 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+
+\title{M02D7E: Second-Moment Bound for Dyadic Prime Power $\times$ Dense Dirichlet Polynomial}
+\begin{document}
+\maketitle
+
+\section{Statement}
+Let $Y_1, Y_2, X, T \in \mathbb{R}$ satisfy $2 \le Y_1 \le Y_2$, $X \ge 1$, $T \ge 1$, and let $a, c : \mathbb{N} \to \mathbb{C}$ satisfy $|a(n)| \le 1$ and $|c(n)| \le 1$ for all $n$.
+Set $\ell = \lceil \log Y_2 / \log Y_1 \rceil$,
+\[
+  P(t) = \sum_{\substack{p \text{ prime}\\ Y_1 \le p \le 2Y_1}} \frac{c(p)}{p^{1+it}},
+  \qquad
+  D(t) = \sum_{\lfloor X/Y_2 \rfloor \le m \le \lfloor 2X/Y_2 \rfloor} \frac{a(m)}{m^{1+it}}.
+\]
+We prove that there exists an absolute constant $C > 0$ (explicitly $C = 12 C_{\mathrm{MV}} e^{36}$, where $C_{\mathrm{MV}} = 20$ is the Montgomery--Vaughan mean-value constant) such that
+\[
+  \int_{-T}^{T} |P(t)^\ell D(t)|^2 \, dt \le C \left(\frac{T}{X} + 2^\ell Y_1\right) ((\ell+1)!)^2.
+\]
+
+\section{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Range of $\ell$ and support of the product polynomial.}
+    Since $2 \le Y_1 \le Y_2$, we have $\ell \ge 1$ and $Y_2 \le Y_1^\ell \le Y_1 Y_2$.
+    Omitting $m = 0$ (which contributes $0$ since $1+it \neq 0$), if the remaining index set $M$ is empty the integral is $0$.
+    Otherwise every $m \in M$ satisfies $X/(2Y_2) \le m \le 2X/Y_2$, so every product $n = (\prod_{i=1}^\ell p_i) m$ satisfies
+    \[
+      \frac{X}{2} \le n \le 2^{\ell+1} Y_1 X =: N_0, \qquad N = \lfloor N_0 \rfloor \ge 1.
+    \]
+    Expanding the product gives
+    \[
+      P(t)^\ell D(t) = \sum_{n=1}^{N} \frac{d(n)}{n} e^{-i t \log n},
+    \]
+    where $d(n) = 0$ for $n < X/2$ and $d(n) = \sum_{(p,m): (\prod p_i) m = n} (\prod c(p_i)) a(m)$.
+
+  \item \textbf{Mean-value theorem (Montgomery--Vaughan).}
+    Substituting $t \mapsto -t$ and applying \texttt{halaszMontgomeryVaughan} yields
+    \[
+      \int_{-T}^{T} |P(t)^\ell D(t)|^2 \, dt \le C_{\mathrm{MV}} (T + N) \sum_{A \le n \le N} \frac{|d(n)|^2}{n^2},
+      \qquad A = \lceil X/2 \rceil.
+    \]
+
+  \item \textbf{Permutation fiber bound.}
+    Let $g(n) = \#\{k \mid n : \text{all prime factors of } k \text{ lie in } \mathcal{P}\}$, where $\mathcal{P}$ is the set of primes in $[Y_1, 2Y_1]$.
+    Grouping $(p, m)$ by $k = \prod_{i=1}^\ell p_i \in \mathrm{Div}_{\mathcal{P}}(n)$ determines $m = n/k$ uniquely and fixes the prime factorization of $k$, so any two tuples $p, p_0$ in the same fiber differ by a permutation $\sigma \in S_\ell$.
+    Hence $|d(n)| \le \ell! \, g(n)$.
+
+  \item \textbf{Second moment of $g(n)$ via $\mathrm{lcm}$ and Euler product.}
+    For each $n \ge 1$, grouping pairs $(d_1, d_2) \in \mathrm{Div}_{\mathcal{P}}(n)^2$ by $L = \mathrm{lcm}(d_1, d_2)$ gives
+    \[
+      g(n)^2 \le \sum_{L \in \mathrm{Div}_{\mathcal{P}}(n)} h(L), \qquad h(L) = \prod_{p \mid L} (2 v_p(L) + 1).
+    \]
+    Summing over $1 \le n \le M$ and swapping sums yields
+    \[
+      \sum_{n=1}^{M} g(n)^2 \le M \sum_{\substack{1 \le L \le M\\ \mathrm{supp}(L) \subseteq \mathcal{P}}} \frac{h(L)}{L}
+      \le M \prod_{p \in \mathcal{P}} \left(1 + \sum_{k=1}^{M} \frac{2k+1}{p^k}\right).
+    \]
+    Using $2k+1 \le 3 (5/3)^{k-1}$ for $k \ge 1$ and $p \ge 2$, the inner sum is at most $18/p$.
+    Since $1 + x \le e^x$ and $|\mathcal{P}| \le 2Y_1$ with every $p \ge Y_1$, we have $\sum_{p \in \mathcal{P}} 18/p \le 36$, so $\sum_{n=1}^M g(n)^2 \le e^{36} M$.
+
+  \item \textbf{Abel summation.}
+    Summation by parts from $A = \lceil X/2 \rceil$ to $N$ using $n(n^{-2} - (n+1)^{-2}) \le 3(n^{-1} - (n+1)^{-1})$ yields
+    \[
+      \sum_{A \le n \le N} \frac{g(n)^2}{n^2} \le \frac{3 e^{36}}{A} \le \frac{6 e^{36}}{X}.
+    \]
+    Combining this with $N \le 2^{\ell+1} Y_1 X$ and $\ell! \le (\ell+1)!$ gives the claimed bound with $C = 12 C_{\mathrm{MV}} e^{36}$.
+\end{enumerate}
+
+\end{document}

@@ -1,0 +1,58 @@
+\section*{M02D7D2: Corrected Matomäki--Radziwiłł Lemma 12 (Buchstab/Ramaré Decomposition)}
+
+We prove \texttt{buchstab\_decomposition\_v2} in
+\texttt{ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqMeanSquare/BuchstabV2.lean}.
+
+\subsection*{Proof Strategy}
+
+Let $A(s) = \sum_{\lfloor X \rfloor \le n \le \lfloor 2X \rfloor} a_n n^{-s}$ and
+\[
+  M(s) = \sum_{v \in I} Q_{v,H}(s)\,R_{v,H}(s), \qquad
+  I = [\lfloor H\log P \rfloor, \lfloor H\log Q \rfloor] \cap \mathbb{Z}.
+\]
+Setting $D(s) = A(s) - M(s)$ and $s = 1 + it$, we have
+$\|A(1+it)\|^2 \le 2\|M(1+it)\|^2 + 2\|D(1+it)\|^2$.
+
+\begin{enumerate}
+  \item \textbf{Main term via Cauchy--Schwarz.}
+  The index set $I$ has cardinality
+  $|I| = \lfloor H\log Q \rfloor - \lfloor H\log P \rfloor + 1 \le H\log(Q/P) + 2 \le 2(H\log(Q/P) + 1)$.
+  Pointwise Cauchy--Schwarz and linearity of the interval integral on $[-T,T]$ yield
+  \[
+    \int_{-T}^{T} \|M(1+it)\|^2\,dt
+    \le 2\bigl(H\log(Q/P)+1\bigr) \sum_{v \in I} \int_{-T}^{T} \|Q_{v,H}(1+it)\,R_{v,H}(1+it)\|^2\,dt.
+  \]
+
+  \item \textbf{Coefficient expansion of $M(s)$.}
+  Each prime $p \in [P,Q]$ lies in a unique bucket $v(p) = \lfloor H\log p \rfloor \in I$, and
+  since $Q \le X$ we have $X e^{-v/H} \ge X/Q \ge 1$ and $mp \le 2X e^{1/H} \le 6X$ for all
+  $p \in P_v$ and $m \in M_v = [\lfloor X e^{-v/H} \rfloor, \lfloor 2X e^{-v/H} \rfloor]$.
+  Thus $M(s) = \sum_{1 \le n \le \lfloor 6X \rfloor} \beta_n n^{-s}$ with
+  \[
+    \beta_n = \sum_{\substack{p \mid n \\ P \le p \le Q,\, n/p \in M_{v(p)}}}
+      \frac{c_p b_{n/p}}{\omega_{[P,Q]}(n/p) + 1}.
+  \]
+
+  \item \textbf{Pointwise classification of $d_n = \mathbf{1}_{[\lfloor X \rfloor, \lfloor 2X \rfloor]}(n) a_n - \beta_n$.}
+  Using $\omega_{[P,Q]}(n) \le \omega_{[P,Q]}(n/p) + 1$ with equality when $p \nmid (n/p)$
+  together with $a_{mp} = b_m c_p$ for $p \nmid m$:
+  \begin{itemize}
+    \item If $n \in [\lfloor X \rfloor, \lfloor 2X \rfloor]$ has no prime factor in $[P,Q]$, then $d_n = a_n$.
+    \item If $n \in [\lfloor X \rfloor, \lfloor 2X \rfloor]$ has a prime factor in $[P,Q]$, then
+    $\|d_n\| \le 2$, and $d_n = 0$ unless either $p^2 \mid n$ for some prime $p \in [P,Q]$
+    or $n \le \lfloor X e^{1/H} \rfloor$.
+    \item If $n \notin [\lfloor X \rfloor, \lfloor 2X \rfloor]$, then $\|d_n\| \le 1$, and $d_n = 0$
+    unless either $X/2 \le n$, $X - Q \le n < \lfloor X \rfloor$, or
+    $\lfloor 2X \rfloor < n \le \lfloor 2X e^{1/H} \rfloor$.
+  \end{itemize}
+
+  \item \textbf{Mean-value theorem.}
+  Applying \texttt{halaszMontgomeryVaughan} (after $t \mapsto -t$) to $D(1+it)$ of length
+  $N = \lfloor 6X \rfloor \le 6X$ and bounding each of the five $L^2$ sums (using
+  $e^{1/H} - 1 \le 2/H$ and $\sum_{P \le p \le Q} p^{-2} \le 2/P$) gives
+  \[
+    \int_{-T}^{T} \|D(1+it)\|^2\,dt
+    \le 384 C_{\mathrm{MV}} \frac{T + X}{X}
+      \Bigl(\mathrm{mrNoIntervalPrimeSum}(a,P,Q,X) + \frac{1}{H} + \frac{1}{P} + \frac{Q}{X}\Bigr).
+  \]
+\end{enumerate}

@@ -1,0 +1,23 @@
+\section*{M04B1E: logarithmic derivative on the Vinogradov--Korobov region}
+
+\textbf{Lean.} \texttt{vk\_dirichlet\_log\_deriv}, with the statement
+\texttt{VKDirichletLogDerivStatement}, in \texttt{VKDirichlet/LogDeriv.lean}.
+
+\textbf{Statement.} For a fixed modulus $r$ there are $c,C>0$ and $k$ (the proof gives $k=2$)
+such that for every character $\psi$ modulo $r$ and $s=\sigma+it$ with $|t|\ge10$,
+$1-c/\Delta(|t|)\le\sigma\le3$, where $\Delta(t)=(\log t)^{2/3}(\log\log t)^{1/3}$,
+\[
+\Bigl|\frac{L'}{L}(s,\psi)\Bigr|\le C\,(\log(|t|+2))^{k}.
+\]
+
+\textbf{Proof.} \emph{$\sigma\ge2$:} the von Mangoldt series gives an absolute bound.
+\emph{Bounded heights $10\le|t|\le e^3$:} the set $\{10\le|t|\le e^3,\ 1-c\le\sigma\le2\}$ is
+compact and, for $c$ small, contains no zeros (card M04B1D) and no pole.
+\emph{$|t|>e^3$, $\sigma\le2$:} with $\delta=c/\Delta(|t|)$ take the disc of radius $8\delta$
+about $s_0=\max(\sigma,1+\delta)+it$, so that $|s-s_0|\le2\delta$. The disc lies in the
+zero-free region because $\Delta(|t|+1/2)\le2\Delta(|t|)$ and $14c\le c_D$. On it
+$|L(z,\psi)|\ll(\log|t|)^{m}$ by card M04B1C (for $\operatorname{Re}z\le1$ one has
+$(1-\operatorname{Re}z)^{3/2}\le1/\log|t|$), and $|L(s_0,\psi)|^{-1}\le2/\delta$. Hence
+$\log|L(z)/L(s_0)|\le M\ll\log\log|t|$, and the Borel--Carath\'eodory bound gives
+$|L'/L(s)|\ll M/\delta\ll(\log|t|)^2$. The disc avoids $s=1$, so principal characters need no
+separate treatment.

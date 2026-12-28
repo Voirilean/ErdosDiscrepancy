@@ -1,0 +1,16 @@
+\paragraph{MR \S4, Lemma 7.}
+The declaration \verb|well_spaced_large_value| proves the well-spaced
+sampling estimate of Matomäki and Radziwiłł, \emph{Multiplicative functions
+in short intervals}, arXiv:1501.04585v4. Put \(L=\log(2N)\) and \(R=T+1\).
+Write \(A(x)=\sum_{n=1}^N a_n e^{ix\log n}\) and
+\(B(x)=\sum_{n=1}^N b_n e^{ix\log n}\), where \(b_n=i(\log n)a_n\).
+The derivative estimate gives
+\(\bigl|(|A|^2)'\bigr|\le L|A|^2+L^{-1}|B|^2\), since \(A'=B\)
+and \(2uv\le Lu^2+L^{-1}v^2\). The sampling lemma integrates this
+bound over the pairwise disjoint unit intervals \((t,t+1]\) contained
+in \((-R,R]\). Thus the sum of squared samples is bounded by the
+integral of \((1+L)|A|^2+L^{-1}|B|^2\) over \([-R,R]\).
+The mainline Montgomery--Vaughan bound applies to both integrals.
+Since \(\sum |b_n|^2\le L^2\sum |a_n|^2\), it gives
+\(C(R+N)(1+2L)\sum |a_n|^2\). Finally \(R+N\le 2(T+N)\)
+and \(L\ge\log 2>0\) absorb the extra factors into an absolute constant.

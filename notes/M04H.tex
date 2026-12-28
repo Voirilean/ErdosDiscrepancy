@@ -1,0 +1,36 @@
+\documentclass{article}
+\usepackage{amsmath, amssymb, amsthm}
+
+\title{M04H: Assembly of Section 4 (Borwein--Choi--Coons Analysis)}
+\author{Erdos Discrepancy Formalization}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Overview}
+Card \texttt{M04H} assembles the uniform Section~4 estimates (\texttt{M04C}--\texttt{M04G}) to prove
+\[
+  \texttt{measure\_discrepancy\_of\_van\_der\_corput} :
+  \mathrm{VanDerCorputPretentiousStatement} \to \mathrm{MeasureTheoreticDiscrepancyStatement}.
+\]
+
+\section{Parameter Hierarchy}
+Assuming for contradiction that $\mathbb{E}\bigl|\sum_{1 \le j \le n} g(j)\bigr|^2 \le C^2$ for all $n \ge 1$ (with $C \ge 1$):
+\begin{enumerate}
+  \item Set $\varepsilon = 1/4$ and invoke the Van der Corput pretentiousness hypothesis to obtain $(A, X_0)$ with $A, X_0 \ge 1$. Put $Q = \lfloor A \rfloor$ and $r = Q!$.
+  \item Invoke \texttt{equidistribution\_uniform} at pretentiousness bound $A_h = 2A$ to obtain $K_1 > 0$.
+  \item Set $K = (32 C^2 + 96)/\varepsilon$ and $K' = (8K + 24)/K_1^2$. Choose $H \ge 1$ exceeding both $(2K + 1)/K_1$ and $\max_{1 \le q \le Q} H_0(q, K')$ from \texttt{contra\_false\_uniform}.
+  \item Choose $k = \max(1, 4HQ)$ so that $4HQ \le 2^k$, and set $\delta = \min(1/2, H^{-2})$.
+  \item Invoke \texttt{t\_bound\_uniform} at $(r, \delta, A)$ to get $X_1$, and collect the uniform equidistribution error constants $K_2^{\max}, K_3^{\max}$ over $1 \le q \le Q$ for the fixed $k$.
+  \item Take $X = \exp(\exp u)$ with $u$ sufficiently large so that $X \ge \max(3, X_0, X_1)$, $X^\delta \ge \max(X_0, H^2(A+1))$, $\log X \ge \max(H^2, 16 H Q^k, 16 H / K_1)$, and $H^2 E(X)^2 (Q^k)^3 \le (\log X)^2$.
+\end{enumerate}
+
+\section{Contradiction}
+Intersecting the four high-probability events (complete multiplicativity, pretentiousness at $X$, pretentiousness at $X^\delta$, and the uniform weighted second moment bound) yields an $\omega \in \Omega$ since $0 + 3/4 < 1$. By \texttt{t\_bound\_uniform}, $|t| \le (A+1) X^\delta$. Passing to the primitive character $\chi_1$ of modulus $q_1 = \operatorname{cond}(\chi) \mid q$ preserves $1 \le q_1 \le Q$ and gives $\operatorname{pret}_1(h_{\chi_1, t}; X) \le 2A$.
+\begin{itemize}
+  \item If $q_1 = 1$, then $\tilde{\chi}_1 \equiv 1$, and a direct shift-and-AM-GM bound (\texttt{contra\_q\_one\_direct}) yields $H K_1 \le 2K + 1$, contradicting the choice of $H$.
+  \item If $2 \le q_1 \le Q$, chaining \texttt{jock}, \texttt{contra\_bound}, and \texttt{contra\_false\_uniform} yields a contradiction.
+\end{itemize}
+
+\end{document}

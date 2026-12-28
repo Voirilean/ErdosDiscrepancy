@@ -10,6 +10,8 @@ import ErdosDiscrepancy.Impl.BorweinChoiCoons.Equidistribution
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.Equidistribution.Lemmas
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.GoodClasses
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.GoodClasses.Lemmas
+import ErdosDiscrepancy.Impl.BorweinChoiCoons.Main
+import ErdosDiscrepancy.Impl.BorweinChoiCoons.Main.Aux
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.PerronTwist.AbelPrimeSum

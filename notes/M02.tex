@@ -1,0 +1,133 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage{geometry}
+\geometry{margin=2.6cm}
+\begin{document}
+
+\section*{Card M02: Theorem 1.9, logarithmically averaged nonasymptotic Elliott conjecture}
+
+\paragraph{Paper source.}
+The target theorem is Theorem~1.9 of Terence Tao, \emph{The Erd\H{o}s discrepancy
+problem}, \texttt{arXiv:1509.05363v6}, which is verbatim Theorem~1.3 of Terence Tao,
+\emph{The logarithmically averaged Chowla and Elliott conjectures for two-point
+correlations}, \texttt{arXiv:1509.05422v4}. The relevant papers are stored at
+\texttt{docs/shared/papers/Tao2015-ErdosDiscrepancy.pdf} and
+\texttt{docs/shared/papers/Tao2015-LogAveragedElliott.pdf}; the short-sum input
+(Proposition~2.4) is aligned with Matom\"aki--Radziwi{\l}l--Tao,
+\texttt{arXiv:1503.05121}, and Matom\"aki--Radziwi{\l}l, \texttt{arXiv:1501.04585}.
+
+\paragraph{Statement formalised.}
+The declaration \texttt{ErdosDiscrepancy.Specs.Statements.LogAveragedElliottStatement}
+in \texttt{src/ErdosDiscrepancy/Specs/Statements.lean} states: for all integers
+$a_1,a_2\ge 1$ and $b_1,b_2\in\mathbb Z$ with $a_1b_2-a_2b_1\ne 0$, and every
+$\varepsilon>0$, there exists $A>1$ such that for all $x,\omega\in\mathbb R$ with
+$A\le \omega\le x$ and all multiplicative functions $g_1,g_2:\mathbb N\to\mathbb C$
+satisfying $|g_i(n)|\le 1$ for $n\ge 1$ and the non-pretentiousness hypothesis
+\[
+  \forall\,q\ge 1,\ q\le A,\ \forall\,\chi\ (\mathrm{mod}\ q),\ \forall\,|t|\le Ax:
+  \qquad
+  A\le \sum_{p\le x}\frac{1-\operatorname{Re}\bigl(g_1(p)\overline{\chi(p)}p^{-it}\bigr)}{p},
+\]
+one has
+\[
+  \left\|\sum_{x/\omega<n\le x}
+    \frac{\operatorname{evalPos}(g_1,a_1n+b_1)\,
+          \operatorname{evalPos}(g_2,a_2n+b_2)}{n}\right\|
+  \le \varepsilon\log\omega .
+\]
+Here $\operatorname{evalPos}(g,k)=g(k)$ for $k>0$ and $0$ for $k\le 0$, matching
+Tao's convention that sequences are indexed by $\mathbb N=\{1,2,3,\dots\}$.
+
+\paragraph{Lean declaration and target.}
+The final theorem
+\begin{verbatim}
+ErdosDiscrepancy.Impl.LogAveragedElliott.log_averaged_elliott :
+  LogAveragedElliottStatement
+\end{verbatim}
+is proved in \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/Main.lean} and
+exported through the locked target \texttt{src/Targets/M02.lean} as
+\texttt{verify\_m02\_log\_averaged\_elliott}.
+
+\paragraph{Milestone architecture.}
+The milestone was developed as a single-sink DAG of cards following the structure of
+\texttt{arXiv:1509.05422v4}. The final assembly is the four-step composition
+\[
+  \texttt{log\_averaged\_elliott}
+  = \texttt{unit\_reduction}\bigl(
+      \texttt{complete\_mult\_reduction}\bigl(
+        \texttt{normalization}\;\texttt{theorem23}\bigr)\bigr),
+\]
+where the four factors are the completed cards:
+\begin{enumerate}
+  \item \textbf{M02A / Proposition~2.1} (\texttt{UnitReduction.lean},
+    \texttt{unit\_reduction : ElliottUnitStatement $\to$ LogAveragedElliottStatement}):
+    reduction from multiplicative functions bounded by $1$ to $S^1$-valued
+    multiplicative functions. First $g_2$ is replaced by a random $\pm1$-valued
+    multiplicative function with mean $|g_2|$, then $g_1=fu$ is handled with
+    Hal\'asz's inequality when the defect $S=\sum_{p\le x}(1-f(p))/p$ is large and
+    with probabilistic prime-power rounding and Markov's inequality when $S$ is
+    bounded.
+  \item \textbf{M02B / Proposition~2.2}
+    (\texttt{CompleteMultReduction.lean},
+    \texttt{complete\_mult\_reduction : ElliottCompletelyMultiplicativeStatement $\to$ ElliottUnitStatement}):
+    reduction from multiplicative to completely multiplicative functions, performed
+    in two steps through the mixed statement that one of the two functions is
+    completely multiplicative. The multiplicative function is expanded as a
+    Dirichlet convolution $g=\tilde g*h$ with $\tilde g$ completely multiplicative
+    and $\tilde g(p)=g(p)$; small divisors are treated residue class by residue class
+    with the completely multiplicative statement, and large divisors are controlled
+    by the Euler-product tail bound $\sum_d |h(d)|d^{-2/3}=O(1)$.
+  \item \textbf{M02C / end of \S2} (\texttt{Normalization.lean},
+    \texttt{normalization : Theorem23Statement $\to$ ElliottCompletelyMultiplicativeStatement}):
+    by complete multiplicativity the pair of affine forms can be rescaled to
+    $(an+b, an+b+h)$ with $a=a_1a_2$, $b=a_2b_1$ and $h=a_1b_2-a_2b_1\ne 0$; the
+    range $x/\log x<\omega\le x$ is then controlled because the short block
+    $x/\omega<n\le\log x$ has harmonic mass $O(\log\log x)=o(\log\omega)$.
+  \item \textbf{M02K / Theorem~2.3} (\texttt{Contradiction.lean}, \texttt{theorem23}):
+    the contradiction argument for the normalised completely multiplicative case
+    $a_1=a_2=a$, $b_1=b$, $b_2=b+h$ with $\omega\le x/\log x$. It assembles:
+    \begin{itemize}
+      \item M02D / Proposition~2.4 (\texttt{ShortSums.lean},
+        \texttt{prop24}): control of short modulated sums
+        $\sum_{x/\omega<n\le x}(Hn)^{-1}\bigl|\sum_{j=1}^H g_1(n+j)e(j\alpha)\bigr|$,
+        using the Matom\"aki--Radziwi{\l}l--Tao and Matom\"aki--Radziwi{\l}l short
+        interval results;
+      \item M02E / Lemma~2.5 (\texttt{AffineInvariance.lean},
+        \texttt{approx\_affine\_invariance}): approximate affine
+        invariance of the logarithmic distribution;
+      \item M02F / Proposition~2.6 and discretisation
+        (\texttt{PrimeAveraging.lean}, \texttt{prop26\_discretized}): averaging over
+        the medium primes $P_H$ and discretisation to the lattice
+        $\varepsilon^2\mathbb Z[i]$;
+      \item M02G / \S3 entropy decrement (\texttt{EntropyDecrement.lean},
+        \texttt{entropy\_decrement} and \texttt{weak\_uniform},
+        Lemmas~3.2 and~3.3): Shannon entropy decrement selecting a scale
+        $H\in[H_-,H_+]$ with small mutual information, plus weak uniform
+        distribution of the prime variable $Y_H$;
+      \item M02H / Lemma~3.5 (\texttt{Hoeffding.lean}, \texttt{hoeffding}):
+        Hoeffding concentration of the decoupled sum around its uniform average;
+      \item M02I / Lemma~3.6 (\texttt{CircleMethod.lean}, \texttt{circle\_method}):
+        the Hardy--Littlewood circle method estimate for the decoupled bilinear sum;
+      \item M02J / Lemma~3.7 (\texttt{RestrictionPrimes.lean},
+        \texttt{restriction\_primes}): the restriction estimate $|\Xi_H|\ll 1$ for
+        the exceptional frequency set, reusing the prime restriction theorem from
+        the upstream dependency \texttt{selberg-sieve} (\texttt{Selberg.RestrictionClaim}).
+    \end{itemize}
+\end{enumerate}
+
+\paragraph{Final assembly.}
+M02L (\texttt{Main.lean}) composes the four implications above into
+\texttt{log\_averaged\_elliott}. It imports only \texttt{UnitReduction},
+\texttt{CompleteMultReduction}, \texttt{Normalization} and \texttt{Contradiction};
+it does not import \texttt{Targets.*}, does not modify \texttt{Specs/} or
+\texttt{Targets/}, and introduces no extra axioms, placeholders or opaque
+computations.
+
+\paragraph{Verification.}
+The locked target \texttt{src/Targets/M02.lean} contains only
+\texttt{theorem verify\_m02\_log\_averaged\_elliott : LogAveragedElliottStatement :=
+ErdosDiscrepancy.Impl.LogAveragedElliott.log\_averaged\_elliott}. Full workspace
+checks (sources, Lean compilation of all modules, and the kernel axiom audit of all
+targets) are run by \texttt{vl.sh check --kind CHECK --wait} and \texttt{vl.sh finish}.
+
+\end{document}

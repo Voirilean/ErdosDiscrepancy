@@ -1,0 +1,104 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D7B2C3: Schur test, duality and assembly of MR Lemma 9}
+The Lean theorem \texttt{integer\_halasz} proves
+\[
+  \texttt{IntegerExpSumVdCStatement} \longrightarrow \texttt{HalaszIntegersStatement},
+\]
+i.e.\ Matom\"aki--Radziwi\l\l, \emph{Multiplicative functions in short
+intervals}, arXiv:1501.04585v4, \S4, Lemma~9 (p.~16), whose proof is
+referred there to Iwaniec--Kowalski, \emph{Analytic Number Theory},
+Theorem~9.6. Throughout, $A(s)=\sum_{n\le N} a_n n^{-it}$,
+$\mathcal T\subset[-T,T]$ is $1$-separated, and we must show
+\[
+  \sum_{t\in\mathcal T}|A(it)|^2 \ll (N+|\mathcal T|\sqrt T)\log 2T
+  \sum_{n\le N}|a_n|^2 .
+\]
+
+\subsection*{1. The transpose second moment (Schur test)}
+Write $Z(\theta)=\sum_{n\le N}n^{i\theta}=\texttt{intExpSum}\ N\ \theta$ and
+$n^{it}=\texttt{nPow}\ t\ n$. For arbitrary complex weights $(b_t)_{t\in S}$
+on a finite set $S$, opening the square and using
+$n^{it}\overline{n^{ir}}=n^{i(t-r)}$ gives the identity
+\[
+  \sum_{n\le N}\Bigl|\sum_{t\in S}b_t n^{it}\Bigr|^2
+  =\sum_{t,r\in S}b_t\overline{b_r}\,Z(t-r),
+\]
+proved in \texttt{second\_moment\_bound} (with the coercion
+$\mathbb R\to\mathbb C$ handled by \texttt{norm\_coe\_real}). Since
+$\|\,\cdot\,\|$ is subadditive and submultiplicative,
+\[
+  \sum_{n\le N}\Bigl|\sum_{t\in S}b_t n^{it}\Bigr|^2
+  \le \sum_{t,r\in S}|b_t|\,|b_r|\,\|Z(t-r)\|.
+\]
+The Schur test (\texttt{schur\_test}) bounds the last quadratic form: for a
+symmetric matrix $(M_{tr})$ with nonnegative entries and row sums
+$\sum_r M_{tr}\le D$, the inequality $|b_t||b_r|\le (|b_t|^2+|b_r|^2)/2$
+and the symmetry $M_{tr}=M_{rt}$ give
+\[
+  \sum_{t,r}x_tx_rM_{tr}\le \tfrac12\sum_{t,r}(x_t^2+x_r^2)M_{tr}
+  \le D\sum_t x_t^2 .
+\]
+Here $M_{tr}=\|Z(t-r)\|$ is symmetric because
+$Z(-\theta)=\overline{Z(\theta)}$ (\texttt{intExpSum\_neg},
+\texttt{norm\_conj\_eq}). Hence with $D$ any bound for all row sums,
+\[
+  \sum_{n\le N}\Bigl|\sum_{t\in S}b_t n^{it}\Bigr|^2\le D\sum_{t\in S}|b_t|^2.
+\tag{1}
+$$
+
+\subsection*{2. The row sums}
+On the diagonal $\|Z(0)\|=N$ (\texttt{norm\_intExpSum\_zero}). Off the
+diagonal $1\le |t-r|\le 2T$, and the pointwise van der Corput bound
+\texttt{IntegerExpSumVdCStatement}, together with
+$\sqrt{|t-r|}\le\sqrt{2T}$ and $\log(2|t-r|)\le\log 4T$, gives
+\[
+  \|Z(t-r)\|\le C\Bigl(\frac{N}{|t-r|}+\sqrt{2T}\,\log 4T\Bigr).
+\tag{2}
+$$
+For the $1$-separated set $S\subset[-T,T]$ and a fixed $t\in S$, split
+$S\setminus\{t\}$ into its right and left halves. On the right half the map
+$r\mapsto\lfloor r-t\rfloor$ is injective (two distinct points of a
+$1$-separated set cannot lie in a common unit interval) and takes values in
+$[1,\lfloor 2T\rfloor]$; hence, reindexing the sum,
+\[
+  \sum_{r>t}\frac1{|t-r|}\le \sum_{1\le k\le \lfloor 2T\rfloor}\frac1k
+  \le 1+\log\lfloor 2T\rfloor\le 1+\log 2T,
+\]
+where the harmonic bound is \texttt{harmonic\_le} (induction, using
+$\log(1+x)\ge x/(1+x)$). The left half is symmetric, so
+(\texttt{sum\_inv\_dist\_le})
+\[
+  \sum_{r\in S,\ r\ne t}\frac1{|t-r|}\le 2(1+\log 2T).
+\tag{3}
+$$
+Combining (2) and (3), every row sum is at most
+\[
+  D=N+C\bigl(2N(1+\log 2T)+|S|\sqrt{2T}\,\log 4T\bigr).
+\tag{4}
+$$
+
+\subsection*{3. Duality}
+Apply \texttt{dirichlet\_transpose\_duality} (MR Lemma~10, card M02D7B2D) to
+the matrix $X=(n^{it})_{n\le N,\,t\in S}$; this is
+\texttt{duality\_finset}, which transports the matrix along
+\texttt{Finset.equivFin} so that the index sets may be the finite sets
+$\{1,\dots,N\}$ and $S$. By (1) the forward hypothesis holds with $D$ as in
+(4), so
+\[
+  \sum_{t\in S}\Bigl|\sum_{n\le N}a_n n^{it}\Bigr|^2
+  \le D\sum_{n\le N}|a_n|^2 .
+\tag{5}
+$$
+Finally $N\le N\log(2T)/\log 2$, $2(1+\log 2T)\le (2/\log 2+2)\log 2T$,
+$\sqrt{2T}\le 2\sqrt T$ and $\log 4T\le 2\log 2T$ (all valid for $T\ge1$),
+so (4) gives
+\[
+  D\le \Bigl(\frac{1+2C}{\log 2}+6C\Bigr)
+  \bigl(N+|S|\sqrt T\bigr)\log 2T ,
+\]
+which inserted in (5) is exactly \texttt{HalaszIntegersStatement} with
+constant $C'=(1+2C)/\log 2+6C$. Note $\log 2T\ge\log 2>0$, so all factors
+are nonnegative; $S=\varnothing$ and $a\equiv 0$ are covered as well.
+\end{document}

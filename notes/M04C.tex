@@ -1,0 +1,24 @@
+\section*{M04C: Lemma 4.1 ($t = O_\varepsilon(X^\delta)$) and Uniform Weighted Second Moment}
+
+This module proves both the uniform versions (\texttt{t\_bound\_uniform}, \texttt{weighted\_moment\_uniform}) required by downstream assembly \texttt{M04H} and the target signatures (\texttt{t\_bound}, \texttt{weighted\_moment}) in \texttt{ErdosDiscrepancy.Impl.BorweinChoiCoons.TBound}.
+
+\subsection*{1. Uniform Lemma 4.1 (\texttt{t\_bound\_uniform})}
+Given $r \ge 1$, $0 < \delta \le 1/2$, and $A \ge 1$, we invoke \texttt{prime\_sum\_lower} from \texttt{M04B} with modulus $r$, exponent $\delta/2$, and $\varepsilon = 1/6$ to obtain constants $c > 0$ and $X_0 \ge 3$ depending only on $r$ and $\delta$. Choosing $X_1$ large enough (in terms of $r, \delta, A, c, X_0$) so that for all $X \ge X_1$ and $Z := 2AX$:
+\begin{enumerate}
+  \item $Z \ge X_0$ and $Z^{\delta/2} \le X^\delta \le X$;
+  \item $c \log\log Z > 4A$;
+  \item $r \le \exp((\log Z)^{5/6})$, so every prime $p \in (\lfloor \exp((\log Z)^{5/6}) \rfloor, \lfloor Z^{\delta/2} \rfloor]$ satisfies $p \nmid r$.
+\end{enumerate}
+Assuming for contradiction that $|t| > (A+1)X^\delta$, the difference $\tau := t' - t$ satisfies $Z^{\delta/2} \le X^\delta < |\tau| \le Z$. Taking $\psi := \chi^{(r)} (\chi'^{(r)})^{-1}$ via \texttt{DirichletCharacter.changeLevel}, every prime $p$ in the interval satisfies $\psi(p) p^{-i\tau} = f_1(p)\overline{f_2(p)}$. Applying the Granville--Soundararajan triangle inequality (\texttt{pretentious\_triangle}) and monotonicity (\texttt{pret1\_mono}) yields $c \log\log Z \le 2A + 2A = 4A$, a contradiction.
+
+\subsection*{2. Uniform Weighted Second Moment (\texttt{weighted\_moment\_uniform})}
+For any $\omega$ with $g(\omega)$ completely multiplicative, the factorisation $g = \tilde\chi \cdot n^{it} \cdot h$ gives $\tilde\chi(n+m)h(n+m) = g(n+m)(n+m)^{-it}$. Splitting the sum in \texttt{Wsum} at $N_0 := \lfloor X^{2\delta} \rfloor$:
+\begin{itemize}
+  \item For $1 \le n \le N_0$, the trivial bound $\|\sum_{m=1}^{H'} \tilde\chi h\|^2 \le 4H^2$ and $\sum_{n=1}^{N_0} 1/n \le 1 + 2\delta\log X$ contribute at most $4H^2 + 8 H^2 \delta \log X \le 12 \log X$.
+  \item For $n > N_0$, the phase perturbation bound $\|(n+m)^{-it} - n^{-it}\| \le |t|m/n$ gives a total error at most $|t|(H')^2 / n \le 4 X^{2\delta}/n < 4$, yielding
+  \[
+    \left\|\sum_{m=1}^{H'} \tilde\chi h(n+m)\right\|^2 \le 2\left\|\sum_{m=1}^{H'} g(n+m)\right\|^2 + 32.
+  \]
+  Using $\sum_{n \ge 1} n^{-(1 + 1/\log X)} \le 2\log X$, the constant $32$ term contributes at most $64 \log X$.
+\end{itemize}
+Hence the $(q,\chi,t)$-independent random variable $F(\omega) := \frac{1}{H}\sum_{H'=H+1}^{2H} \mathrm{Wsum}(g(\omega), X, H')$ satisfies $\mathbb{E}[F] \le 8 C^2 \log X$ (by \texttt{integral\_tsum} and the $L^2$ hypothesis on partial sums of $g$). Applying Markov's inequality to $F$ at threshold $(16 C^2/\varepsilon)\log X$ and removing a measurable null superset of $\{\omega : \neg\mathrm{IsCompletelyMultiplicative}(g(\omega))\}$ produces a single measurable event $E$ with $\mu(E^c) \le \varepsilon$ on which the desired bound $((32 C^2 + 96)/\varepsilon)\log X$ holds uniformly for all $q, \chi, t$ with $|t| \le A X^\delta$.

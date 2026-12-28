@@ -25,6 +25,8 @@ import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.VKDirichlet.ExpSumLargeL
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.VKDirichlet.HurwitzGrowth
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.VKDirichlet.LogDeriv
 import ErdosDiscrepancy.Impl.BorweinChoiCoons.PrimeSums.VKDirichlet.ZeroFreeRegion
+import ErdosDiscrepancy.Impl.BorweinChoiCoons.TBound
+import ErdosDiscrepancy.Impl.BorweinChoiCoons.TBound.Aux
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.ArithD
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.ArithJ
 import ErdosDiscrepancy.Impl.CaseS3Aux.CaseS3Aux.CauchySchwarz

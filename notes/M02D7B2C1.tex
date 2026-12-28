@@ -1,0 +1,153 @@
+\section{Card M02D7B2C1: blockwise van der Corput bound for integer exponential sums}
+
+\subsection{Statement}
+
+File \texttt{Impl/LogAveragedElliott/ShortSumsAux/HighFreqMeanSquare/MeanValue/IntegerVdcBlock.lean}
+proves the pinned statement \texttt{IntegerVdCBlockStatement} of
+\texttt{Specs/IntegerHalaszAux.lean} via the theorem \texttt{integer\_vdc\_block}
+(the target \texttt{Targets/M02D7B2C1.lean} is exactly this constant).
+
+Writing $M=B-A$, the statement reads: there is a constant $C>0$ (we take $C=1000$) such that for
+all $\theta\ge 1$ and all integers $1\le A$ with $2A\le B\le 2A+1$,
+\[
+\Bigl\|\sum_{A<n\le B} n^{i\theta}\Bigr\|
+ \le
+ \begin{cases}
+ C\,M/\theta, & 2\theta\le A \quad\text{(slow phase)},\\[2mm]
+ C\bigl(\sqrt{M}+\sqrt{\theta}+\sqrt{M\log (2M)}\bigr), & A<2\theta \quad\text{(fast phase)}.
+ \end{cases}
+\]
+Here $n^{i\theta}=e^{i\theta\log n}$, i.e.\ the Dirichlet polynomial $\texttt{mrDirPoly}$ with
+$a\equiv 1$; this is the integer analogue of the exponential-sum input to
+Matom\"aki--Radziwi\l\l, \emph{Multiplicative functions in short intervals}
+(arXiv:1501.04585v4, Lemma~9), and of Iwaniec--Kowalski, \emph{Analytic Number Theory},
+Theorem~9.6.
+
+\subsection{Notation and identification of the phase}
+
+We set $g:=\texttt{logPhase}(-\theta)\,0$, i.e.\ $g(x)=\frac{\theta}{2\pi}\log x$
+(\texttt{intPhase\_apply}), so that
+\[
+n^{i\theta}=\texttt{expPhase}(g\,n)
+\]
+(\texttt{exp\_int\_eq\_expPhase}, \texttt{int\_sum\_eq}); recall
+$\texttt{expPhase}(x)=e^{2\pi i x}$. The two mainline tools are
+\[
+\texttt{kusmin\_landau}:\quad \|g'\|\in[\rho,\tfrac12]\ \text{monotone}\ \Longrightarrow\
+ \Bigl\|\sum_{A<n\le B}e(g n)\Bigr\|\le \frac{16}{\rho},
+\]
+and the Weyl differencing inequality \texttt{weyl\_differencing}, both taken from
+\texttt{HighFreqAux/VKZeroFreeAux/ExpSumMidLambdaAux/KusminLandau.lean}.
+
+\subsection{The slow case $2\theta\le A$}
+
+Since $g'(x)=\frac{\theta}{2\pi x}$ (\texttt{deriv\_intPhase}) is positive and antitone on
+$[A,B]\subseteq[1,\infty)$, and since $2\theta\le A$ gives
+$|g'|\le \frac{\theta}{2\pi A}\le\frac1{4\pi}\le\frac12$, the Kusmin--Landau hypotheses
+\texttt{KLPhase} hold on $[A,B]$ with $\rho=\frac{\theta}{2\pi B}$
+(\texttt{KLPhase\_intPhase\_slow}). Hence
+\[
+\Bigl\|\sum_{A<n\le B}n^{i\theta}\Bigr\|\le \frac{16}{\rho}=\frac{32\pi B}{\theta}
+ \le \frac{64\pi M}{\theta},
+\]
+where $B\le 2M$ because $A\le M$ (a consequence of $2A\le B$). Since $64\pi\le 1000$, this gives
+the claimed bound with $C=1000$.
+
+\subsection{The fast case $A<2\theta$}
+
+\subsubsection{Trivial sub-cases}
+
+If $M=1$ the sum has a single term of modulus $1$, so the bound $\|\cdot\|\le M=\sqrt M$ suffices.
+If $\pi M^{2}/(2\theta)<1$ then $M^{2}<2\theta/\pi<\theta$, so $M<\sqrt\theta$ and again the
+trivial bound $\|\cdot\|\le M$ (\texttt{norm\_sum\_intPhase\_le}) suffices.
+
+\subsubsection{Weyl differencing}
+
+In the remaining case put
+\[
+ H:=\min\bigl(\lfloor M/2\rfloor,\ \lfloor \pi M^{2}/(2\theta)\rfloor\bigr)\ \ge 1 .
+\]
+Then $1\le H\le M$ and $H\le \pi M^{2}/(2\theta)$, so \texttt{weyl\_differencing} with
+$a\,n=e(g\,n)$ (note $\|a\,n\|=1$) gives
+\[
+\|S\|^{2}\le \frac{2M}{H}\Bigl(M+2\sum_{1\le d\le H-1}\|T_{d}\|\Bigr),
+\qquad
+T_{d}=\sum_{A<n\le B-d}e\bigl(g(n+d)-g(n)\bigr),
+\]
+where we used \texttt{starRingEnd\_expPhase} ($\overline{e(x)}=e(-x)$) and
+\texttt{expPhase\_add} to rewrite $a(n+d)\overline{a(n)}$ as $e(\delta_{d}g\,n)$.
+
+\subsubsection{Kusmin--Landau on the shifted phases}
+
+For $1\le d\le H-1$ the difference phase $\delta_{d}g(x)=g(x+d)-g(x)$ satisfies
+\[
+\delta_{d}g'(x)=-\frac{\theta d}{2\pi x(x+d)}
+\]
+(\texttt{abs\_deriv\_intPhase}, \texttt{deriv\_delta} of \texttt{LogPhaseDiff.lean}), whose
+absolute value is antitone in $x$. Since $d\le H-1$ forces $H\ge2$, hence $M\ge4$ and
+$A\ge M-1\ge3$, we have $\theta d\le \pi M^{2}/2\le \pi A^{2}$ and therefore
+\[
+\frac{\theta d}{2\pi B^{2}}\ \le\ |\delta_{d}g'(x)|\ \le\ \frac{\theta d}{2\pi A^{2}}\ \le\ \frac12
+\qquad (x\in[A,B-d]),
+\]
+using $x(x+d)\le B^{2}\le 4M^{2}\le 5M^{2}$ and $M^{2}\le 2A^{2}$.
+Thus \texttt{KLPhase} holds for $\delta_{d}g$ on $[A,B-d]$ with $\rho_{d}=\theta d/(2\pi B^{2})$
+(\texttt{KLPhase\_delta\_intPhase}), and Kusmin--Landau yields
+\[
+\|T_{d}\|\le \frac{16}{\rho_{d}}=\frac{32\pi B^{2}}{\theta d}.
+\]
+
+\subsubsection{Summation over the shifts}
+
+The classical harmonic bound $\sum_{d\le H-1}1/d\le 1+\log H$ is proved in this file
+(\texttt{one\_div\_le\_log\_sub\_log}, \texttt{sum\_log\_telem}, \texttt{harmonic\_range},
+\texttt{harmonic\_bound}) by telescoping $1/(i+2)\le \log(i+2)-\log(i+1)$, which follows from
+$\log x\le x-1$. Combining,
+\[
+\|S\|^{2}\le \frac{2M^{2}}{H}+\frac{512\pi M^{3}(1+\log H)}{H\theta},
+\]
+where $B^{2}\le 4M^{2}$ was used (\texttt{fast\_core}, inequality \texttt{hcomb}).
+
+\subsubsection{The two regimes for $H$}
+
+Writing $u=1+\log H$ and using $H\le M/2\le M$ together with
+$\log M\le\log(2M)$, we get $Mu\le M+M\log(2M)$.
+
+\emph{If $M/4\le H$:} then $2M^{2}/H\le 8M$, and since also $\theta>M/4$ (which follows from
+$A<2\theta$ together with $A\ge M/2$ in the case $M\ge2$) we get $H\theta\ge M^{2}/16$, whence
+\[
+\frac{512\pi M^{3}u}{H\theta}\le 8192\pi\,Mu\le 8192\pi\bigl(M+M\log(2M)\bigr).
+\]
+
+\emph{If $\pi M^{2}/(2\theta)<H+1$:} then $M^{2}<4\theta H/\pi$, so $2M^{2}/H\le 3\theta$ and
+\[
+\frac{512\pi M^{3}u}{H\theta}<2048\,Mu\le 2048\bigl(M+M\log(2M)\bigr).
+\]
+
+In both regimes
+\[
+\|S\|^{2}\le 40000\bigl(M+\theta+M\log(2M)\bigr).
+\]
+
+\subsubsection{Conclusion}
+
+Finally $(\sqrt M+\sqrt\theta+\sqrt{M\log(2M)})^{2}\ge M+\theta+M\log(2M)$ because the cross terms
+are nonnegative and $\log(2M)\ge0$ for $M\ge1$; hence
+$\|S\|\le 200\,(\cdots)\le 1000\,(\cdots)$ by \texttt{sq\_le\_sq\_0}.
+
+\subsection{Constants}
+
+No attempt was made to optimise constants: the proof only needs \emph{some} absolute $C$, and
+$C=1000$ is comfortable ($64\pi\approx 201$ in the slow case, $\sqrt{40000}=200$ in the fast case).
+
+\subsection{Literature}
+
+The decomposition into a first-derivative regime and a Weyl-differencing regime, the choice
+$H=\min(\lfloor M/2\rfloor,\lfloor \pi M^{2}/(2\theta)\rfloor)$, and the final shape
+$\sqrt M+\sqrt\theta+\sqrt{M\log M}$ follow
+Matom\"aki--Radziwi\l\l, \emph{Multiplicative functions in short intervals},
+arXiv:1501.04585v4, Lemma~9 (see also Iwaniec--Kowalski, Theorem~9.6, for the standard
+van der Corput bounds on $n^{it}$). The Kusmin--Landau and Weyl differencing building blocks are
+quoted from the mainline modules
+\texttt{.../VKZeroFreeAux/ExpSumMidLambdaAux/KusminLandau.lean} and
+\texttt{.../ExpSumMidLambdaAux/LogPhaseDiff.lean} of this project.

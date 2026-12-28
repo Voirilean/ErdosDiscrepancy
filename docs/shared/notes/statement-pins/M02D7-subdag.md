@@ -124,10 +124,20 @@ Shared definitions and all proposition pins are in `HighFreqMeanSquare/Defs.lean
 | `M02D7G` | `HighFreqMeanSquare/Section83.lean` | `HighFreqUBoundStatement` | `M02D7A`, `M02D7B`, `M02D7C`, `M02D7D` (+ `M02D6`) | MR §8.3, pp. 27–29 with MRT Lemma A.5 |
 | `M02D7H` | `HighFreqMeanSquare/Main.lean` | `HighFreqMeanSquareStatement` (assembly) | `M02D7A`, `M02D7F`, `M02D7G` | MR §8.4, p. 29 / MRT Prop. A.3 |
 
-The parent `M02D7` wrapper (`HighFreqMeanSquare.lean`) imports
-`HighFreqMeanSquare/Main.lean` and restates
+The split was accepted in traditional (non-experimental) mode **without**
+`reductionFiles`; hence the parent `M02D7` wrapper `HighFreqMeanSquare.lean` is not
+in mainline yet.  Once all children complete, the parent card becomes claimable and its
+session should write
 `theorem high_freq_mean_square : HighFreqMeanSquareStatement :=
-highFreqMeanSquareMain`.
+  highFreqMeanSquareMain.1`
+(a ready draft is `docs/shared/notes/M02D7/HighFreqMeanSquare-wrapper.lean`; a draft
+`notes/M02D7.tex` is `docs/shared/notes/M02D7/M02D7.tex`).
+
+The child split staged statement constants as ephemeral `sorry` definitions in
+`stubFiles` (so `SPLIT_TYPECHECK` builds targets); these are discarded when the split is
+accepted and `M02D7A` must write the real definitions with the *actual* proposition
+bodies from `docs/shared/notes/M02D7/Defs-draft.lean`, not `sorry`.  All other child
+target types are pinned by the names in that draft.
 
 ### Child details and proof routes
 
@@ -240,7 +250,10 @@ highFreqMeanSquareMain`.
   `X e^{-v/H_U} ≥ √X` for `X ≥ X_min` (since `e^{v/H_U} ≤ Q_U ≪ √X`).
 
 * **M02D7H (`Main.lean`)**.  Prove
-  `highFreqMeanSquareMain : HighFreqMeanSquareStatement` (MR §8.4, p. 29):
+  `highFreqMeanSquareMain : HighFreqMeanSquareStatement ∧ HighFreqMeanSquareDefsStatement`
+  (the second component is `⟨mainProof, highFreqMeanSquareDefs⟩`, re-exporting the
+  M02D7A API; the conjunction form is used because SPLIT_TYPECHECK rejects a child
+  target definitionally equal to the parent target).  Main component (MR §8.4, p. 29):
   obtain constants from `M02D7F` and `M02D7G`; for every `t ∈ [-T,T]`, either
   `t ∈ mrTjSet ... j` for some `1≤j≤J` or `t ∈ mrUSet ... J` (by definition),
   hence on `highFreqT1`

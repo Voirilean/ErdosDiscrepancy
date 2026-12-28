@@ -1,0 +1,26 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D7B2D: finite complex matrix duality}
+The Lean theorem \texttt{dirichlet\_transpose\_duality} proves
+\texttt{DualityPrincipleStatement}, the forward-to-transpose implication
+in Matom\"aki and Radziwi\l\l, \emph{Multiplicative functions in short
+intervals}, arXiv:1501.04585v4, \S4, Lemma~10 (p.~17).
+
+Given \(b\), put \(y=X^{\mathsf T}b\), \(a=\overline y\) componentwise,
+and \(z=Xa\). Write \(Y=\sum_j|y_j|^2\), \(B=\sum_i|b_i|^2\), and
+\(Z=\sum_i|z_i|^2\). Exchanging the two finite sums in the bilinear
+pairing gives
+\[
+ \sum_i b_i z_i = \sum_j a_j y_j = Y .
+\]
+The triangle inequality and Cauchy--Schwarz applied to the real
+sequences of moduli give
+\[
+ Y^2 \le \left(\sum_i |b_i|\,|z_i|\right)^2 \le BZ \le BDY,
+\]
+where \(Z\le DY\) follows from the forward bound and
+\(|a_j|=|y_j|\). If \(Y>0\), cancel \(Y\). If \(Y=0\), the conclusion
+\(Y\le DB\) follows from \(D,B\ge 0\). Empty index sets are covered
+by the same finite-sum identities.
+\end{document}

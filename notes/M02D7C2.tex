@@ -1,0 +1,39 @@
+\section*{Card \texttt{M02D7C2}: MR §4 Lemmas 8 and 11}
+
+We prove \texttt{DirichletLargeValueStatement -> PrimeLargeValueStatement} in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqMeanSquare/PrimeLargeValue.lean}.
+
+\subsection*{1. Prime Large-Value Theorem (MR Lemma 8)}
+Given \texttt{WellSpacedLargeValueStatement} (MR Lemma 7) with constant $C_7 > 0$ and a
+$1$-separated set $S \subseteq [-T, T]$ on which $|P(1+it)| \ge V^{-1}$, where
+\[
+  P(1+it) = \sum_{\substack{P \le p \le 2P \\ p \text{ prime}}} \frac{a_p}{p^{1+it}}, \qquad |a_p| \le 1,
+\]
+we raise $P(1+it)$ to the $k$-th power for $k = 1$ (when $T < P$) or
+$k = \lceil \log T / \log P \rceil$ (when $P \le T$). Expanding the $k$-th power gives
+$P(1+it)^k = \sum_{1 \le n \le \lfloor (2P)^k \rfloor} (b_n / n) n^{-it}$, where each $b_n$
+is supported on products of $k$ primes in $[P, 2P]$ and satisfies $|b_n| \le k!$ by unique
+prime factorization. Combining this with Chebyshev's bound
+$\sum_{P \le p \le 2P} p^{-2} \le 3 / (P \log P)$ (from \texttt{chebyshevTheta\_le\_real})
+yields
+\[
+  |S| \le C_7 V^{2k} (T + (2P)^k) \log(2(2P)^k) \, k! \left(\frac{3}{P \log P}\right)^k.
+\]
+Splitting into the regimes $T < P$, $T \le e^{e^{21}}$ (bounded directly by $|S| \le 2T+1$),
+and $P \le T$ with $T > e^{e^{21}}$ (splitting $k \le 2$ vs.\ $k \ge 3$) yields
+\[
+  |S| \le C \, T^{(2 \log V)/\log P} V^2 \exp\!\left(\frac{2 \log T}{\log P} \log\log T\right).
+\]
+
+\subsection*{2. Hal\'asz Inequality for Primes (MR Lemma 11)}
+For the $p^{-1}$-normalized prime Dirichlet polynomial \texttt{mrPrimeDyadicPoly},
+Cauchy--Schwarz gives
+\[
+  |P(1+it)|^2 \le \left(\sum_{P \le p \le 2P} \frac{|a_p|^2}{\log p}\right)
+  \left(\sum_{P \le p \le 2P} \frac{\log p}{p^2}\right)
+  \le 2 \sum_{P \le p \le 2P} \frac{|a_p|^2}{\log p},
+\]
+since $\log p \le \log(2P) \le P$ for $P \ge 2$ and $|\{p \in [P, 2P]\}| \le 2P$.
+Summing over $t \in S$, the case $T \le e^2$ follows from $|S| \le 2T + 1 \le 17$ and $P \ge 2$,
+while for $T > e^2$ we have $D = (\log T)^{2/3}(\log\log T)^{1/3} > 1$, so
+$P \exp(-\log P / D) (\log T)^2 \ge 4$, giving the stated bound with $C = 17$.

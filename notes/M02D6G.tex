@@ -1,0 +1,59 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Card M02D6G: MRT Lemma A.5 (Ramar\'e-weighted Hal\'asz estimate)}
+
+This card implements
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqHalasz.lean}
+and proves
+\[
+\mathtt{high\_freq\_ramare\_halasz} : \mathtt{HighFreqHalaszStatement}.
+\]
+
+\paragraph{Formal statement.}
+For every $\varepsilon>0$ there exist $C>0$ and $X_{\min}>1$ such that, for all
+complex completely multiplicative $1$-bounded $f:\mathbb N\to\mathbb C$, arbitrary prime-sieve
+predicate $\mathtt{keepPrime}$, scales $X\ge X_{\min}$ and
+$\sqrt X\le X'\le X$, and $2\le P\le Q\le X'$, if $t_1\in[-X,X]$ minimises
+$\mathtt{primeDist}\, f\cdot X$ on $[-X,X]$ and $|t|\le X/2$ satisfies
+$M(f;X)\ge\frac18\log\log X$ or $\log X^{1/16}<|t-t_1|$, then
+\[
+\Big\|\sum_{X'\le n\le 2X'}
+ \frac{\mathtt{sieveFn}(\mathtt{keepPrime},n)\,f(n)\,n^{-(1+it)}}
+      {\#\{p\in[P,Q]:p\mid n\}+1}\Big\|
+ \le C\Big(
+   \frac{\log Q}{(\log X)^{\frac16-\frac{1}{3\pi}-\varepsilon}\log P}
+   +\log X\exp\!\Big(-\frac{\log X'}{3\log Q}
+       \log\frac{\log X'}{\log Q}\Big)\Big).
+\]
+
+\paragraph{Paper reference.}
+This is Lemma A.5 of K.~Matom\"aki, M.~Radziwi\l\l{} and T.~Tao,
+\emph{An averaged form of Chowla's conjecture},
+arXiv:1503.05121v3, Appendix A, pp.~23--24, following the proof of
+K.~Matom\"aki and M.~Radziwi\l\l, \emph{Multiplicative functions in short intervals},
+arXiv:1501.04585v4, Lemma 3 (pp.~12--13), adapted to complex $1$-bounded completely
+multiplicative $f$.
+
+\paragraph{Proof outline.}
+Set $\varepsilon'=\min(\varepsilon/8,1/100)$, $T=(\log X)^{1/16}/4$ and
+$M_1=(\frac16-\frac{1}{3\pi}-2\varepsilon')\log\log X'$.
+\begin{enumerate}
+\item For $|u-t|\le2T$ either the branch of M02D6D applies directly or
+$|u-t_1|>(\log X)^{1/16}/2$; M02D6D at scale $X$, transferred to $X'$
+using Mertens' prime reciprocal estimate, gives
+$\mathbb D(f\cdot \mathtt{sieveFn}(\mathtt{keepPrime}'),p^{iu};X')^2\ge M_1$,
+where $\mathtt{keepPrime}'$ additionally excludes primes in $[P,Q]$.
+\item Split $n=n_1n_2$, with $n_1$ carrying the prime powers with primes in $[P,Q]$.
+In the region $n_1\le X'^{3/4}$ the inner sum over $n_2$ is bounded with the
+interval Hal\'asz theorem M02D6E at $Y=X'/n_1\ge X'^{1/4}$; summation over $n_1$
+uses the Euler-product ratio bound M02D6F and absorbs the error terms into
+$O((\log X)^{-c})$ with $c=\frac16-\frac{1}{3\pi}-\varepsilon$.
+\item In the region $n_1>X'^{3/4}$ one has $n_2\le 2X'^{1/4}$; the trivial bound
+$1/(n_1n_2)$ and the Dickman smooth-number bound M02D6F over dyadic blocks give
+the second term.
+\end{enumerate}
+The final assembly combines the two regions and absorbs all constants into the
+single constant $C$. A small boundary correction at the left endpoint of the
+dyadic interval is controlled by $2X'^{-1/4}\le 2X^{-1/8}\ll(\log X)^{-c}$.
+\end{document}

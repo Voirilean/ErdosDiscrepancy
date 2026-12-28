@@ -1,0 +1,112 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\title{M02D6C3: Assembly of MRT Lemma A.4(ii), large-shift case (\texttt{LargeShiftStatement})}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Module and target}
+
+Module \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.Equidistribution}
+(namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux}).
+
+The locked target \texttt{src/Targets/M02D6C3.lean} is
+\begin{verbatim}
+theorem verify_m02d6c3 : LargeShiftStatement :=
+  large_shift_equidistribution
+\end{verbatim}
+
+\section*{Statement (kept verbatim from the split skeleton)}
+
+\texttt{LargeShiftStatement} is
+\[
+  \forall \varepsilon \in (0, 1/4),\ \exists C, X_{\min} \in \mathbb{R},\
+  C > 0 \ \wedge\ X_{\min} > 1 \ \wedge\
+  \forall X \ge X_{\min},\ \forall \alpha,\
+  (\log X)^{20} < |\alpha| \le 2X \implies
+\]
+\[
+  \Bigl(1 - \frac{2}{\pi}\Bigr)\,
+    \log \frac{\log X}{(\log X)^{2/3+\varepsilon}} - C
+  \ \le\
+  \sum_{\substack{Y < p \le X \\ p \text{ prime}}}
+    \frac{1 - |\cos(\alpha \log p / 2)|}{p},
+  \qquad Y := \exp\bigl((\log X)^{2/3+\varepsilon}\bigr).
+\]
+This is Matom\"aki--Radziwi\l\l--Tao, \emph{An averaged form of Chowla's conjecture},
+arXiv:1503.05121v3, Appendix~A, Lemma~A.4(ii), eq.~(A.5) (p.~23), in the large-shift case
+$|t - t_1| > (\log X)^{20}$.
+
+\section*{Proof outline}
+
+Fix $0 < \varepsilon < 1/4$ and put $\theta := 2/3 + \varepsilon \in (2/3, 11/12)$.
+
+\begin{enumerate}
+\item \textbf{Uniform absolute prime exponential sum bound.}
+  From the twisted Perron / Vinogradov--Korobov proof of card \texttt{M02D6C2B}
+  (\texttt{PrimeExpSumPerron.lean}) we extract the uniform-in-$X$ bound
+  \[
+    \Bigl\|\sum_{e^{(\log X)^\theta} < p \le X} p^{-1 + i\tau}\Bigr\| \le C_A
+  \qquad (X \ge X_1,\ (\log X)^{20} \le |\tau| \le X^2/4),
+  \]
+  with $C_A \ge 0$ independent of $X$ and $\tau$
+  (\texttt{prime\_exp\_sum\_abs\_aux}, \texttt{prime\_exp\_sum\_abs}).
+  This is the same proof as \texttt{prime\_exp\_sum\_perron}, stopped immediately after
+  \texttt{twisted\_prime\_reciprocal\_sum\_le\_of\_chebyshev} (which yields an absolute constant)
+  and before the final Mertens normalization step.  The key feature is that the twisted
+  Chebyshev estimate $|\sum_{n \le N} \Lambda(n) n^{-i\tau}| \le N/(\log N)^2$ and the contour
+  shift estimates are uniform in the parameter $A$ (the bound $|\tau| \le A X$ only enters
+  through the geometric condition $A \le X/4$, which for $A = X/4$ is automatic).
+  This strengthening is needed because the $\eta$-normalized statement
+  \texttt{PrimeExpSumStatement} of card \texttt{M02D6C2} has a threshold $X_0$ depending on
+  $\eta$, whereas the Erd\H{o}s--Tur\'an step below must be applied with a Fourier height and
+  truncation error depending on $X$.
+\item \textbf{Mertens' theorem for the shifted interval.}
+  Apply \texttt{Selberg.mertens\_prime\_reciprocal\_interval} with
+  $a = \exp((\log X)^\theta)$ and $b = X$.  Since $\log a = (\log X)^\theta$,
+  \[
+    W := \sum_{e^{(\log X)^\theta} < p \le X} \frac{1}{p}
+    = \log\frac{\log X}{(\log X)^\theta} + O((\log X)^{-\theta})
+    = \log\frac{\log X}{(\log X)^\theta} + O(1),
+  \]
+  and in particular $|W - L(X)| \le C_M$ with
+  $L(X) := \log\bigl(\log X / (\log X)^\theta\bigr) = (1-\theta)\log\log X$.
+\item \textbf{Weighted Erd\H{o}s--Tur\'an equidistribution.}
+  Let $S$ be the primes in $(e^{(\log X)^\theta}, X]$, $w(p) := 1/p$,
+  $x(p) := \alpha \log p / 2$, $W = \sum_{p \in S} w(p)$, and choose
+  $H := \lceil W \rceil + 1$ and $\delta := C_A / W$.
+  For $n \in \mathbb{Z} \setminus \{0\}$ with $|n| \le H$ we have
+  $(\log X)^{20} < |\alpha| \le |n\alpha| \le H \cdot 2X \le X^2/16$,
+  and the summand identity
+  $\frac{1}{p} e^{2 i n x(p)} = p^{-1 + i n\alpha}$ together with the absolute bound gives
+  \[
+    \Bigl\|\sum_{p \in S} w(p) e^{2 i n x(p)}\Bigr\| \le C_A = \delta W .
+  \]
+  Hence \texttt{PhaseExpSumSmall} $S\ w\ x\ H\ \delta$ holds, and
+  \texttt{weighted\_cosine\_equidist} (card \texttt{M02D6C1}) yields
+  \[
+    \Bigl|\frac{1}{W}\sum_{p \in S} w(p) |\cos x(p)| - \frac{2}{\pi}\Bigr|
+      \le C\Bigl(\frac{1}{H} + \delta\Bigr).
+  \]
+\item \textbf{Conclusion.}
+  Since $1/H \le 1/W$ and $\delta W = C_A$,
+  \[
+    \sum_{p \in S} \frac{1 - |\cos(\alpha \log p / 2)|}{p}
+      = W - \sum_{p \in S} w(p)|\cos x(p)|
+      \ge \Bigl(1 - \frac{2}{\pi}\Bigr) W - (1+C_A) C.
+  \]
+  Using $W \ge L(X) - C_M$ gives the claim with
+  $C := (1 - 2/\pi) C_M + (1 + C_A) C$ and a threshold $X_{\min}$ incorporating
+  $X_1$, $16384$, and the condition $(1-\theta)\log\log X \ge C_M + 1$.
+\end{enumerate}
+
+\section*{Alignment and formalization notes}
+
+All analytic inputs are the mainline modules \texttt{ErdosTuran.lean} (card \texttt{M02D6C1}),
+\texttt{PrimeExpSumPerron.lean} (card \texttt{M02D6C2B}, whose proof is replicated in this
+module as the private lemmas of Part~1--2 so as to expose the uniform absolute bound), and
+\texttt{SelbergSieve...Mertens} for Mertens' theorem.  No \texttt{Targets} import, no
+\texttt{sorry}/\texttt{axiom}/\texttt{native\_decide}/\texttt{implemented\_by} is used.
+The file is checked with the project axiom audit.
+\end{document}

@@ -1,0 +1,151 @@
+% Notes for maintenance card FIX_M02D7D_BUCHBART_STATEMENT
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\usepackage[margin=1in]{geometry}
+\title{Maintenance note: repairing \texttt{BuchstabDecompositionStatement}\\
+to MR Lemma 12 (error-term bracket and the degenerate case $P=Q$)}
+\author{Voirilean maintenance session \texttt{FIX\_M02D7D\_BUCHBART\_STATEMENT}}
+\date{}
+\begin{document}
+\maketitle
+
+\section*{Reference}
+K.~Matom\"aki and M.~Radziwi\l\l, \emph{Multiplicative functions in short
+intervals}, arXiv:1501.04585v4, Lemma~12, p.~19
+(\texttt{docs/shared/papers/MatomakiRadziwill2015-MultiplicativeShortIntervals.pdf}).
+The paper states, for bounded sequences $a_m,b_m,c_p$ with $a_{mp}=b_mc_p$
+whenever $p\nmid m$ and $P\le p\le Q$,
+\[
+  \int_T \Big|\sum_{X\le n\le 2X}\frac{a_n}{n^{1+it}}\Big|^2 dt
+  \ll H\log\frac{Q}{P}\times
+    \sum_{j\in I}\int_T |Q_{j,H}(1+it)R_{j,H}(1+it)|^2 dt
+  +\frac{T+X}{X}\Bigl(\frac1H+\frac1P+
+    \sum_{\substack{X\le n\le 2X\\ (n,\prod_{P\le p\le Q}p)=1}}\frac{|a_n|^2}{n}\Bigr),
+\]
+where $I=\{\lfloor H\log P\rfloor\le j\le H\log Q\}$.  In particular the factor
+$(T+X)/X$ multiplies the \emph{whole} bracket $(1/H+1/P+\text{coprime sum})$:
+the terms $1/H$ and $1/P$ are additive boundary errors, not coefficients of the
+coprime sum.
+
+\section*{The two defects in the old definition}
+The old \texttt{BuchstabDecompositionStatement} in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqMeanSquare/Defs.lean}
+(lines 252--268) read
+\begin{verbatim}
+        C * (H * Real.log (Q / P) *
+              ∑ v ∈ mrI H P Q,
+                ∫ t in (-T)..T,
+                  ‖mrQPoly c P Q (v : ℝ) H ((1 : ℂ) + (t : ℂ) * Complex.I) *
+                    mrRPoly b P Q (v : ℝ) H X ((1 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2
+            + ((T + X) / X + 1 / H + 1 / P) * mrNoIntervalPrimeSum a P Q X)
+\end{verbatim}
+and had two independent defects:
+\begin{enumerate}
+  \item \emph{Wrong parenthesis in the error term:} the old file wrote
+    $\bigl((T+X)/X + 1/H + 1/P\bigr)\cdot(\text{coprime sum})$, whereas MR
+    Lemma~12 has $(T+X)/X\cdot\bigl(1/H+1/P+\text{coprime sum}\bigr)$.  In the
+    old form, whenever the coprime sum vanishes the whole error term vanishes
+    as well.
+  \item \emph{Degeneracy at $P=Q$:} the main-term coefficient
+    $H\log(Q/P)$ vanishes when $P=Q$, so with a vanishing coprime sum the old
+    right-hand side collapses to $0$.
+\end{enumerate}
+
+\section*{Machine-verified counterexample to the old definition}
+Card \texttt{M02D7D} (whose target only referred to
+\texttt{BuchstabDecompositionStatement} by name) received three independent
+machine refutations (Lean~4 kernel, \texttt{trustLevel 0}, no \texttt{sorry}),
+recorded as \texttt{INVALID\_STATEMENT}, which drove \texttt{M02D7D} into
+\texttt{ERROR} and triggered the rollback of the split of \texttt{M02D7}.
+The counterexample is:
+\[
+  H=1,\quad P=Q=2,\quad X=2,\quad T=1,\qquad
+  a_n=\mathbf 1_{n=2},\quad b_m=\mathbf 1_{m=1},\quad c_p=1.
+\]
+All premises hold: $1\le H$, $1\le P\le Q$, $1\le T$, $1\le X$; all three
+sequences are bounded by $1$; and for the only prime $p$ with $2\le p\le 2$,
+namely $p=2$, and $m$ with $2\nmid m$ one has $a(2m)=b(m)c(2)$
+(if $m=1$ both sides equal $1$; if $m\ge 3$ is odd both sides are $0$).
+The left-hand side equals
+\[
+  \int_{-1}^{1}\Big\|\frac{1}{2^{1+it}}\Big\|^2 dt
+  =\int_{-1}^{1}\frac14\,dt=\frac12 .
+\]
+For the old right-hand side, $\log(Q/P)=\log 1=0$ kills the main term, and
+$\mathrm{mrNoIntervalPrimeSum}\;a\;2\;2\;2=0$ because among $n\in\{2,3,4\}$
+the only index with $a_n\ne0$ is $n=2$, which is divisible by the prime
+$2\in[P,Q]$.  Hence the old inequality asserts $\frac12\le 0$, a contradiction.
+
+\section*{The repair}
+Only the body of \texttt{BuchstabDecompositionStatement} in
+\texttt{Defs.lean} is changed, in exactly two places:
+\begin{enumerate}
+  \item line 263, main-term coefficient
+    \texttt{H * Real.log (Q / P) *} $\mapsto$
+    \texttt{(H * Real.log (Q / P) + 1) *};
+  \item line 268, error term
+    \texttt{+ ((T + X) / X + 1 / H + 1 / P) * mrNoIntervalPrimeSum a P Q X)}
+    $\mapsto$
+    \texttt{+ (T + X) / X * (1 / H + 1 / P + mrNoIntervalPrimeSum a P Q X))}.
+\end{enumerate}
+The corrected definition is
+\begin{verbatim}
+/-- MR Lemma 12: Buchstab/Ramaré decomposition of a Dirichlet polynomial. -/
+def BuchstabDecompositionStatement : Prop :=
+  ∃ C : ℝ, 0 < C ∧
+    ∀ (H P Q X T : ℝ) (a b c : ℕ → ℂ),
+      1 ≤ H → 1 ≤ P → P ≤ Q → 1 ≤ T → 1 ≤ X →
+      (∀ n, ‖a n‖ ≤ 1) → (∀ n, ‖b n‖ ≤ 1) → (∀ n, ‖c n‖ ≤ 1) →
+      (∀ (m p : ℕ), p.Prime → P ≤ (p : ℝ) → (p : ℝ) ≤ Q → ¬ p ∣ m →
+        a (m * p) = b m * c p) →
+      (∫ t in (-T)..T,
+          ‖∑ n ∈ Finset.Icc ⌊X⌋₊ ⌊2 * X⌋₊,
+              a n / (n : ℂ) ^ ((1 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2) ≤
+        C * ((H * Real.log (Q / P) + 1) *
+              ∑ v ∈ mrI H P Q,
+                ∫ t in (-T)..T,
+                  ‖mrQPoly c P Q (v : ℝ) H ((1 : ℂ) + (t : ℂ) * Complex.I) *
+                    mrRPoly b P Q (v : ℝ) H X ((1 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2
+            + (T + X) / X * (1 / H + 1 / P + mrNoIntervalPrimeSum a P Q X))
+\end{verbatim}
+Every other token of \texttt{Defs.lean} is unchanged.
+
+The repaired statement no longer admits the counterexample: with $C=1$ one gets
+$\mathrm{mrI}\;1\;2\;2=\{0\}$, the product
+\texttt{mrQPoly c 2 2 0 1}\,\texttt{mrRPoly b 2 2 0 1 2} vanishes (the second
+factor sums over $m\in[2,4]$ while $b_m\ne0$ only at $m=1$), and the right-hand
+side equals
+\[
+  (1\cdot\log 1+1)\cdot 0+\frac{3}{2}\Bigl(1+\frac12+0\Bigr)=\frac94\ge\frac12 .
+\]
+The added $+1$ in the main-term coefficient is the natural relaxation of
+$H\log(Q/P)$ that covers the degenerate regime $P=Q$; since $Q\ge P$ we have
+$H\log(Q/P)\ge0$, so the modified right-hand side is only larger and remains a
+faithful (slightly weakened) transcription of MR Lemma~12.  In the
+non-degenerate regime $H\log(Q/P)\ge1$ it is literally the paper's bound.  The
+proof route is unchanged: identity~(16), dyadic blocks, a boundary window of
+relative width $\asymp 1/H$ (giving $(T+X)/X\cdot 1/H$), the $p\mid m$
+difference controlled by $\sum_{P\le p\le Q}p^{-2}\ll 1/P$ (giving
+$(T+X)/X\cdot1/P$), Cauchy--Schwarz over $v\in I$, and MR Lemma~6, with the
+coefficient $+1$ covering the case where $\log(Q/P)$ is small.
+
+\section*{Verification and downstream status}
+\begin{itemize}
+  \item \texttt{vl.sh check --kind SOURCE}: PASSED (464 Lean files, no
+    forbidden words introduced).
+  \item \texttt{vl.sh check --kind LEAN --path
+    src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqMeanSquare/Defs.lean
+    --wait}: PASSED (job \texttt{3737fde9-e15b-465e-b005-17d3f18d5caa}).
+  \item \texttt{vl.sh check --kind CHECK --wait}: PASSED (job
+    \texttt{5acd79f4-c740-4799-b0ea-6258aafdd222}); it re-built
+    \texttt{Targets.M02D7A} and \texttt{Targets.M02D7E} and the axiom audit
+    passed (5757 declarations).  No \texttt{src/Targets/*.lean} file was
+    modified; in particular \texttt{src/Targets/M02D7D.lean} no longer exists
+    because card \texttt{M02D7D} is already cancelled/\texttt{ERROR}.
+\end{itemize}
+After this maintenance card completes, the cards \texttt{M02D7D} and the
+collateral cancelled siblings \texttt{M02D7B/C/F/G/H} have to be recreated or
+re-split by an administrator; the statement pin of the new \texttt{M02D7D} must
+refer to the repaired definition above.
+
+\end{document}

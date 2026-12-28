@@ -260,12 +260,12 @@ def BuchstabDecompositionStatement : Prop :=
       (∫ t in (-T)..T,
           ‖∑ n ∈ Finset.Icc ⌊X⌋₊ ⌊2 * X⌋₊,
               a n / (n : ℂ) ^ ((1 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2) ≤
-        C * (H * Real.log (Q / P) *
+        C * ((H * Real.log (Q / P) + 1) *
               ∑ v ∈ mrI H P Q,
                 ∫ t in (-T)..T,
                   ‖mrQPoly c P Q (v : ℝ) H ((1 : ℂ) + (t : ℂ) * Complex.I) *
                     mrRPoly b P Q (v : ℝ) H X ((1 : ℂ) + (t : ℂ) * Complex.I)‖ ^ 2
-            + ((T + X) / X + 1 / H + 1 / P) * mrNoIntervalPrimeSum a P Q X)
+            + (T + X) / X * (1 / H + 1 / P + mrNoIntervalPrimeSum a P Q X))
 
 /-- MR Lemma 13: second-moment computation for `Q(1+it)^ℓ A(1+it)`. -/
 def MomentComputationStatement : Prop :=

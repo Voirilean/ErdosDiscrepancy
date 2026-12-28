@@ -1,0 +1,9 @@
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Specs.LogAveragedElliott
+import ErdosDiscrepancy.Specs.ShortSumsAssembly
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsBlock
+
+open ErdosDiscrepancy.Specs.ShortSumsAssembly
+
+theorem verify_m02d9_single_block : SingleBlockStatement :=
+  ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsBlock.single_block_estimate

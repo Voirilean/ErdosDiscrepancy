@@ -1,0 +1,53 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D9: Single-scale dyadic block estimate (Tao Prop.~2.4, $d=1$)}
+
+This card proves \texttt{SingleBlockStatement} in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsBlock.lean}:
+for scales $Y,H,W$ with \texttt{MajorArcScales} $Y\,H\,W$, $\log H\ge 16$,
+$\log Y\ge 64(\log H)^2$, a $1$-bounded completely multiplicative $g$ satisfying
+\texttt{MajorArcNonPretentious} $Y\,W\,g$, and every $\alpha\in\mathbb R$,
+\[
+  \sum_{Y/2<n\le Y}\frac{1}{Hn}\Bigl|\sum_{j=1}^H g(n+j)e(j\alpha)\Bigr|
+  \le C\,\frac{\log\log H}{\log H},
+\]
+with $C$ and the threshold $Y_0$ independent of $Y,H,W,g,\alpha$.
+
+\paragraph{Paper source.}
+Terence Tao, \emph{The logarithmically averaged Chowla and Elliott conjectures
+for two-point correlations}, \texttt{arXiv:1509.05422v4}, Proposition~2.4
+(p.~13, eqs.~(2.5)--(2.6)); assembled from Matom\"aki--Radziwi\l\l--Tao,
+\emph{An averaged form of Chowla's conjecture}, \texttt{arXiv:1503.05121v3}:
+Lemma~2.2 (card \texttt{M02D2}), minor arcs \S3 (card \texttt{M02D3}), and
+major arcs \S4 / Appendix~A (card \texttt{M02D8}).
+
+\paragraph{Proof outline.}
+\begin{enumerate}
+  \item \emph{Shrinking $W$.} Monotonicity of \texttt{MajorArcScales} and
+    \texttt{MajorArcNonPretentious} in the parameter $W$ allows us to replace
+    $W$ by $W_0=(\log H)^5$; then $P_1=W_0^{200}$, $Q_1=H/W_0^3$ satisfy
+    $\log P_1/\log Q_1\le 1013\,\log\log H/\log H$ (using
+    $W_0\le H^{1/250}$).
+  \item \emph{Dirichlet approximation.} \texttt{Real.exists\_rat\_abs\_sub\_le\_and\_den\_le}
+    with $n=\lfloor H/W_0\rfloor$ produces $a/q$ with $q\le H/W_0$ and
+    $|\alpha-a/q|\le W_0/(qH)$.  If $q\le W_0$ we apply the major-arc bound
+    \texttt{MajorArcStatement} (\texttt{M02D8}); if $W_0<q$ we apply the
+    minor-arc bound \texttt{MinorArcStatement} (\texttt{M02D3}) with the
+    measurable unimodular test function $\theta(x)=\overline{S(x)}/|S(x)|$
+    supported on $[0,Y]$, where $S$ is the typical-factor short sum.
+  \item \emph{Integral to discrete sum.}  For a $1$-bounded sequence $h$,
+    the step function $x\mapsto\sum_{\lceil x\rceil\le m\le\lfloor x+H\rfloor}h(m)$
+    is constant on each interval $(n,n+1)$ with value
+    $\sum_{m=n+1}^{n+H}h(m)$; hence the discrete sum over $(Y/2,Y]$ is
+    controlled by $(2/(HY))\int_0^Y$ of its norm plus $O(1/Y)$.
+  \item \emph{Complement of the typical-factor set.}  The contribution of
+    $m\notin S_{P_1,Q_1,\sqrt Y,Y}$ is bounded by double counting
+    (each $m$ lies in at most $H$ windows) and by
+    \texttt{TypicalDensityStatement} (\texttt{M02D2}), giving
+    $O(\log\log H/\log H)$.
+  \item \emph{Absorption.}  Using $W_0=(\log H)^5$, $\log H\ge16$ and
+    $\log Y\ge64(\log H)^2$, all error terms $2/Y$ and $2H/Y$ are absorbed
+    into a fixed multiple of $(\log\log H)/\log H$.
+\end{enumerate}
+\end{document}

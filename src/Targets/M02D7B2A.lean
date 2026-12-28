@@ -1,0 +1,6 @@
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare.MeanValue.ContinuousMean
+
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare
+
+theorem verify_m02d7b2a : DirichletMeanValueStatement := dirichlet_mean_value

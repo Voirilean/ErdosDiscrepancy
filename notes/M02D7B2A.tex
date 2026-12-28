@@ -1,0 +1,80 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\norm}[1]{\left\|#1\right\|}
+\newcommand{\abs}[1]{\left|#1\right|}
+
+\title{M02D7B2A: MR \S4 Lemma 6 --- the continuous Dirichlet-polynomial mean square}
+\author{Voirilean card M02D7B2A}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section*{References}
+
+\begin{itemize}
+\item K.~Matom\"aki, M.~Radziwi\l{}l, \emph{Multiplicative functions in short
+  intervals}, arXiv:1501.04585v4, \S4, Lemma 6, p.~15.
+\item K.~Matom\"aki, M.~Radziwi\l{}l, T.~Tao, \emph{An averaged form of Chowla's
+  conjecture}, arXiv:1503.05121v3, Appendix A, Proposition A.3, p.~22.
+\item Design note \texttt{docs/shared/notes/statement-pins/M02D7-subdag.md},
+  child details for \texttt{M02D7B}.
+\item Mainline formalization of MR Lemma 6:
+  \verb|ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.halaszMontgomeryVaughan|
+  in \texttt{UnitReductionAux/HalaszAux/MontgomeryVaughan.lean}.
+\end{itemize}
+
+\section*{Statement}
+
+The locked target \texttt{src/Targets/M02D7B2A.lean} requires
+\verb|dirichlet_mean_value : DirichletMeanValueStatement| in
+\texttt{ShortSumsAux/HighFreqMeanSquare/MeanValue/ContinuousMean.lean}, where
+the statement pin from \texttt{HighFreqMeanSquare/Defs.lean} is
+\[
+ \exists C>0,\ \forall a:\N\to\C,\ \forall N:\N,\ \forall T:\R,\quad
+ 1\le N\to 1\le T\to
+ \int_{-T}^{T} \norm{\mathtt{mrDirPoly}\ a\ N\ t}^{2}\,dt
+ \le C\,(T+N)\sum_{n=1}^{N}\norm{a_n}^{2},
+\]
+with
+\[
+ \mathtt{mrDirPoly}\ a\ N\ t
+ = \sum_{n\in[1,N]} a_n \exp\!\bigl(i\,t\log n\bigr).
+\]
+This is MR Lemma 6 (mean value theorem for Dirichlet polynomials).
+
+\section*{Proof}
+
+In \texttt{MontgomeryVaughan.lean}, the mainline statement
+\verb|HalaszMontgomeryVaughanStatement| is
+\[
+ \exists C>0,\ \forall a,N,T,\quad 1\le N\to 1\le T\to
+ \int_{-T}^{T}
+ \norm[\Big]{\sum_{n\in[1,N]} a_n
+   \exp\!\bigl((t:\C)(\log n:\C)\,i\bigr)}^{2}dt
+ \le C\,(T+N)\sum_{n\in[1,N]}\norm{a_n}^{2}.
+\]
+The finite sum and its exponential phase are syntactically identical to those
+of \verb|mrDirPoly|: unfolding \verb|mrDirPoly| gives exactly the integrand of
+\verb|HalaszMontgomeryVaughanStatement|.  Hence, after unfolding
+\verb|mrDirPoly|, a single application of \verb|halaszMontgomeryVaughan|
+(which supplies the explicit constant $C=20$) yields the required bound
+without any change of variables, since the definitions already use the same
+phase convention $n^{it}=e^{it\log n}$.
+
+The formalized declarations are:
+\begin{itemize}
+\item \verb|mrDirPoly_eq_halaszSum|: the definitional identification of
+  \verb|mrDirPoly| with the exponential sum of
+  \verb|HalaszMontgomeryVaughanStatement|;
+\item \verb|dirichlet_mean_value : DirichletMeanValueStatement|: obtained by
+  \verb|obtain ⟨C, hC, hbound⟩ := halaszMontgomeryVaughan| and
+  \verb|simpa [mrDirPoly] using hbound a N T hN hT|.
+\end{itemize}
+
+\end{document}

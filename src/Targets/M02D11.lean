@@ -1,0 +1,9 @@
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Specs.LogAveragedElliott
+import ErdosDiscrepancy.Specs.ShortSumsAssembly
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAssembly
+
+open ErdosDiscrepancy.Specs.ShortSumsAssembly
+
+theorem verify_m02d11_assembly : AssemblyFromBlocksStatement :=
+  ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAssembly.assembly_from_blocks

@@ -1,0 +1,17 @@
+\section{Dyadic Assembly of Proposition 2.4 (\texttt{M02D11})}
+
+\subsection{Statement}
+We prove \texttt{AssemblyFromBlocksStatement}: given \texttt{SingleBlockStatement} (with constants $C_b > 0$ and $Y_0 \ge 1$) and \texttt{MertensTransferStatement} (with constant $C_m > 0$), we deduce \texttt{Prop24Statement} (Tao, \texttt{arXiv:1509.05422v4}, Proposition~2.4, eqs.~(2.5)--(2.6)).
+
+\subsection{Parameter Selection and Proof Outline}
+\begin{enumerate}
+  \item \textbf{Choice of $H_0$}: Given $\delta > 0$, set $K = \max(1250, 8 C_b / \delta)$ and $H_0 = \exp(4 K^2)$. Using the elementary bound $K \log t \le t$ for $t \ge 4 K^2$, every $H \ge H_0$ satisfies $\log H \ge 16$, $H \ge 10$, $W := (\log H)^5 \le H^{1/250}$, and $4 C_b (\log \log H)/(\log H) \le \delta / 2$.
+  \item \textbf{Choice of $A_0$}: Given $H_0 \le H_- \le H_+$, set
+  \[
+    Y_{\min} = \max\bigl(Y_0,\, 10,\, \exp(\max(1,\, 64 (\log H_+)^2,\, (\log H_+)^{625}))\bigr),
+  \]
+  and choose $A_0$ large enough relative to $\delta$, $Y_{\min}$, $(\log H_+)^5$, and $C_m$ so that $A_0 \ge 10$, $\log A_0 \ge 4/\delta$, $\log A_0 \ge 2(1+\log Y_{\min})/\delta$, $A_0 \ge 80/\delta$, $A_0 \ge (\log H_+)^5$, and $A_0 \ge \frac{5}{4}(3(\log H_+)^5 + C_m)$.
+  \item \textbf{Cutoff split}: Split $\mathrm{logSupport}(x, \omega) = (\lfloor x/\omega \rfloor, \lfloor x \rfloor]$ at $X_{\mathrm{split}} = \max(X_{\mathrm{cut}}, Y_{\min})$, where $X_{\mathrm{cut}} = \exp(\exp(-A/10)\log x)$.
+  \item \textbf{Early part ($n \le \lfloor X_{\mathrm{split}} \rfloor$)}: Each term is bounded by $1/n$, so the harmonic sum bound gives at most $1 + \log X_{\mathrm{split}}$. If $X_{\mathrm{cut}} \le Y_{\min}$, the choice of $A_0$ yields $1 + \log Y_{\min} \le (\delta/2)\log \omega$. Otherwise $X_{\mathrm{split}} = X_{\mathrm{cut}}$ and non-emptiness implies $x/\omega < X_{\mathrm{cut}}$, hence $\log x \le 2\log\omega$ and $1 + \log X_{\mathrm{cut}} \le 1 + 2e^{-A/10}\log\omega \le (\delta/2)\log\omega$.
+  \item \textbf{Dyadic part ($n > \lfloor X_{\mathrm{split}} \rfloor$)}: Let $L = \max(\lfloor x/\omega \rfloor, \lfloor X_{\mathrm{split}} \rfloor)$ and $U = \lfloor x \rfloor$. When $L < U$, the interval $(L, U]$ is covered by the dyadic blocks $(2^k, 2^{k+1}]$ for $\lfloor \log_2 L \rfloor \le k \le \lfloor \log_2 U \rfloor$. Each scale $Y = 2^{k+1}$ satisfies $Y_{\min} < Y \le 2x$, $\log x \le e^{A/10}\log Y$, and \texttt{MajorArcScales} for $W = (\log H)^5$, so \texttt{MertensTransferStatement} yields \texttt{MajorArcNonPretentious} and \texttt{SingleBlockStatement} bounds each block by $C_b (\log \log H)/(\log H)$. Since the number of blocks is at most $2 + \log_2 \omega \le 4 \log \omega$, summing gives at most $(\delta/2)\log\omega$, for a total of $\delta\log\omega$.
+\end{enumerate}

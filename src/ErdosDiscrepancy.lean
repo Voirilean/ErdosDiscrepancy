@@ -211,6 +211,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.LemmaA
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.Pointwise
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.PrimeSum
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.LowFreqBound.Renormalization
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MajorArc.MajorArcReduction.DyadicBlock
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.Assembly
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MinorArc.Defs

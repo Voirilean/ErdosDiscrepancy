@@ -1,0 +1,14 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{M02D8: Major Arc Short Exponential Sum Estimate (MRT App.~A \& \S4, $d=1$)}
+
+This card assembles the major-arc estimate \texttt{MajorArcStatement} of
+Matom\"aki--Radziwi\l\l--Tao (\texttt{arXiv:1503.05121v3}, \S4 pp.~14--16 and Appendix~A pp.~21--22)
+for $d=1$ by composing three independent subcards:
+\begin{enumerate}
+  \item \texttt{M02D8A} (\texttt{PropA3Statement}): MRT Proposition~A.3, combining the low-frequency bound (\texttt{M02D5}), the high-frequency mean-square bound (\texttt{M02D7}), and the Montgomery--Vaughan mean value theorem (\texttt{H04}) for $T > X/2$.
+  \item \texttt{M02D8B} (\texttt{PropA3Statement $\to$ ThmA2Statement}): MRT Theorem~A.2, splitting the $[X, 4X]$ Dirichlet polynomial into $[X, 2X]$ and $[2X, 4X]$ and applying the Parseval bound (\texttt{M02D4}).
+  \item \texttt{M02D8C} (\texttt{ThmA2Statement $\to$ MajorArcStatement}): MRT \S4 eqs.~(4.1)--(4.4), using partial summation, residue-class decomposition, Dirichlet character orthogonality, dyadic splitting, Mertens' second theorem, and Cauchy--Schwarz to obtain the $O(HX / W^{1/4})$ major-arc bound.
+\end{enumerate}
+\end{document}

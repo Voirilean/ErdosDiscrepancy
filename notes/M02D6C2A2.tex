@@ -1,0 +1,16 @@
+\section*{M02D6C2A2: Ford Growth Bound and Strip Logarithmic Bound for $\zeta$}
+
+This module re-exports the two Vinogradov--Korobov bounds for the Riemann zeta
+function assembled in \texttt{GrowthBoundAux/FinalAssembly.lean}
+(\texttt{M02D6C2A2D}):
+\begin{itemize}
+  \item \texttt{vk\_zeta\_growth : VKZetaGrowthStatement}, giving
+  $|\zeta(\sigma + it)| \le A |t|^{B(1-\sigma)^{3/2}} (\log |t|)^{2/3}$
+  for $\tfrac{1}{2} \le \sigma \le 1$ and $|t| \ge 3$;
+  \item \texttt{vk\_zeta\_strip\_log : VKZetaStripLogStatement}, giving
+  $|\zeta(\sigma + it)| \le A (\log |t|)^{2/3}$ for $\sigma \ge 1$ and
+  $|t| \ge 3$, assembled from the Euler--Maclaurin truncation
+  (\texttt{M02D6C2A2A}), weighted dyadic block exponential-sum bound
+  (\texttt{M02D6C2A2B}), and cubic exponential-sum estimate
+  (\texttt{M02D6C2A2C}).
+\end{itemize}

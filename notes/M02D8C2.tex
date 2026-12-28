@@ -1,0 +1,20 @@
+\section*{M02D8C2: Residue-Class Short-Sum Bound from Dyadic Block Estimates}
+
+\subsection*{Statement}
+We prove \texttt{residue\_bound\_from\_dyadic\_block}: assuming the dyadic block $L^2$ estimate \texttt{DyadicBlockMeanSquareStatement} with constant $C_0 > 0$, the major-arc $L^1$ bound \texttt{ResidueBoundStatement} holds with explicit constant $C = \sqrt{C_0} + 2$:
+for all scales $(X, H, W)$ satisfying \texttt{MajorArcScales}, $H \le X$, completely multiplicative $1$-bounded non-pretentious $g$, $1 \le q \le W$, $\gcd(|a|, q) = 1$, and $H / W^2 \le h \le H$,
+\[
+  \int_0^{X - H} \Bigl\| \sum_{\substack{x \le n \le x + h \\ n \in S}} g(n)\, e(n a / q) \Bigr\|\, dx
+  \;\le\; (\sqrt{C_0} + 2)\, q\, h\, X\, W^{-5/4}.
+\]
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item \textbf{Scale inequalities.} From \texttt{MajorArcScales} ($10 \le X, H, W$, $(\log H)^5 \le W \le H^{1/250}$, $W \le (\log X)^{1/125}$), we deduce $W^{250} \le H$, $W^{125} \le \log X$, $\log H \le W$, $H \le \sqrt{X} \le X / (2 W^{10})$, and $X / W^{10} \le (X - H) / d_0$ for all $1 \le d_0 \le W$.
+  \item \textbf{Residue-class decomposition and gcd factoring.} Splitting the inner sum over $b \in \{0, \dots, q - 1\}$ with $n \equiv b \pmod q$, the phase $e(na/q) = e(ba/q)$ is constant on each residue class. Setting $d_0 = \gcd(b, q)$, $q_0 = q / d_0$, and $b_0 = b / d_0$, we reindex $n = d_0 m$. Away from the measure-zero set $\{d_0 m : m \in \mathbb{N}\}$, $n \in [\lceil x \rceil, \lfloor x + h \rfloor]$ corresponds to $m \in (\lfloor x / d_0 \rfloor, \lfloor x / d_0 + h / d_0 \rfloor]$. Since $d_0 \le W < W^{200} = P_1 \le P_j$, \texttt{hasTypicalFactors\_mul\_of\_lt} identifies typical factorization of $d_0 m$ with that of $m$, and complete multiplicativity factors out $g(d_0)$.
+  \item \textbf{Dirichlet character expansion and change of variables.} Expanding $\mathbf{1}_{m \equiv b_0 \pmod{q_0}}$ via orthogonality of Dirichlet characters modulo $q_0$ (\texttt{Selberg.LargeSieve.sum\_dirichletChar\_eq}) and substituting $y = x / d_0$ reduces each slice to
+  \[
+    \frac{d_0}{\varphi(q_0)} \sum_{\chi \bmod q_0} \int_0^{(X - H)/d_0} \bigl\| \mathrm{shortSum}(g \cdot \chi \cdot \mathbf{1}_S, h/d_0, y) \bigr\|\, dy.
+  \]
+  \item \textbf{Top-down dyadic covering and Cauchy--Schwarz.} Let $U = (X - H)/d_0$, $h' = h / d_0$, and choose the minimal $K \in \mathbb{N}$ with $U / 2^K \le X / W^{10}$. On $[0, U / 2^K]$, the trivial bound $\|\mathrm{shortSum}\| \le h' + 1 \le 2 h'$ contributes at most $2 X h' / W^{10} \le 2 X h' / W^{5/4}$. On each dyadic block $[X', 2 X'] = [U / 2^{k+1}, U / 2^k]$ ($0 \le k < K$), the scale bounds ensure $\sqrt{X} \le X'$, $2 X' \le X$, $Q_1 \le h'$, $1 \le h' \le X'$, so \texttt{DyadicBlockMeanSquareStatement} and Cauchy--Schwarz yield $\int_{X'}^{2 X'} \|\mathrm{shortSum}\| \le \sqrt{C_0}\, X'\, h'\, W^{-5/4}$. Summing the geometric lengths $\sum_{k < K} U / 2^{k+1} \le U \le X$, multiplying by $d_0$, averaging over the $\varphi(q_0)$ characters (\texttt{card\_dirichletChar}), and summing over the $q$ residue classes completes the proof.
+\end{enumerate}

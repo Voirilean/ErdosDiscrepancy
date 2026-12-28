@@ -1,0 +1,19 @@
+\section*{Mean and large values of Dirichlet polynomials}
+Matomäki and Radziwiłł, \emph{Multiplicative functions in short intervals},
+arXiv:1501.04585v4, \S4, Lemmas 6, 7, 9 and 10 give the four components of
+\verb|DirichletLargeValueStatement|. The polynomial is
+\(A(t)=\sum_{1\le n\le N}a_n\exp(it\log n)\). Its sign convention is obtained
+from the paper by reflecting \(t\) and the sampling set, which preserves the
+symmetric interval and the spacing condition.
+
+Lemma 6 gives the continuous squared-norm bound with factor \(T+N\).
+Lemma 7 gives the bound for the sum over spaced samples with factor
+\((T+N)\log(2N)\). The derivative has coefficients \(ia_n\log n\);
+estimating the change in \(|A|^2\) on the disjoint unit intervals
+around the samples accounts for the logarithmic factor.
+Lemma 9 supplies the alternative factor \((N+|S|\sqrt T)\log(2T)\)
+for sparse sample sets. Lemma 10 transfers the squared-norm bound
+to the transpose using the finite bilinear pairing and Cauchy--Schwarz.
+
+The Lean theorem \verb|dirichlet_large_value| introduces the four
+conjunction fields from their respective results.

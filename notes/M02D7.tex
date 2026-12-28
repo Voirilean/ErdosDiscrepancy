@@ -1,0 +1,16 @@
+\section{Card M02D7: Mean-square Dirichlet polynomial bound on $T_1$}
+
+This file proves \texttt{HighFreqMeanSquareStatement} (MRT Proposition~A.3, $T_1$ part / MR Proposition~1) by combining five independent parallel subcards:
+\begin{itemize}
+  \item \texttt{M02D7B2} (\texttt{MeanValue.lean}): MR \S4 Lemmas~6, 7, 9, and~10 (\texttt{DirichletLargeValueStatement}).
+  \item \texttt{M02D7C2} (\texttt{PrimeLargeValue.lean}): MR \S4 Lemmas~8 and~11 (\texttt{DirichletLargeValueStatement} $\to$ \texttt{PrimeLargeValueStatement}).
+  \item \texttt{M02D7D2} (\texttt{BuchstabV2.lean}): corrected MR Lemma~12 (Buchstab/Ramar\'e decomposition with $Q \le X$, $H \log(Q/P) + 1$, and additive error terms $1/H + 1/P + Q/X$).
+  \item \texttt{M02D7F2} (\texttt{Sections81\_82.lean}): MR \S\S8.1--8.2 bound on $\sum_{j=1}^J \int_{T_j \cap T_1} |F(1+it)|^2 \, dt$, using \texttt{M02D7D2} and the already completed \texttt{M02D7E} (MR Lemma~13).
+  \item \texttt{M02D7G2} (\texttt{Section83.lean}): MR \S8.3 bound on $\int_{U \cap T_1} |F(1+it)|^2 \, dt$, using \texttt{M02D7B2}, \texttt{M02D7C2}, \texttt{M02D7D2}, and the already completed \texttt{M02D6} (MRT Lemma~A.5).
+\end{itemize}
+
+For every $t \in [-T, T]$, either $t \in U$ or there exists $j_0 \in \{1, \dots, J\}$ with $t \in T_{j_0}$. Since the squared Dirichlet polynomial integrand $g(t) = \|F(1+it)\|^2$ is nonnegative and continuous, and the sets $T_1$, $T_j$, and $U$ are measurable, the pointwise bound
+\[
+  \mathbf{1}_{T_1}(t) g(t) \le \sum_{j=1}^J \mathbf{1}_{T_j \cap T_1}(t) g(t) + \mathbf{1}_{U \cap T_1}(t) g(t)
+\]
+integrates over $[-T, T]$ to yield \texttt{HighFreqMeanSquareStatement} with constant $C_1 + C_2$ and threshold $\max(X_1, X_2)$.

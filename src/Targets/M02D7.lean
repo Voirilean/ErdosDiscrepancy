@@ -1,0 +1,10 @@
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare
+
+open ErdosDiscrepancy.Specs.Statements
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
+open ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare
+
+theorem verify_m02d7_high_freq_mean_square : HighFreqMeanSquareStatement :=
+  high_freq_mean_square

@@ -1,0 +1,189 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb,amsthm}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\dist}{\mathfrak{D}}
+
+\title{M02D: Proposition 2.4 of Tao, arXiv:1509.05422v4}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{Paper statement and formal target}
+
+Let $g_1$ be completely multiplicative with $|g_1(n)|=1$ for $n\ge 1$ and suppose that
+the non-pretentiousness hypothesis (2.3) holds at scale $A$ and scale $x$:
+for all $q\le A$, all Dirichlet characters $\chi \bmod q$ and $|t|\le Ax$,
+\[
+  \dist(g_1,\chi(\cdot)\cdot \mathrm{e}(-t\cdot);x)
+  :=\sum_{p\le x}\frac{1-\Re\bigl(g_1(p)\overline{\chi(p)}p^{-it}\bigr)}{p}\ge A.
+\]
+For $H\in\mathbb N$ and $\alpha\in\mathbb R$, write
+\[
+  S_{H,\alpha}(n):=\sum_{j=1}^{H} g_1(n+j)\,\mathrm{e}(j\alpha),
+  \qquad
+  L(x,\omega;H,\alpha):=
+  \sum_{x/\omega<n\le x}\frac{1}{Hn}|S_{H,\alpha}(n)|.
+\]
+Proposition 2.4 of T.~Tao, \emph{The logarithmically averaged Chowla and Elliott
+conjectures for two-point correlations}, arXiv:1509.05422v4, p.~13, is the pair of
+estimates
+\begin{align}
+  L(x,\omega;H,\alpha) &\le C\,\frac{\log\log H}{\log H}\,\log\omega
+    \quad (H_-\le H\le H_+), \tag{2.5}\\
+  \sup_\alpha L(x,\omega;H,\alpha) &= o_{H_-\to\infty}(\log\omega). \tag{2.6}
+\end{align}
+The locked target \texttt{Prop24Statement} in
+\texttt{ErdosDiscrepancy.Specs.LogAveragedElliott} is the $(2.6)$-form:
+\[
+  \forall \delta>0\;\exists H_0\ge1\;\forall H_-\ge H_0\;\forall H_+\ge H_-\;
+  \exists A_0>1\;\forall A\ge A_0:\quad
+  L(x,\omega;H,\alpha)\le \delta\log\omega
+\]
+uniformly in $x\ge\omega\ge A$ with $\omega\le x/\log x$, in all admissible $g_1$, all
+$H\in[H_-,H_+]$ and all $\alpha\in\mathbb R$.
+
+\section{Reduction into three independent obligations}
+
+The card is reduced (via immutable definitions in
+\texttt{ErdosDiscrepancy.Specs.ShortSumsAssembly}) to the following three statements.
+
+\paragraph{(A) Single-block estimate (\texttt{SingleBlockStatement}, card M02D9).}
+There exist constants $C>0$ and $Y_0\ge1$ such that for every scale $Y\ge Y_0$,
+natural $H$, real $W$ with $\log H\ge16$, $\log Y\ge64(\log H)^2$ and
+\[
+  \mathrm{MajorArcScales}(Y,H,W),\qquad
+  g\text{ completely multiplicative},\quad |g|\le1,\qquad
+  \mathrm{MajorArcNonPretentious}(Y,W,g),
+\]
+one has for every $\alpha\in\mathbb R$
+\[
+  \sum_{Y/2<n\le Y}\frac{1}{Hn}\left|\sum_{j=1}^{H}g(n+j)\mathrm{e}(j\alpha)\right|
+  \le C\,\frac{\log\log H}{\log H}.
+\]
+Here $\mathrm{MajorArcScales}$ says $10\le Y,H,W$, $(\log H)^5\le W\le H^{1/250}$
+and $W\le(\log Y)^{1/125}$, while $\mathrm{MajorArcNonPretentious}$ says
+$W\le\exp(\dist(g,\chi(\cdot)\mathrm{e}(-t\cdot);Y)/3)$ for $q\le W$, $|t|\le Y$.
+
+\emph{Proof route.} For fixed $\alpha$, Dirichlet approximation
+(\texttt{Real.exists\_rat\_abs\_sub\_le\_and\_den\_le}) with denominator bound
+$\lfloor H/W\rfloor$ produces $a/q$ with $q\le H/W$ and
+$|\alpha-a/q|\le W/(qH)$; either $q\le W$ (major arc) or $W<q\le H/W$ (minor arc).
+Use \texttt{MajorArcStatement} (M02D8) and \texttt{MinorArcStatement} (M02D3) with the
+test function $\theta(x)=\overline{S(x)}/|S(x)|$ supported on $[0,Y]$ and bounded by
+$1$; compactness of $[0,X]$ and the step-function structure of the short sums in the
+integration variable $x$ (constant on each open unit interval $(n,n+1)$) compare the
+short-sum integral with the discrete sum over $n\in(Y/2,Y]$, up to an error
+$O(H/Y)$.  The part supported on the complement of the typical-factorisation set
+$S_{P_1,Q_1,\sqrt Y,Y}$ with $P_1=W^{200}$, $Q_1=H/W^3$ is bounded using
+\texttt{TypicalDensityStatement} (M02D2):
+\[
+  \#\{n\le Y:n\notin S\}\le C_d\,\frac{\log P_1}{\log Q_1}\,Y
+  =O\!\left(\frac{\log\log H}{\log H}\,Y\right).
+\]
+The major-arc contribution is $O(HY/W^{1/4})\le O(HY\log\log H/\log H)$ since
+$W^{1/4}\ge(\log H)^{5/4}$ and $\log H\ge16$; the minor-arc contribution is
+$O(HY(\log H)^{1/4}\log\log H/W^{1/4})\le O(HY\log\log H/\log H)$ for the same
+reason.  Absorbing the errors $O(H/Y)$ and $O(H\log\log H/\log H)$ into the constant
+completes (A).
+
+\paragraph{(B) Mertens transfer (\texttt{MertensTransferStatement}, card M02D10).}
+There exists $C>0$ such that if $2\le A$, $2\le x$, $2\le Y\le2x$,
+$\log Y\ge1$, $\log x\le \mathrm{e}^{A/10}\log Y$, $0<W\le A$ and
+$3\log W\le \frac45A-C$, and $g$ satisfies (2.3) at scale $A$ and scale $x$ with
+$|g|\le1$, then
+\[
+  \forall q\le W,\;\chi\bmod q,\;|t|\le Y:\qquad
+  W\le\exp\bigl(\dist(g,\chi(\cdot)\mathrm{e}(-t\cdot);Y)/3\bigr),
+\]
+i.e.\ $\mathrm{MajorArcNonPretentious}(Y,W,g)$.
+
+\emph{Proof route.} If $Y\ge x$ use monotonicity of $\dist$ in the scale.
+If $Y\le x$, split the defining prime sum into $p\le Y$ and $Y<p\le x$; each summand
+$\frac{1-\Re(\cdot)}{p}$ of the tail is at most $2/p$.  Mertens' second theorem in
+interval form (\texttt{Selberg.mertens\_prime\_reciprocal\_interval}) gives
+\[
+  \sum_{Y<p\le x}\frac1p
+  \le \log\frac{\log x}{\log Y}+\frac{C_M}{\log Y}
+  \le \frac{A}{10}+C_M,
+\]
+using the hypothesis $\log x\le\mathrm{e}^{A/10}\log Y$ and $\log Y\ge1$.
+Hence $\dist(\cdot;Y)\ge A-2(A/10+C_M)=\frac45A-2C_M$, and $3\log W\le\frac45A-C$
+(with $C=2C_M$) together with $W>0$ gives the required exponential inequality.
+
+\paragraph{(C) Dyadic assembly (\texttt{AssemblyFromBlocksStatement}, card M02D11).}
+\[
+  \texttt{SingleBlockStatement}\;\longrightarrow\;
+  \texttt{MertensTransferStatement}\;\longrightarrow\;\texttt{Prop24Statement}.
+\]
+
+\emph{Proof route.} Given $\delta>0$, fix $H_0$ large enough that
+$4C_{\mathrm{block}}\frac{\log\log H}{\log H}\le\frac{\delta}{2}$ for all $H\ge H_0$
+(and such that the algebraic scale conditions below hold).  Given $H_-\ge H_0$,
+$H_+\ge H_-$, choose $A_0$ so that, writing $H\le H_+$,
+$W=(\log H)^5$, we have $W\le A$, $3\log W\le\frac45A-C_{\mathrm{trans}}$,
+$\log A\ge Y_0$, $\log\log A\ge 64(\log H_+)^2$ and $\log\log A\ge(\log H_+)^{625}$.
+For $x\ge\omega\ge A$ with $\omega\le x/\log x$, put
+\[
+  X_{\mathrm{cut}}=\exp\bigl(\mathrm{e}^{-A/10}\log x\bigr)
+  \quad\text{and}\quad
+  L=\max(x/\omega,\,X_{\mathrm{cut}}).
+\]
+The early part $\{n\in\log\operatorname{Supp}(x,\omega):n\le X_{\mathrm{cut}}\}$
+is empty unless $\omega\ge x^{1-\mathrm{e}^{-A/10}}$, in which case
+$\log\omega\ge\frac12\log x$ and the trivial bound
+$|S_{H,\alpha}(n)|\le H$ yields
+\[
+  \sum_{n\le X_{\mathrm{cut}}}\frac1{Hn}|S_{H,\alpha}(n)|
+  \le \sum_{n\le X_{\mathrm{cut}}}\frac1n
+  \le 1+\log X_{\mathrm{cut}}
+  =1+\mathrm{e}^{-A/10}\log x
+  \le \frac{\delta}{4}\log\omega
+\]
+for $A\ge A_0$ (since $\log x\ge\log A$ and $\mathrm{e}^{-A/10}$ is small).
+
+The remaining $n\in(L,x]$ are covered by the dyadic blocks
+\[
+  (2^k,2^{k+1}],\qquad
+  k_0=\lfloor \log_2 L\rfloor\le k\le k_1=\lfloor\log_2 x\rfloor,
+\]
+whose number is at most $2+\log_2\omega\le4\log\omega$ (as $\log\omega\ge1$).
+For each block with $Y=2^{k+1}$ one has $Y\le2x$,
+$\log x\le \mathrm{e}^{A/10}\log Y$ (because $Y\ge L\ge X_{\mathrm{cut}}$),
+$Y\ge L\ge x/\omega\ge\log x$, $\log Y\ge\log\log x\ge64(\log H_+)^2$ and
+$\log Y\ge\log\log x\ge(\log H_+)^{625}\ge W^{125}$; the remaining scale conditions
+of $\mathrm{MajorArcScales}$ and of $\mathrm{SingleBlockStatement}$ hold by the choice
+of $H_0$ and $A_0$.  Statement (B) supplies
+$\mathrm{MajorArcNonPretentious}(Y,W,g_1)$, and statement (A) bounds each block by
+$C_{\mathrm{block}}\frac{\log\log H}{\log H}$.  Summing over the dyadic blocks gives
+\[
+  \sum_{L<n\le x}\frac1{Hn}|S_{H,\alpha}(n)|
+  \le 4C_{\mathrm{block}}\frac{\log\log H}{\log H}\log\omega
+  \le \frac{\delta}{2}\log\omega.
+\]
+Combining with the early part yields $L(x,\omega;H,\alpha)\le\frac{3\delta}{4}\log\omega
+\le\delta\log\omega$, proving \texttt{Prop24Statement}.
+
+\section{Paper and dependency alignment}
+
+The proof follows exactly Tao, arXiv:1509.05422v4, Proposition 2.4 (pp.~12--13) and
+its reduction to the Matom\"aki--Radziwi\l\l--Tao estimates:
+\begin{itemize}
+  \item K.~Matom\"aki, M.~Radziwi\l\l, T.~Tao, \emph{An averaged form of Chowla's
+    conjecture}, arXiv:1503.05121v3: Lemma 2.2 (completed card M02D2),
+    Proposition 2.4 / Section 3 minor arcs (completed card M02D3), Appendix A and
+    Section 4 major arcs (completed card M02D8).
+  \item K.~Matom\"aki, M.~Radziwi\l\l, \emph{Multiplicative functions in short
+    intervals}, arXiv:1501.04585v4, underlying the mean-square estimates.
+  \item Mertens' second theorem in interval form is provided by the pinned
+    \texttt{SelbergSieve} dependency
+    (\texttt{Selberg.mertens\_prime\_reciprocal\_interval}).
+\end{itemize}
+The immutable interface definitions are in
+\texttt{src/ErdosDiscrepancy/Specs/ShortSumsAssembly.lean}.  The final reduction proof
+in \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSums.lean} composes the
+three child theorems (M02D9, M02D10, M02D11) into
+\texttt{prop24 : Prop24Statement}.
+
+\end{document}

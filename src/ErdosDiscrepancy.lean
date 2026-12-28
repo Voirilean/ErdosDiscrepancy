@@ -59,6 +59,7 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.Hoeffding
 import ErdosDiscrepancy.Impl.LogAveragedElliott.Normalization
 import ErdosDiscrepancy.Impl.LogAveragedElliott.PrimeAveraging
 import ErdosDiscrepancy.Impl.LogAveragedElliott.RestrictionPrimes
+import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSums
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAssembly
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.Defs
 import ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqAux.ComplexHalasz

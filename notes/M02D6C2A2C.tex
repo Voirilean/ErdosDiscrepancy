@@ -1,0 +1,66 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{M02D6C2A2C: cubic exponential sum bound for dyadic blocks (Ford Lemma 7.3, real-variable estimate)}
+
+The formal statement \verb|CubicExpSumStatement| (definition and proof in
+\texttt{ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/HighFreqAux/VKZeroFreeAux/GrowthBoundAux/CubicSum.lean})
+is
+\[
+  \forall D>0\ \exists K>0\ \forall a\ge 0\ \forall L\ge 1\ \forall r\in\mathbb N,\qquad
+  \sum_{j<r} \exp\!\left(a\,(j\log 2)-\frac{(j\log 2)^3}{D L^2}\right)
+  \le K L^{2/3}\exp\!\left(\frac23\sqrt{\frac D3}\,a^{3/2}L\right).
+\]
+This is the elementary real-variable lattice-sum estimate used in Ford, \emph{Vinogradov's
+integral and bounds for the Riemann zeta function} (arXiv:1910.08209), Lemma~7.3.
+
+\paragraph{Proof outline.}
+Put $c=\log 2>0$ (and $c<1$), $u_j=cj$, $f(x)=ax-x^3/(DL^2)$, and
+$B_0=\frac23\sqrt{D/3}$.  Let $x_0=L\sqrt{aD/3}$ and $\gamma=\sqrt{3a/D}/L$; then
+$f(x_0)=B_0 a^{3/2}L$ and, for all $x\ge 0$,
+\[
+  f(x)-f(x_0) = -\gamma(x-x_0)^2-\frac{(x-x_0)^3}{DL^2}\le -\frac\gamma2(x-x_0)^2.
+\]
+(The last inequality follows because $x\ge0$ gives $|x-x_0|\le x_0=\gamma DL^2/3$ when
+$x\le x_0$.)
+
+\emph{Case 1: $a L^{2/3}\le 1$.}
+Let $X=\sqrt{2D}\,L^{2/3}$ and $J=\lfloor X/c\rfloor+1$.
+For $j<J$ we have $u_j\le X$ and hence $f(u_j)\le a u_j\le \sqrt{2D}$; these terms
+contribute at most $(\sqrt{2D}/c+1)e^{\sqrt{2D}}L^{2/3}$.
+For $j\ge J$ we have $u_j>X$, whence $a u_j\le u_j^3/(2DL^2)$ and
+$f(u_j)\le -g(u_j)$ with $g(x)=x^3/(2DL^2)$.  Since
+\[
+  g(u_{j+1})-g(u_j)\ge \frac{3X^2c}{2DL^2}=\frac{3c}{L^{2/3}}=:\delta,
+\]
+the tail is bounded by the geometric series
+$\sum_{i\ge0} e^{-i\delta}\le 1+1/\delta=(1+1/(3c))L^{2/3}$.
+Thus the whole sum is $O_D(L^{2/3})$.
+
+\emph{Case 2: $a L^{2/3}\ge 1$.}
+For every $j$,
+\[
+  \exp f(u_j)\le \exp f(x_0)\exp(-\tfrac\gamma2(u_j-x_0)^2)
+  =\exp(B_0 a^{3/2}L)\exp(-\big(\lambda j-t\big)^2),
+\]
+with $\lambda=c\sqrt{\gamma/2}$ and $t=\sqrt{\gamma/2}\,x_0\ge0$.
+A floor decomposition at $m=\lfloor t/\lambda\rfloor$ gives the Gaussian lattice bound
+\[
+  \sum_{j<r} e^{-(\lambda j-t)^2}\le 2+\frac{6}{\lambda}.
+\]
+Indeed the two central indices $j=m,m+1$ contribute at most $2$; for the remaining indices
+the terms are bounded twice by $\sum_{k\ge1}e^{-(\lambda k)^2}$.  Splitting at
+$k_0=\lfloor1/\lambda\rfloor+1$ gives at most $1/\lambda$ terms each $\le1$ for
+$k<k_0$, and a geometric tail $\le 1/(e^\lambda-1)\le2/\lambda$ for $k\ge k_0$.
+Finally $a L^{2/3}\ge1$ implies $a^{-1/4}\le L^{1/6}$, hence
+\[
+  \gamma\ge \frac{\sqrt{3/D}}{L^{4/3}},\qquad
+  \frac1\lambda = \frac{\sqrt2\,L^{1/2}}{c\,(3/D)^{1/4}\,a^{1/4}}
+  \le \frac{\sqrt2}{c\,(3/D)^{1/4}}\,L^{2/3},
+\]
+so $2+6/\lambda\le K_2(D)L^{2/3}$ and the result follows.
+
+All steps are formalised in Lean~4/Mathlib; no external analytic results are used.
+
+\end{document}

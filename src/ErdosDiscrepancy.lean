@@ -216,6 +216,12 @@ import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszAux.Theor
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.HalaszLinear
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.Preliminaries
 import ErdosDiscrepancy.Impl.LogAveragedElliott.UnitReductionAux.RandomRounding
+import ErdosDiscrepancy.Impl.MultiplicativeSums.Basic
+import ErdosDiscrepancy.Impl.MultiplicativeSums.Main
+import ErdosDiscrepancy.Impl.MultiplicativeSums.MulDiagonal
+import ErdosDiscrepancy.Impl.MultiplicativeSums.MulEquidistribution
+import ErdosDiscrepancy.Impl.MultiplicativeSums.MulGoodClasses
+import ErdosDiscrepancy.Impl.MultiplicativeSums.RealPretentious
 import ErdosDiscrepancy.Impl.S4CaseAux.Assembly
 import ErdosDiscrepancy.Impl.S4CaseAux.Defs
 import ErdosDiscrepancy.Impl.S4CaseAux.DivisorExtraction

@@ -1,0 +1,24 @@
+\section{Milestone M05: Sums of Multiplicative Functions (Theorem 5.1)}
+
+This milestone formalizes Section~5 (Theorem~5.1) of Tao's \emph{The Erd\H{o}s discrepancy problem} (\texttt{arXiv:1509.05363}): assuming the multiplicative Van der Corput statement (\texttt{MultiplicativeVanDerCorputStatement}), every multiplicative function $f : \mathbb{N} \to \{-1, +1\}$ with uniformly bounded partial sums $\sup_{N \ge 1} \left|\sum_{n=1}^N f(n)\right| < \infty$ satisfies:
+\begin{enumerate}
+  \item $f(2^j) = -1$ for every $j \ge 1$;
+  \item $\sum_{p \text{ prime}} \frac{1 - f(p)}{p} < \infty$.
+\end{enumerate}
+
+\subsection{Module Architecture}
+
+All Lean 4 proofs reside under \texttt{src/ErdosDiscrepancy/Impl/MultiplicativeSums/}:
+\begin{itemize}
+  \item \texttt{Basic.lean}: Multiplicative prime-power constructor \texttt{ofPrimePowers}, uniqueness \texttt{mul\_ext}, real Dirichlet character predicate \texttt{IsRealDirichletChar}, the modified character factorization $f = \tilde{\chi} \cdot h$ (\texttt{mulTildeChi}, \texttt{mulHFac}), the parity twist \texttt{chi2} ($\chi_2(n) = (-1)^{[2 \mid n]}$), and the weighted $W$-sum upper bound \texttt{Wsum\_le\_of\_bounded\_sums}.
+  \item \texttt{RealPretentious.lean}: Applies the Van der Corput input to obtain pretentiousness of $f$, then rules out non-real twists via the Hal\'asz/multiplicative distance argument (\texttt{real\_pretentious\_of\_van\_der\_corput}) to produce a primitive real Dirichlet character $\chi \pmod q$ with $\sum_p \frac{1 - f(p)\operatorname{Re}\chi(p)}{p} < \infty$.
+  \item \texttt{MulEquidistribution.lean}: Factors a multiplicative $\{-1,+1\}$-valued function $h$ as a Dirichlet convolution $h = g_{\mathrm{err}} * h_{\mathrm{cm}}$, where $h_{\mathrm{cm}} = \texttt{ofPrimes}\;h$ is completely multiplicative and $g_{\mathrm{err}}$ is supported on squarefull integers coprime to $r_0$ with $\sum_d \|g_{\mathrm{err}}(d)\|/d < \infty$. Using $h(2^{j_0}) = 1$, proves a uniform positive lower bound $\sum_d \operatorname{Re}(g_{\mathrm{err}}(d))/d^\sigma \ge c_G > 0$ for $\sigma \in (1, 2]$ via an Euler product, and lifts \texttt{BorweinChoiCoons.equidistribution\_uniform} to \texttt{mul\_equidistribution}.
+  \item \texttt{MulGoodClasses.lean}: Proves periodicity of $\tilde{\chi}$ on good residue classes (\texttt{mulTildeChi\_periodic}) and generalizes the Jockusch-style second-moment reduction (\texttt{mul\_jock}, \texttt{mul\_contra\_bound}) to arbitrary $\{-1,+1\}$-valued periodic $\tilde{\chi}$ and multiplicative $h$.
+  \item \texttt{MulDiagonal.lean}: Constructs the periodic model \texttt{FModMul}, reuses \texttt{granville\_cancellation} for diagonal orthogonality, observes that any unimodular weight $\varepsilon(m)$ cancels identically inside each diagonal block of length $\le d$ (\texttt{norm\_sq\_weighted\_block\_eq}), bounds the bad-class fraction (\texttt{card\_bad\_classes\_le}), and derives the general contradiction \texttt{mul\_contra\_false} for $q \ge 2$ and arbitrary unimodular $\varepsilon$.
+  \item \texttt{Main.lean}: Assembles \texttt{bounded\_multiplicative\_sums\_of\_van\_der\_corput}:
+  \begin{enumerate}
+    \item Establishes $h(2^j) = -1$ for all $j \ge 1$ (ruling out $h(2^{j_0}) = 1$ via \texttt{contra\_q\_one\_direct} when $q = 1$ and via \texttt{mul\_contra\_false} with $\varepsilon \equiv 1$ when $q \ge 2$), hence $2 \nmid q$.
+    \item Rules out $q \ge 2$ by twisting $h' = \chi_2 h$, $\tilde{\chi}' = \chi_2 \tilde{\chi}$ with $r_0 = 2q$ and $r = 2q^k$, collapsing good classes modulo $2q^k$ to modulo $q^k$ via \texttt{chi2\_add} and $q^k$-periodicity, and contradicting \texttt{mul\_contra\_false} with $\varepsilon = \chi_2$.
+    \item Concludes $q = 1$, hence $h = f$, yielding both assertions of Theorem~5.1.
+  \end{enumerate}
+\end{itemize}

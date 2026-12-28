@@ -1,0 +1,26 @@
+\section*{MR \S 8.3: Exceptional-Set $U$ Mean-Square Bound (\texttt{M02D7G2})}
+
+\subsection*{Goal}
+Prove \texttt{high\_freq\_u\_bound}: assuming \texttt{DirichletLargeValueStatement}, \texttt{PrimeLargeValueStatement}, and the Buchstab decomposition hypothesis, establish \texttt{HighFreqUBoundStatement}, bounding
+\[
+\int_{-T}^{T} \mathbf{1}_{U \cap T_1}(t) \, \bigl|D_{\mathrm{typ}}(1+it; X)\bigr|^2 \, dt
+\;\ll\; \left(\frac{T}{X / Q_1} + 1\right) \left(\frac{(\log Q_1)^{1/3}}{P_1^{1/6 - \eta}} + (\log X)^{-1/50}\right)
+\]
+uniformly for $X \ge X_{\min}(\eta)$ and $1 \le T \le X/2$.
+
+\subsection*{Architecture}
+The proof is decomposed into five helper modules under \texttt{Section83/} and assembled in \texttt{Section83.lean}:
+\begin{enumerate}
+  \item \texttt{Section83/AuxiliaryBounds.lean}: establishes the $L^2$ mean-value bound on the $1$-line (\texttt{dirPoly\_one\_add\_it\_mean\_value}), the explicit upper bound $2^J \ll L^{1/10000}$ (\texttt{validIntervals\_two\_pow\_J\_le}), and the Mertens/Brun--Titchmarsh short-interval prime reciprocal bound (\texttt{mul\_sum\_inv\_sq\_log\_primes\_le}).
+  \item \texttt{Section83/SubsetBuchstab.lean}: adapts the Buchstab/Ramare decomposition from $[-T, T]$ to any measurable subset $E \subseteq [-T, T]$ (\texttt{subset\_buchstab\_decomposition}) by applying Cauchy--Schwarz pointwise on $E$ and using the $L^2$ mean-value theorem on $[-T,T]$ only for the error terms.
+  \item \texttt{Section83/ShortPrimeSum.lean}: proves \texttt{mrNoIntervalPrimeSum\_le\_log\_ratio}, bounding the sifted count of integers in $[X, 2X]$ having no prime factor in $[P, Q]$ by $\ll (\log P / \log Q)$ via the Selberg sieve.
+  \item \texttt{Section83/PrimeHalaszWeighted.lean}: proves the weighted prime Hal\'asz inequality \texttt{prime\_halasz\_weighted} via the duality principle, Vinogradov--Korobov exponential sum bounds for $\zeta(1+it)$, and partial summation over primes.
+  \item \texttt{Section83/Discretize.lean}: proves \texttt{integral\_subset\_le\_wellSpaced\_sum}, reducing the integral of a continuous nonnegative function over $E \subseteq [-T, T]$ to the sum over two $1$-separated finite subsets $S_{\mathrm{even}}, S_{\mathrm{odd}} \subseteq E$ up to an arbitrarily small error $(2T+4)\delta$.
+  \item \texttt{Section83.lean}:
+    \begin{itemize}
+      \item \texttt{sum\_norm\_mrRPoly\_sq\_le}: applies Hal\'asz's integer large-value estimate to $R_v(1+it)$.
+      \item \texttt{card\_wellSpaced\_mrUSet\_le}: bounds any $1$-separated subset $S \subseteq [-T, T] \cap U$ by $|S| \le X^{1/2 - \eta}$ using \texttt{PrimeLargeValueStatement} and the definition of $U$.
+      \item \texttt{wellSpaced\_sum\_QR\_le}: with $\delta = 201/10000$, $P_U = \exp(L^{1-\delta})$, $Q_U = \exp(L/\log L)$, and $H_U = L^{1/50}$, splits $S$ into $T_S$ (where $|Q_v| < L^{-100}$, handled by \texttt{sum\_norm\_mrRPoly\_sq\_le}) and $T_L$ (where $|Q_v| \ge L^{-100}$, bounded via \texttt{PrimeLargeValueStatement} to get $|T_L| \le \exp(L^{1/10})$, then \texttt{prime\_halasz\_weighted}, \texttt{mul\_sum\_inv\_sq\_log\_primes\_le}, and \texttt{norm\_mrRPoly\_typical\_le}).
+      \item \texttt{high\_freq\_u\_bound}: handles the trivial edge case $H_1 < 2$ by the mean-value theorem, and in the main case $H_1 \ge 2$ applies \texttt{subset\_buchstab\_decomposition}, \texttt{integral\_subset\_le\_wellSpaced\_sum}, and \texttt{wellSpaced\_sum\_QR\_le}, summing over $v \in I(H_U, P_U, Q_U)$ to obtain the $(\log X)^{-1/50}$ saving.
+    \end{itemize}
+\end{enumerate}

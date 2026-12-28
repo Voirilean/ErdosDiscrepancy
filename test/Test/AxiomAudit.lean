@@ -13,259 +13,50 @@ private def voirileanIsInternalModuloPrivate : Name → Bool
 
 private def voirileanIsProjectModule (modName : Name) : Bool :=
   match modName.getRoot with
-  | .str .anonymous root =>
-    (root == "ErdosDiscrepancy" || root == "Targets") &&
-      let s := modName.toString; s == "ErdosDiscrepancy" || s.startsWith "ErdosDiscrepancy." || s.startsWith "Targets."
+  | .str .anonymous root => root == "ErdosDiscrepancy" || root == "Targets"
   | _ => false
 
-private def voirileanCheckAxioms (env : Environment) (allowed : Array Name) (cleanVisited : NameSet) (name : Name) : IO NameSet := do
-  if cleanVisited.contains name then return cleanVisited
-  let (_, st) := (CollectAxioms.collect name).run env { visited := cleanVisited, axioms := #[] }
-  unless (st.axioms.filter fun ax => !allowed.contains ax).isEmpty do
-    let (_, fullSt) := (CollectAxioms.collect name).run env {}
-    throw <| IO.userError s!"Unapproved axioms in {name}: {(fullSt.axioms.filter fun ax => !allowed.contains ax).toList}"
-  return st.visited
+private def voirileanCheckAxioms (env : Environment) (allowed : NameHashSet) (cleanVisited : NameHashSet) (root : Name) : IO NameHashSet := do
+  if cleanVisited.contains root then return cleanVisited
+  let mut vis := cleanVisited
+  let mut stk : Array Name := #[root]
+  let mut bad : Array Name := #[]
+  while !stk.isEmpty do
+    let cur := stk.back!; stk := stk.pop
+    if vis.contains cur then continue
+    vis := vis.insert cur
+    match env.find? cur with
+    | some (.axiomInfo _)  => unless allowed.contains cur do bad := bad.push cur
+    | some (.defnInfo v)   =>
+      for d in v.type.getUsedConstants do if !vis.contains d then stk := stk.push d
+      for d in v.value.getUsedConstants do if !vis.contains d then stk := stk.push d
+    | some (.thmInfo v)    =>
+      for d in v.type.getUsedConstants do if !vis.contains d then stk := stk.push d
+      for d in v.value.getUsedConstants do if !vis.contains d then stk := stk.push d
+    | some (.opaqueInfo v) =>
+      for d in v.type.getUsedConstants do if !vis.contains d then stk := stk.push d
+      for d in v.value.getUsedConstants do if !vis.contains d then stk := stk.push d
+    | some (.ctorInfo v)   => for d in v.type.getUsedConstants do if !vis.contains d then stk := stk.push d
+    | some (.recInfo v)    => for d in v.type.getUsedConstants do if !vis.contains d then stk := stk.push d
+    | some (.inductInfo v) =>
+      for d in v.type.getUsedConstants do if !vis.contains d then stk := stk.push d
+      for d in v.ctors do if !vis.contains d then stk := stk.push d
+    | _                    => pure ()
+  unless bad.isEmpty do
+    throw <| IO.userError s!"Unapproved axioms in {root}: {bad.toList}"
+  return vis
 
 
 private def voirileanAuditMain : IO Unit := do
   initSearchPath (← findSysroot)
   let imports : Array Import := #[
     { module := voirileanMkName ["ErdosDiscrepancy"] },
-    { module := voirileanMkName ["Targets", "FIX_M02D6C2A1CAE_S34B_FOURIER"] },
-    { module := voirileanMkName ["Targets", "FIX_M02D6C2A1CAE_S34B_NEWTON"] },
-    { module := voirileanMkName ["Targets", "H01"] },
-    { module := voirileanMkName ["Targets", "H02"] },
-    { module := voirileanMkName ["Targets", "H03"] },
-    { module := voirileanMkName ["Targets", "H04"] },
-    { module := voirileanMkName ["Targets", "H05"] },
-    { module := voirileanMkName ["Targets", "H06"] },
-    { module := voirileanMkName ["Targets", "H07"] },
-    { module := voirileanMkName ["Targets", "H08"] },
-    { module := voirileanMkName ["Targets", "H09"] },
-    { module := voirileanMkName ["Targets", "H09A"] },
-    { module := voirileanMkName ["Targets", "H09B"] },
-    { module := voirileanMkName ["Targets", "H09C"] },
-    { module := voirileanMkName ["Targets", "H09D"] },
-    { module := voirileanMkName ["Targets", "H10"] },
-    { module := voirileanMkName ["Targets", "M01"] },
-    { module := voirileanMkName ["Targets", "M01A"] },
-    { module := voirileanMkName ["Targets", "M01B"] },
-    { module := voirileanMkName ["Targets", "M01C"] },
-    { module := voirileanMkName ["Targets", "M01D"] },
-    { module := voirileanMkName ["Targets", "M01E"] },
-    { module := voirileanMkName ["Targets", "M01F"] },
-    { module := voirileanMkName ["Targets", "M01G"] },
-    { module := voirileanMkName ["Targets", "M01H"] },
-    { module := voirileanMkName ["Targets", "M02A"] },
-    { module := voirileanMkName ["Targets", "M02A1"] },
-    { module := voirileanMkName ["Targets", "M02A2"] },
-    { module := voirileanMkName ["Targets", "M02A3"] },
-    { module := voirileanMkName ["Targets", "M02A4"] },
-    { module := voirileanMkName ["Targets", "M02A5"] },
-    { module := voirileanMkName ["Targets", "M02A6"] },
-    { module := voirileanMkName ["Targets", "M02A7"] },
-    { module := voirileanMkName ["Targets", "M02B"] },
-    { module := voirileanMkName ["Targets", "M02B1"] },
-    { module := voirileanMkName ["Targets", "M02B2"] },
-    { module := voirileanMkName ["Targets", "M02B3"] },
-    { module := voirileanMkName ["Targets", "M02B4"] },
-    { module := voirileanMkName ["Targets", "M02B5"] },
-    { module := voirileanMkName ["Targets", "M02B6"] },
-    { module := voirileanMkName ["Targets", "M02B7"] },
-    { module := voirileanMkName ["Targets", "M02C"] },
-    { module := voirileanMkName ["Targets", "M02D1"] },
-    { module := voirileanMkName ["Targets", "M02D2"] },
-    { module := voirileanMkName ["Targets", "M02D3"] },
-    { module := voirileanMkName ["Targets", "M02D3A"] },
-    { module := voirileanMkName ["Targets", "M02D3B"] },
-    { module := voirileanMkName ["Targets", "M02D3C1"] },
-    { module := voirileanMkName ["Targets", "M02D3C2"] },
-    { module := voirileanMkName ["Targets", "M02D3D1"] },
-    { module := voirileanMkName ["Targets", "M02D3D2"] },
-    { module := voirileanMkName ["Targets", "M02D3E"] },
-    { module := voirileanMkName ["Targets", "M02D3F"] },
-    { module := voirileanMkName ["Targets", "M02D4"] },
-    { module := voirileanMkName ["Targets", "M02D4A"] },
-    { module := voirileanMkName ["Targets", "M02D4B"] },
-    { module := voirileanMkName ["Targets", "M02D4C"] },
-    { module := voirileanMkName ["Targets", "M02D4D"] },
-    { module := voirileanMkName ["Targets", "M02D4E"] },
-    { module := voirileanMkName ["Targets", "M02D4F"] },
-    { module := voirileanMkName ["Targets", "M02D5"] },
-    { module := voirileanMkName ["Targets", "M02D5A"] },
-    { module := voirileanMkName ["Targets", "M02D5B"] },
-    { module := voirileanMkName ["Targets", "M02D5C"] },
-    { module := voirileanMkName ["Targets", "M02D5D"] },
-    { module := voirileanMkName ["Targets", "M02D5D1"] },
-    { module := voirileanMkName ["Targets", "M02D5D2"] },
-    { module := voirileanMkName ["Targets", "M02D5D2A"] },
-    { module := voirileanMkName ["Targets", "M02D5D2B"] },
-    { module := voirileanMkName ["Targets", "M02D5D2C"] },
-    { module := voirileanMkName ["Targets", "M02D5D2D"] },
-    { module := voirileanMkName ["Targets", "M02D5D2E"] },
-    { module := voirileanMkName ["Targets", "M02D5D3"] },
-    { module := voirileanMkName ["Targets", "M02D5D4"] },
-    { module := voirileanMkName ["Targets", "M02D5D5"] },
-    { module := voirileanMkName ["Targets", "M02D5D6"] },
-    { module := voirileanMkName ["Targets", "M02D5D7"] },
-    { module := voirileanMkName ["Targets", "M02D5E"] },
-    { module := voirileanMkName ["Targets", "M02D5F"] },
-    { module := voirileanMkName ["Targets", "M02D5G"] },
-    { module := voirileanMkName ["Targets", "M02D6"] },
-    { module := voirileanMkName ["Targets", "M02D6A"] },
-    { module := voirileanMkName ["Targets", "M02D6B"] },
-    { module := voirileanMkName ["Targets", "M02D6C"] },
-    { module := voirileanMkName ["Targets", "M02D6C1"] },
-    { module := voirileanMkName ["Targets", "M02D6C2"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1A"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1B"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1BA"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1BB"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1BC"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1BD"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1C"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CA"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAA"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAB"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAC"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAD"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAE"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAF"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAG"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAH"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAI"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CAJ"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CB"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBA"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBB"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC_TOPBOUND"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC_WOOLEY"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC_WOOLEYE"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC_WOOLEYF"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC_WOOLEYH"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC_WOOLEYP"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC_WOOLEYS"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC_WOOLEYT"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBC_ZRD"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_CASES3"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_CASES3_ARITHD"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_CASES3_ARITHJ"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_CASES3_CONV"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_CASES3_CS"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_CASES3_DEFS"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_CASES3_GSUM"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_CASES3_PARAM"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_CASES4"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_S4ASSEMBLY"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_S4DEFS"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_S4DIV"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_S4HOLDER"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_S4MOD"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_S4ZRD"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBD_SMALLVAR"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBE"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBE_ASM"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBE_BASE"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBE_NUM"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBE_SETUP"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBE_STEP"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBE_SUM"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBF"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBG"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CBH"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CC"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CC_COUNT"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CC_DEFS"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CC_FOURIER"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CC_HOLDER"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CC_MAJORANT"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CC_SHIFT"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CD"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CD_EXPONENT"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CD_FINAL"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CD_PARAMS"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CD_PREFACTOR"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CD_SMOOTH"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CD_WEIGHT"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CE"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A1CF"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A2"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A2A"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A2B"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A2C"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A2D"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A3"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A4"] },
-    { module := voirileanMkName ["Targets", "M02D6C2A5"] },
-    { module := voirileanMkName ["Targets", "M02D6C2B"] },
-    { module := voirileanMkName ["Targets", "M02D6C3"] },
-    { module := voirileanMkName ["Targets", "M02D6D"] },
-    { module := voirileanMkName ["Targets", "M02D6E"] },
-    { module := voirileanMkName ["Targets", "M02D6E1"] },
-    { module := voirileanMkName ["Targets", "M02D6E2"] },
-    { module := voirileanMkName ["Targets", "M02D6E3"] },
-    { module := voirileanMkName ["Targets", "M02D6F"] },
-    { module := voirileanMkName ["Targets", "M02D6F1"] },
-    { module := voirileanMkName ["Targets", "M02D6F2"] },
-    { module := voirileanMkName ["Targets", "M02D6F3"] },
-    { module := voirileanMkName ["Targets", "M02D6F4"] },
-    { module := voirileanMkName ["Targets", "M02D6G"] },
-    { module := voirileanMkName ["Targets", "M02D7A"] },
-    { module := voirileanMkName ["Targets", "M02D7B2"] },
-    { module := voirileanMkName ["Targets", "M02D7B2A"] },
-    { module := voirileanMkName ["Targets", "M02D7B2B"] },
-    { module := voirileanMkName ["Targets", "M02D7B2B1"] },
-    { module := voirileanMkName ["Targets", "M02D7B2B2"] },
-    { module := voirileanMkName ["Targets", "M02D7B2C"] },
-    { module := voirileanMkName ["Targets", "M02D7B2C1"] },
-    { module := voirileanMkName ["Targets", "M02D7B2C2"] },
-    { module := voirileanMkName ["Targets", "M02D7B2C3"] },
-    { module := voirileanMkName ["Targets", "M02D7B2D"] },
-    { module := voirileanMkName ["Targets", "M02D7C2"] },
-    { module := voirileanMkName ["Targets", "M02D7D2"] },
-    { module := voirileanMkName ["Targets", "M02D7E"] },
-    { module := voirileanMkName ["Targets", "M02E"] },
-    { module := voirileanMkName ["Targets", "M02F"] },
-    { module := voirileanMkName ["Targets", "M02G"] },
-    { module := voirileanMkName ["Targets", "M02H"] },
-    { module := voirileanMkName ["Targets", "M02I"] },
-    { module := voirileanMkName ["Targets", "M02J"] },
-    { module := voirileanMkName ["Targets", "M03"] },
-    { module := voirileanMkName ["Targets", "M04"] },
-    { module := voirileanMkName ["Targets", "M04A"] },
-    { module := voirileanMkName ["Targets", "M04B"] },
-    { module := voirileanMkName ["Targets", "M04B1"] },
-    { module := voirileanMkName ["Targets", "M04B1A"] },
-    { module := voirileanMkName ["Targets", "M04B1A1"] },
-    { module := voirileanMkName ["Targets", "M04B1B"] },
-    { module := voirileanMkName ["Targets", "M04B1C"] },
-    { module := voirileanMkName ["Targets", "M04B1D"] },
-    { module := voirileanMkName ["Targets", "M04B1E"] },
-    { module := voirileanMkName ["Targets", "M04B1F"] },
-    { module := voirileanMkName ["Targets", "M04B2"] },
-    { module := voirileanMkName ["Targets", "M04B2A"] },
-    { module := voirileanMkName ["Targets", "M04B2B"] },
-    { module := voirileanMkName ["Targets", "M04B2C"] },
-    { module := voirileanMkName ["Targets", "M04C"] },
-    { module := voirileanMkName ["Targets", "M04D"] },
-    { module := voirileanMkName ["Targets", "M04E"] },
-    { module := voirileanMkName ["Targets", "M04F"] },
-    { module := voirileanMkName ["Targets", "M04G"] },
-    { module := voirileanMkName ["Targets", "M04H"] },
-    { module := voirileanMkName ["Targets", "M05"] }
+    { module := voirileanMkName ["Targets"] }
   ]
   let env ← importModules imports {} (trustLevel := 0)
-  let allowed : Array Name := #[
-    voirileanMkName ["propext"],
-    voirileanMkName ["Classical", "choice"],
-    voirileanMkName ["Quot", "sound"]
-  ]
+  let allowed : NameHashSet := (#[voirileanMkName ["propext"], voirileanMkName ["Classical", "choice"], voirileanMkName ["Quot", "sound"]]).foldl (·.insert ·) {}
   let mut seen : NameHashSet := {}
-  let mut cleanVisited : NameSet := {}
+  let mut cleanVisited : NameHashSet := {}
   let mut count : Nat := 0
   let mut modIdx : Nat := 0
   for modName in env.header.moduleNames do

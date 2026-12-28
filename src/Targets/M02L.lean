@@ -1,0 +1,12 @@
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Specs.LogAveragedElliott
+import ErdosDiscrepancy.Specs.Statements
+import ErdosDiscrepancy.Specs.LogAveragedElliott
+import ErdosDiscrepancy.Impl.LogAveragedElliott.Main
+
+open ErdosDiscrepancy.Specs.Statements
+open ErdosDiscrepancy.Specs.LogAveragedElliott
+
+theorem verify_m02l_log_averaged_elliott : LogAveragedElliottStatement :=
+  ErdosDiscrepancy.Impl.LogAveragedElliott.log_averaged_elliott
+

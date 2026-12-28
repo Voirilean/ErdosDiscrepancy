@@ -1,0 +1,87 @@
+\documentclass[11pt]{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+
+\section*{Card M02L: Final M02 assembly, Theorem 1.9 (log-averaged Elliott)}
+
+\paragraph{Paper source.}
+The target is Theorem 1.3 of Terence Tao, \emph{The logarithmically averaged
+Chowla and Elliott conjectures for two-point correlations},
+\texttt{arXiv:1509.05422v4}, which is Theorem 1.9 of Terence Tao,
+\emph{The Erd\H{o}s discrepancy problem}, \texttt{arXiv:1509.05363v6}.
+See \texttt{docs/shared/papers/Tao2015-LogAveragedElliott.pdf} and
+\texttt{docs/shared/papers/Tao2015-ErdosDiscrepancy.pdf}.
+
+\paragraph{Statement formalised.}
+In \texttt{src/ErdosDiscrepancy/Specs/Statements.lean}, the declaration
+\texttt{ErdosDiscrepancy.Specs.Statements.LogAveragedElliottStatement} states:
+for all integers $a_1,a_2\ge 1$ and $b_1,b_2\in\mathbb Z$ with
+$a_1b_2-a_2b_1\ne 0$, and every $\varepsilon>0$, there is $A>1$ such that
+for all $x,\omega$ with $A\le\omega\le x$ and all multiplicative functions
+$g_1,g_2:\mathbb N\to\mathbb C$ bounded by $1$ on positive integers which
+satisfy the non-pretentiousness condition
+\[
+  \forall\, q\ge 1\ \text{with}\ q\le A,\
+  \forall\,\chi\ (\mathrm{mod}\ q),\ \forall\,|t|\le Ax:\qquad
+  A \le \sum_{p\le x}\frac{1-\operatorname{Re}\bigl(g_1(p)\overline{\chi(p)}p^{-it}\bigr)}{p},
+\]
+one has
+\[
+  \left\|\sum_{x/\omega<n\le x}
+    \frac{g_1(a_1n+b_1)\,g_2(a_2n+b_2)}{n}\right\| \le \varepsilon\log\omega .
+\]
+
+\paragraph{Lean declaration.}
+The file \texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/Main.lean}
+implements
+\begin{verbatim}
+ErdosDiscrepancy.Impl.LogAveragedElliott.log_averaged_elliott :
+  LogAveragedElliottStatement
+\end{verbatim}
+and is exported through \texttt{src/Targets/M02L.lean} as
+\texttt{verify\_m02l\_log\_averaged\_elliott}.
+
+\paragraph{Assembly route (single sink of the M02 sub-DAG).}
+The proof is the four-step chain already established by the completed M02 cards:
+\begin{enumerate}
+  \item \textbf{M02K / Theorem 2.3} (\texttt{Contradiction.lean},
+    \texttt{theorem23}): the normalised completely multiplicative statement
+    \texttt{Theorem23Statement} with $a_1=a_2=a$, $b_1=b$, $b_2=b+h$
+    ($h\ne 0$), and $\omega\le x/\log x$.
+  \item \textbf{M02C / end of \S2} (\texttt{Normalization.lean},
+    \texttt{normalization}): \texttt{Theorem23Statement} implies the general
+    completely multiplicative statement \texttt{ElliottCompletelyMultiplicativeStatement}.
+    The affine forms are rescaled using complete multiplicativity
+    ($a=a_1a_2$, $b=a_2b_1$, $h=a_1b_2-a_2b_1$), and the region
+    $x/\log x<\omega\le x$ is controlled because its harmonic mass is
+    $O(\log\log x)=o(\log\omega)$ as $\omega\to\infty$.
+  \item \textbf{M02B / Proposition 2.2}
+    (\texttt{CompleteMultReduction.lean}, \texttt{complete\_mult\_reduction}):
+    \texttt{ElliottCompletelyMultiplicativeStatement} implies
+    \texttt{ElliottUnitStatement}. This is the reduction from multiplicative
+    functions to completely multiplicative functions by M\"obius inversion
+    and Euler-product tail bounds.
+  \item \textbf{M02A / Proposition 2.1} (\texttt{UnitReduction.lean},
+    \texttt{unit\_reduction}): \texttt{ElliottUnitStatement} (the case of
+    $S^1$-valued multiplicative functions) implies the general
+    \texttt{LogAveragedElliottStatement}. The reduction to $|g_i|=1$ uses
+    Hal\'asz's inequality in the large-defect case and random rounding plus
+    Markov's inequality in the small-defect case.
+\end{enumerate}
+Combining them gives
+\[
+  \texttt{log\_averaged\_elliott}
+  = \texttt{unit\_reduction}\!\left(
+      \texttt{complete\_mult\_reduction}\!\left(
+        \texttt{normalization}\;\texttt{theorem23}\right)\right).
+\]
+
+\paragraph{Dependencies and verification.}
+The module \texttt{Main.lean} imports only the four completed implementation
+modules \texttt{UnitReduction}, \texttt{CompleteMultReduction},
+\texttt{Normalization}, and \texttt{Contradiction}; it does not import
+\texttt{Targets.*}, does not modify \texttt{Specs/} or \texttt{Targets/}, and
+contains no unproved placeholders, no extra logical assumptions, and no
+computationally opaque evaluation.
+
+\end{document}

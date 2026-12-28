@@ -1,0 +1,33 @@
+\section*{M02D7B2B2: MR \S 4 Lemma 7 --- Derivative Energy Inequality}
+
+\subsection*{Formalized Declarations}
+In \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.HighFreqMeanSquare}
+(\texttt{MeanValue/DirPolyDerivative.lean}):
+\begin{itemize}
+  \item \texttt{hasDerivAt\_mrDirPoly}: differentiates the finite Dirichlet polynomial
+        $A(t) = \sum_{1 \le n \le N} a_n e^{i t \log n}$ term-by-term to obtain
+        $A'(t) = \sum_{1 \le n \le N} (a_n i \log n) e^{i t \log n}$.
+  \item \texttt{mrDirPoly\_norm\_sq\_deriv\_bound}: proves that for every $L > 0$ and $x \in \mathbb{R}$,
+        there exists $d \in \mathbb{R}$ such that
+        $\frac{d}{dt}\bigl(\|A(t)\|^2\bigr)\big|_{t=x} = d$ and
+        \[
+          |d| \le L \|A(x)\|^2 + L^{-1} \|A'(x)\|^2.
+        \]
+\end{itemize}
+
+\subsection*{Proof Outline}
+\begin{enumerate}
+  \item For each $n \in \{1, \dots, N\}$, the map $t \mapsto a_n \exp(i t \log n)$ has derivative
+        $a_n (i \log n) \exp(i t \log n)$ by the chain rule for $\exp$. Summing over the finite
+        index set yields $A'(x)$.
+  \item Writing $\|A(t)\|^2 = (\operatorname{Re} A(t))^2 + (\operatorname{Im} A(t))^2$ and applying
+        the continuous linear projections $\operatorname{Re}, \operatorname{Im} : \mathbb{C} \to \mathbb{R}$
+        gives the derivative $d = 2(\operatorname{Re} A(x)\operatorname{Re} A'(x) + \operatorname{Im} A(x)\operatorname{Im} A'(x))$.
+  \item For $L > 0$, the identities
+        \[
+          L\|A\|^2 + L^{-1}\|A'\|^2 \mp d
+          = L^{-1}\bigl((L\operatorname{Re} A \mp \operatorname{Re} A')^2
+            + (L\operatorname{Im} A \mp \operatorname{Im} A')^2\bigr) \ge 0
+        \]
+        directly imply $|d| \le L\|A(x)\|^2 + L^{-1}\|A'(x)\|^2$.
+\end{enumerate}

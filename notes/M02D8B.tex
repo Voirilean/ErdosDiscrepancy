@@ -1,0 +1,108 @@
+\documentclass{article}
+\usepackage{amsmath,amssymb}
+\begin{document}
+\section*{Card M02D8B: MRT Theorem A.2 from Proposition A.3 and Parseval}
+
+This card proves \texttt{ThmA2.thm\_a2\_from\_prop\_a3}:
+\[
+  \texttt{PropA3Statement}\ \longrightarrow\ \texttt{ThmA2Statement},
+\]
+i.e.\ the short-interval mean-square bound of Theorem A.2 of
+K.~Matom\"aki, M.~Radziwi\l{} and T.~Tao, \emph{An averaged form of Chowla's
+conjecture}, arXiv:1503.05121v3, Appendix A, pp.~21--22, deduced from
+Proposition A.3 of the same appendix and the Parseval bound of
+K.~Matom\"aki and M.~Radziwi\l{}, \emph{Multiplicative functions in short
+intervals}, arXiv:1501.04585v4, Lemma~14 (implemented in card \texttt{M02D4}).
+
+The implementation is in
+\texttt{src/ErdosDiscrepancy/Impl/LogAveragedElliott/ShortSumsAux/MajorArc/ThmA2/Main.lean}.
+Given \( \eta\in(0,1/6) \) and the constant \( C_A>0 \), \( X_{\min}=X_{\min}(\eta) \)
+supplied by \texttt{PropA3Statement}, we prove \texttt{ThmA2Statement} with the
+constant \( C = C_P(12C_A+12) \), where \( C_P>0 \) is the constant of the
+Parseval bound \texttt{ParsevalBound.parseval\_short\_interval\_bound}.
+The threshold \( X_{\min} \) is used unchanged.  Thus the result is uniform in
+all scale, interval and function parameters.
+
+\paragraph{Setup.}
+Let \( a(n) = \mathbf 1_{\{1\le n\}}\mathbf 1_{\{n\in S\}} f(n) \), where \( S \)
+is defined by \texttt{HasTypicalFactors P Q J}.  The hypothesis
+\( \sqrt{2X}\le X_0\le X \), together with monotonicity of \texttt{primeDist}
+(each term \( (1-\operatorname{Re}(f(p)p^{-it}))/p \) is nonnegative because
+\( |f(p)|\le 1 \)), gives the Proposition~A.3 hypotheses both at scale \( X \) and
+at scale \( 2X \), for every \( T\ge 1 \):
+\[
+ \int_{-T}^{T}\|D_X(t)\|^2\,dt \le C_A\Big(e^{-M}+(TQ_1/X+1)B_X\Big),\qquad
+ D_Y(t)=\sum_{\substack{Y\le n\le 2Y\\ n\in S}}\frac{f(n)}{n^{1+it}},
+\]
+where
+\[
+ B_X = \frac{(\log Q_1)^{1/3}}{P_1^{1/6-\eta}}+\frac{1}{(\log X)^{1/50}},
+ \qquad B_{2X}=\frac{(\log Q_1)^{1/3}}{P_1^{1/6-\eta}}+\frac{1}{(\log(2X))^{1/50}}\le B_X.
+\]
+
+\paragraph{Decomposition of the Dirichlet polynomial.}
+Since
+\[
+ A(1+it)=\sum_{\lfloor X\rfloor\le n\le\lfloor 4X\rfloor}
+ \frac{a(n)}{n^{1+it}},
+\]
+splitting the summation interval at \( N=\lfloor 2X\rfloor \) gives the exact
+identity
+\[
+ A(1+it)=D_X(t)+D_{2X}(t)-E(t),
+ \qquad
+ E(t)=\mathbf 1_{\{1\le N\}}\mathbf 1_{\{N\in S\}}\frac{f(N)}{N^{1+it}}.
+\]
+The boundary term satisfies \(\|E(t)\|^2\le N^{-2}\le X^{-2}\) whenever nonzero,
+so \(\int_{-T}^{T}\|E(t)\|^2dt\le 2T/X^2\).  Using
+\(\|u+v-w\|^2\le 3(\|u\|^2+\|v\|^2+\|w\|^2)\), pointwise and then upon
+integration,
+\[
+ \int_{-T}^{T}\|A(1+it)\|^2dt
+ \le 3\Big(\int_{-T}^T\|D_X(t)\|^2+\int_{-T}^T\|D_{2X}(t)\|^2+\frac{2T}{X^2}\Big).
+\]
+The helper lemmas in the implementation establish this identity, the boundary
+estimate, the positivity/monotonicity of all the auxiliary quantities, and the
+relevant continuity and interval-integrability facts.
+
+\paragraph{The two Parseval hypotheses.}
+Put \( T_0=X/h\ge 1 \).  As \( Q_1>P_1>10 \) and \( X\ge10 \), one has
+\[
+ \frac{1}{X}\le \frac{1}{(\log X)^{1/50}}\le B_X .
+\]
+For \( T=T_0 \) the terms \( TQ_1/X \) and \( TQ_1/(2X) \) become \( Q_1/h \) and
+\( Q_1/(2h) \), so the first Parseval hypothesis holds with
+\[
+ M'=(12C_A+12)K_0,\qquad K_0=e^{-M}+(Q_1/h+1)B_X,
+\]
+since the boundary contribution is \( 2/(hX)\le 2K_0 \).
+
+For any \( T\ge X/h \), set \( U=2T\ge1 \) and multiply the integrated
+bound by \( r=X/(hT) \).  Then \( 0\le r\le1\),
+\[
+ r\Big(\frac{2TQ_1}{X}+1\Big)=\frac{2Q_1}{h}+r,\qquad
+ r\Big(\frac{TQ_1}{X}+1\Big)=\frac{Q_1}{h}+r,
+\]
+and the boundary contribution after multiplication is
+\( r\cdot 4T/X^2=4/(hX)\le 4K_0 \).  Hence
+\[
+ r\int_{-2T}^{2T}\|A(1+it)\|^2dt
+ \le 3\big(C_A(2K_0)+C_A K_0+4K_0\big)
+ =(9C_A+12)K_0\le (12C_A+12)K_0=M'.
+\]
+Thus both integral hypotheses of the Parseval bound hold, and
+\texttt{ParsevalBound.parseval\_short\_interval\_bound} yields
+\[
+ \frac1X\int_X^{2X}\Big\|\frac1h\sum_{x<n\le x+h}a(n)\Big\|^2dx
+ \le C_PM'
+ = C_P(12C_A+12)\Big(e^{-M}+(Q_1/h+1)B_X\Big),
+\]
+which is precisely \texttt{ThmA2Statement}.
+
+\paragraph{Formalization notes.}
+All supporting lemmas (norm of \(n^{1+it}\), monotonicity of \texttt{primeDist},
+the exact \(\lfloor X\rfloor/\lfloor2X\rfloor/\lfloor4X\rfloor\) splitting,
+continuity and boundary estimates) are formalized in the same module under the
+namespace \texttt{ErdosDiscrepancy.Impl.LogAveragedElliott.ShortSumsAux.MajorArc.ThmA2}.
+The module does not import any target file and uses no axioms or \texttt{sorry}.
+\end{document}

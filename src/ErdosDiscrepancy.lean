@@ -274,6 +274,7 @@ import ErdosDiscrepancy.Impl.VanDerCorput.Stochastic
 import ErdosDiscrepancy.Specs.IntegerHalaszAux
 import ErdosDiscrepancy.Specs.LogAveragedElliott
 import ErdosDiscrepancy.Specs.MajorArcAux
+import ErdosDiscrepancy.Specs.MajorArcReductionSpec
 import ErdosDiscrepancy.Specs.Statements
 import ErdosDiscrepancy.Specs.VKBigLambda
 import ErdosDiscrepancy.Specs.VKReduction

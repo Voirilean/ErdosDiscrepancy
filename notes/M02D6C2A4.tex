@@ -1,0 +1,14 @@
+\section*{M02D6C2A4: Logarithmic-Derivative Bound on the VK Zero-Free Region}
+
+\subsection*{Statement}
+We establish \texttt{VKLogDerivBoundStatement}: there exist $c, C > 0$ and $k \in \mathbb{N}$ such that for all $s = \sigma + it \in \mathbb{C}$ with $|t| \ge 10$ and
+\[
+  1 - \frac{c}{(\log |t|)^{2/3} (\log \log |t|)^{1/3}} \le \sigma \le 3,
+\]
+we have
+\[
+  \left\|\frac{\zeta'(s)}{\zeta(s)}\right\| \le C (\log(|t| + 2))^k.
+\]
+
+\subsection*{Proof Summary}
+The corresponding bound for general Dirichlet $L$-functions modulo $r$, \texttt{vk\_dirichlet\_log\_deriv}, is already formalized in \texttt{VKDirichlet/LogDeriv.lean} (card \texttt{M04B1E}) via Borel--Carath\'eodory on zero-free discs, compactness on bounded heights, and the Dirichlet series for $\operatorname{Re} s \ge 2$. Specializing to $r = 1$ and the principal character $\psi = 1$, and rewriting $L(\cdot, 1) = \zeta$ via \texttt{DirichletCharacter.LFunction\_modOne\_eq}, yields \texttt{vk\_log\_deriv\_bound}.
